@@ -143,13 +143,13 @@
     return [
       item("BTC 价格（USD）",
         hasPrice ? "$" + Number(p.value).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—",
-        hasPrice ? "来源：" + (p.source_id || "—") + "，观测日：" + (p.observation_at || "—") : reason),
+        hasPrice ? "" : reason),
       item("24 小时涨跌幅",
         hasPrice && p.change_24h_percent != null ? pct(p.change_24h_percent) : "—",
-        hasPrice ? "按已完成日线计算" : reason),
+        hasPrice ? "" : reason),
       item("历史最高价回撤",
         hasAth ? pct(ath.value) : "—",
-        hasAth ? "观测日：" + (ath.observation_at || "—") : "依赖价格历史，尚未接入"),
+        hasAth ? "" : "依赖价格历史，尚未接入"),
     ].join("");
   }
 
@@ -176,7 +176,7 @@
       return '<div class="drawer-section"><h3>计算公式</h3><p class="formula-fallback">' + esc(factor.formula) + "</p></div>";
     }
     const rows = (fd.variables || []).map(function (v) {
-      return "<tr><td><code>" + esc(v.symbol) + "</code></td><td>" + esc(v.meaning) + "</td><td>"
+      return "<tr><td><span class=\"var-sym\" data-latex=\"" + esc(v.symbol) + "\">" + esc(v.symbol) + "</span></td><td>" + esc(v.meaning) + "</td><td>"
         + esc(v.source) + "</td><td>" + esc(v.frequency) + "</td></tr>";
     }).join("");
     return '<div class="drawer-section formula-section"><h3>计算公式</h3>'

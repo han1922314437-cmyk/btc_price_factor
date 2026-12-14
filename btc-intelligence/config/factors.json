@@ -644,7 +644,8 @@
     },
     {
       "id": "puell",
-      "name_zh": "普厄尔倍数",
+      "name_zh": "矿工收入相对水平",
+      "alias_zh": "普厄尔倍数",
       "name_en": "Puell Multiple",
       "dimension": "onchain",
       "priority": "P0",
@@ -661,15 +662,6 @@
           "rationale_zh": "当前值等于365日均值。",
           "reference": "公式定义",
           "validation": "经济含义明确"
-        },
-        {
-          "value": 0.5,
-          "unit": "ratio",
-          "type": "empirical_reference",
-          "operator": "reference",
-          "rationale_zh": "历史经验观察值，非矿工利润率。",
-          "reference": "BGeometrics 指标说明（待阶段0确认）",
-          "validation": "经验观察值，未独立验证"
         }
       ],
       "related_factors": [
@@ -1071,15 +1063,6 @@
           "rationale_zh": "0% 表示位于历史峰值。",
           "reference": "公式定义",
           "validation": "经济含义明确"
-        },
-        {
-          "value": -55,
-          "unit": "percent",
-          "type": "empirical_project",
-          "operator": "reference",
-          "rationale_zh": "原项目经验线。",
-          "reference": "原仓库 btc-cycles（未独立验证）",
-          "validation": "无独立预测验证"
         }
       ],
       "related_factors": [
@@ -1233,18 +1216,18 @@
           "unit": "index",
           "type": "empirical_reference",
           "operator": "reference",
-          "rationale_zh": "传统超卖参考值。",
-          "reference": "技术分析传统参考（待注明出处）",
-          "validation": "不保证反转"
+          "rationale_zh": "传统超卖参考值（低于 30）。",
+          "reference": "Wilder, J. W. (1978) New Concepts in Technical Trading Systems（RSI 提出者的原始著作，30/70 为其后业界惯例）",
+          "validation": "经验惯例，未经统计检验，不保证反转"
         },
         {
           "value": 70,
           "unit": "index",
           "type": "empirical_reference",
           "operator": "reference",
-          "rationale_zh": "传统超买参考值。",
-          "reference": "技术分析传统参考（待注明出处）",
-          "validation": "不保证反转"
+          "rationale_zh": "传统超买参考值（高于 70）。",
+          "reference": "Wilder, J. W. (1978) New Concepts in Technical Trading Systems（RSI 提出者的原始著作，30/70 为其后业界惯例）",
+          "validation": "经验惯例，未经统计检验，不保证反转"
         }
       ],
       "related_factors": [
@@ -1257,7 +1240,7 @@
           "series": "BTC-USD daily candles"
         }
       ],
-      "limitations_zh": "传统参考值，不代表买卖信号。",
+      "limitations_zh": "传统参考值，不代表买卖信号；强趋势中可长期处于超买或超卖区。",
       "formula_display": {
         "latex": "\\mathrm{RSI}_t=100-\\frac{100}{1+\\mathrm{RS}_t},\\qquad \\mathrm{RS}_t=\\frac{\\overline{G}_t}{\\overline{L}_t}",
         "variables": [

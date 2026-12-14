@@ -122,6 +122,11 @@
         window.katex.render(el.getAttribute("data-latex"), el, { throwOnError: false, displayMode: true });
       } catch (e) { /* 保留文字公式 */ }
     });
+    document.querySelectorAll("#detail-body .var-sym").forEach(function (el) {
+      try {
+        window.katex.render(el.getAttribute("data-latex"), el, { throwOnError: false, displayMode: false });
+      } catch (e) { /* 保留原始符号 */ }
+    });
   }
 
   // 价格对照图：两者都看（默认）/ 仅 BTC / 仅指标
@@ -149,7 +154,7 @@
 
   // 独立详情页：#factor/<id>，可分享、可用浏览器前进后退
   function renderDetail(factor) {
-    $("#detail-title").textContent = factor.name_zh + "（" + factor.name_en + "）";
+    $("#detail-title").textContent = factor.name_zh + "（" + (factor.alias_zh ? factor.alias_zh + " · " : "") + factor.name_en + "）";
     $("#detail-body").innerHTML = Components.drawerContent(factor, state.latest);
     renderMath();
     $("#detail-back").onclick = function () {

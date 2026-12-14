@@ -6,7 +6,7 @@
     price: "#D99843",
     liquidity: "#5485BC",
     onchain: "#398F7B",
-    cex: "#BB8D50",
+    cex: "#B84A6B",
     technical: "#8D7BB8",
   };
 
