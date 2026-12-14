@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-14T04:56:17+00:00",
+  "timezone_display": "UTC+8",
+  "status": "partial",
+  "status_reason_zh": "已接入部分指标，其余指标尚未接入",
+  "coverage": {
+    "btc_price": {
+      "history_start": "2015-07-20",
+      "history_end": "2026-12-13"
+    },
+    "factors_available": 11,
+    "factors_total": 28,
+    "series_count": 12
+  },
+  "errors": {}
+}

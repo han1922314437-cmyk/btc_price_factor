@@ -1,0 +1,284 @@
+{
+  "schema_version": "1.0",
+  "project": "BTC Intelligence Dashboard V1.0",
+  "threshold_version": "1.0",
+  "reference_checked_at": null,
+  "note_zh": "唯一来源。前端卡片、图表与解释文案均从本文件读取，禁止在 JS 中硬编码阈值。阈值只读，不提供用户设置。thresholds 为空数组表示无固定阈值，不填 0 占位。source_candidates 为候选来源，未经阶段0实测确认前，不得显示为已接入。",
+  "dimensions": [
+    {"id": "liquidity", "name_zh": "流动性", "order": 1},
+    {"id": "onchain", "name_zh": "链上", "order": 2},
+    {"id": "cex", "name_zh": "CEX", "order": 3},
+    {"id": "technical", "name_zh": "技术面", "order": 4},
+    {"id": "fundamental", "name_zh": "基本面", "order": 5}
+  ],
+  "factors": [
+    {
+      "id": "us_m2_yoy", "name_zh": "美国 M2 同比", "name_en": "US M2 YoY", "dimension": "liquidity", "priority": "P0", "unit": "percent", "frequency": "monthly",
+      "definition_zh": "美国广义货币供应量 M2 的同比增速。",
+      "formula": "(M2_t / M2_{t-12} - 1) * 100",
+      "thresholds": [{"value": 0, "unit": "percent", "type": "math_direction", "operator": "reference", "rationale_zh": "同比增速由正转负或由负转正的分界，描述名义货币供应扩张或收缩。", "reference": "公式定义", "validation": "经济含义明确；价格预测能力未独立验证"}],
+      "related_factors": ["fed_net_liquidity", "real_yield_10y", "usd_broad"], "redundancy_group": "monetary_policy",
+      "source_candidates": [{"source_id": "fred", "series": "M2SL"}],
+      "limitations_zh": "名义货币供应量不是价格预测线，且月频数据存在公布滞后。"
+    },
+    {
+      "id": "fed_net_liquidity", "name_zh": "美联储净流动性", "name_en": "Fed Net Liquidity", "dimension": "liquidity", "priority": "P0", "unit": "usd_millions", "frequency": "weekly",
+      "definition_zh": "美联储总资产减去财政部一般账户（TGA）与隔夜逆回购余额。",
+      "formula": "WALCL - WTREGEN - RRPONTSYD（统一为美元单位）",
+      "thresholds": [],
+      "related_factors": ["us_m2_yoy", "real_yield_10y"], "redundancy_group": "monetary_policy",
+      "source_candidates": [{"source_id": "fred", "series": ["WALCL", "WTREGEN", "RRPONTSYD"]}],
+      "limitations_zh": "这是流动性近似代理，不是完整金融体系流动性。各序列单位需逐一核对，周频与日频数据需按公布时间对齐。"
+    },
+    {
+      "id": "real_yield_10y", "name_zh": "美国10年期实际利率", "name_en": "US 10Y Real Yield", "dimension": "liquidity", "priority": "P0", "unit": "percent", "frequency": "daily",
+      "definition_zh": "美国10年期通胀保值国债收益率。",
+      "formula": "FRED DFII10",
+      "thresholds": [{"value": 0, "unit": "percent", "type": "economic_reference", "operator": "reference", "rationale_zh": "实际收益率的正负分界，高实际利率与风险资产竞争资金。", "reference": "经济参考，非预测阈值", "validation": "经济含义明确；不代表宽松或紧缩的充分条件"}],
+      "related_factors": ["us_m2_yoy", "usd_broad"], "redundancy_group": "rates_dollar",
+      "source_candidates": [{"source_id": "fred", "series": "DFII10"}],
+      "limitations_zh": "实际利率为宏观经济参考，与 BTC 价格的关系不稳定。"
+    },
+    {
+      "id": "usd_broad", "name_zh": "广义贸易加权美元指数", "name_en": "Broad Trade-Weighted USD", "dimension": "liquidity", "priority": "P0", "unit": "index_points", "frequency": "daily",
+      "definition_zh": "美元对主要贸易伙伴货币的广义贸易加权指数。",
+      "formula": "FRED DTWEXBGS",
+      "thresholds": [],
+      "related_factors": ["real_yield_10y", "us_m2_yoy"], "redundancy_group": "rates_dollar",
+      "source_candidates": [{"source_id": "fred", "series": "DTWEXBGS"}],
+      "limitations_zh": "指数基期不是多空边界，不得标注为 ICE DXY。"
+    },
+    {
+      "id": "stablecoin_growth", "name_zh": "稳定币供应及30日增长", "name_en": "Stablecoin Supply 30D Growth", "dimension": "liquidity", "priority": "P0", "unit": "percent", "frequency": "daily",
+      "definition_zh": "以美元计价的稳定币总流通市值及其30日增长率。",
+      "formula": "(Supply_t / Supply_{t-30} - 1) * 100",
+      "thresholds": [{"value": 0, "unit": "percent", "type": "math_direction", "operator": "reference", "rationale_zh": "供应扩张或收缩的分界，不代表全部资金用于购买 BTC。", "reference": "公式定义", "validation": "经济含义明确；资金流向未独立验证"}],
+      "related_factors": ["etf_flow_20d"], "redundancy_group": "liquidity_flow",
+      "source_candidates": [{"source_id": "defillama", "series": "stablecoincharts/all"}],
+      "limitations_zh": "稳定币供应不等同于 BTC 买盘，且发行方与链分布会影响口径。"
+    },
+    {
+      "id": "etf_flow_20d", "name_zh": "美国现货BTC ETF净流量", "name_en": "US Spot BTC ETF 20D Net Flow", "dimension": "liquidity", "priority": "P0", "unit": "usd_millions", "frequency": "daily",
+      "definition_zh": "最近20个已完成美国交易日的现货 BTC ETF 净流量之和。",
+      "formula": "sum(daily_net_flow_usd, last 20 completed US trading days)",
+      "thresholds": [
+        {"value": 0, "unit": "usd_millions", "type": "math_direction", "operator": "reference", "rationale_zh": "净流入与净流出的分界。", "reference": "公式定义", "validation": "经济含义明确"},
+        {"value": 1500, "unit": "usd_millions", "type": "empirical_project", "operator": "reference", "rationale_zh": "原项目使用的经验参考线（15亿美元）。", "reference": "原仓库 btc-cycles 研究说明（commit 226a965，未独立验证）", "validation": "尚未独立验证，仅作项目参考，不代表研究共识"}
+      ],
+      "related_factors": ["stablecoin_growth", "etf_holdings"], "redundancy_group": "etf_flow_holding",
+      "source_candidates": [{"source_id": "farside", "series": "bitcoin-etf-flow-all-data"}],
+      "limitations_zh": "Farside 为非正式接口，访问条款待核。ETF 数据自 2024 年起，更早日期显示不适用，不填零。"
+    },
+    {
+      "id": "mvrv", "name_zh": "市值与实现市值比率", "name_en": "MVRV", "dimension": "onchain", "priority": "P0", "unit": "ratio", "frequency": "daily",
+      "definition_zh": "市场市值与实现市值的比率。",
+      "formula": "market_cap_usd / realized_cap_usd",
+      "thresholds": [{"value": 1.0, "unit": "ratio", "type": "definition", "operator": "reference", "rationale_zh": "市场市值等于实现市值时，对应整体账面盈亏平衡。", "reference": "https://docs.coinmetrics.io/", "validation": "经济定义明确；价格预测能力未独立验证"}],
+      "related_factors": ["nupl", "realized_price", "mvrv_zscore", "sth_mvrv"], "redundancy_group": "realized_cap_valuation",
+      "source_candidates": [{"source_id": "coinmetrics", "series": "CapMVRVCur"}],
+      "limitations_zh": "实现市值基于链上最后移动价格代理，不等于所有人的真实买入成本。低于1不证明见底。"
+    },
+    {
+      "id": "sth_mvrv", "name_zh": "短期持有者MVRV", "name_en": "STH-MVRV", "dimension": "onchain", "priority": "P0", "unit": "ratio", "frequency": "daily",
+      "definition_zh": "短期持有者筹码市值与其实现市值的比率。",
+      "formula": "STH market cap / STH realized cap（采用供应商币龄定义，需注明）",
+      "thresholds": [{"value": 1.0, "unit": "ratio", "type": "definition", "operator": "reference", "rationale_zh": "短期筹码整体盈亏平衡。", "reference": "供应商定义文档（待阶段0确认）", "validation": "经济定义明确"}],
+      "related_factors": ["mvrv"], "redundancy_group": "realized_cap_valuation",
+      "source_candidates": [{"source_id": "bgeometrics", "series": "sth-mvrv（路径待确认）"}],
+      "limitations_zh": "与 MVRV 共用价格信息。当前路径在阶段0中返回错误，需修正。"
+    },
+    {
+      "id": "sopr", "name_zh": "已花费输出利润率", "name_en": "SOPR", "dimension": "onchain", "priority": "P0", "unit": "ratio", "frequency": "daily",
+      "definition_zh": "已花费输出的花费时价值与创建时价值之比。",
+      "formula": "sum(value_at_spend) / sum(value_at_creation)（采用供应商定义）",
+      "thresholds": [{"value": 1.0, "unit": "ratio", "type": "definition", "operator": "reference", "rationale_zh": "已花费输出的盈亏平衡线。", "reference": "供应商定义文档", "validation": "经济定义明确"}],
+      "related_factors": ["sth_mvrv"], "redundancy_group": "realized_cap_valuation",
+      "source_candidates": [{"source_id": "bgeometrics", "series": "sopr"}],
+      "limitations_zh": "转账不一定是出售，结果需结合其他指标解读。"
+    },
+    {
+      "id": "lth_supply", "name_zh": "长期持有者供应量", "name_en": "LTH Supply", "dimension": "onchain", "priority": "P1", "unit": "btc", "frequency": "daily",
+      "definition_zh": "长期持有者持有的 BTC 数量及其30日净变化。",
+      "formula": "供应商口径，30日净变化 = supply_t - supply_{t-30}",
+      "thresholds": [{"value": 0, "unit": "btc", "type": "math_direction", "operator": "reference", "rationale_zh": "净变化的正负分界。", "reference": "公式定义", "validation": "经济含义明确"}],
+      "related_factors": ["sth_mvrv"], "redundancy_group": "holder_age",
+      "source_candidates": [{"source_id": "bgeometrics", "series": "lth（路径待确认）"}],
+      "limitations_zh": "筹码年龄迁移亦会改变供应量，不等同于买入。"
+    },
+    {
+      "id": "hashrate_drawdown", "name_zh": "全网算力及回撤", "name_en": "Hashrate Drawdown", "dimension": "onchain", "priority": "P0", "unit": "percent", "frequency": "daily",
+      "definition_zh": "30日平均算力相对过去365日同口径算力峰值的回撤。",
+      "formula": "MA30(hashrate) / max(hashrate, last 365d) - 1，单位统一为 EH/s",
+      "thresholds": [{"value": 0, "unit": "percent", "type": "definition", "operator": "reference", "rationale_zh": "窗口峰值为0%，表示当前位于窗口峰值。", "reference": "公式定义；无底部线", "validation": "反映算力收缩程度，不直接推断矿企退出比例"}],
+      "related_factors": ["hash_ribbons", "puell"], "redundancy_group": "miner_economics",
+      "source_candidates": [{"source_id": "coinmetrics", "series": "HashRate（单位需核对）"}],
+      "limitations_zh": "Coin Metrics 的 HashRate 单位需确认（TH/s 或 H/s），换算为 EH/s 前不得显示。"
+    },
+    {
+      "id": "puell", "name_zh": "Puell Multiple", "name_en": "Puell Multiple", "dimension": "onchain", "priority": "P0", "unit": "ratio", "frequency": "daily",
+      "definition_zh": "每日美元计价新增发行价值与其365日均值之比。",
+      "formula": "daily_issuance_usd / MA365(daily_issuance_usd)",
+      "thresholds": [
+        {"value": 1.0, "unit": "ratio", "type": "math_direction", "operator": "reference", "rationale_zh": "当前值等于365日均值。", "reference": "公式定义", "validation": "经济含义明确"},
+        {"value": 0.5, "unit": "ratio", "type": "empirical_reference", "operator": "reference", "rationale_zh": "历史经验观察值，非矿工利润率。", "reference": "BGeometrics 指标说明（待阶段0确认）", "validation": "经验观察值，未独立验证"}
+      ],
+      "related_factors": ["hashrate_drawdown", "hash_ribbons"], "redundancy_group": "miner_economics",
+      "source_candidates": [{"source_id": "bgeometrics", "series": "puell-multiple"}],
+      "limitations_zh": "价格与发行奖励共同驱动，不能单独解读为矿工盈亏。"
+    },
+    {
+      "id": "funding_7d", "name_zh": "永续合约资金费率（7日）", "name_en": "Perpetual Funding (7D)", "dimension": "cex", "priority": "P0", "unit": "percent", "frequency": "8h",
+      "definition_zh": "BTC 永续合约最近7天的资金费率，注明实际结算间隔。",
+      "formula": "最近7天结算资金费率（按结算间隔标注）",
+      "thresholds": [{"value": 0, "unit": "percent", "type": "math_direction", "operator": "reference", "rationale_zh": "资金费率正负区分支付方向。", "reference": "公式定义", "validation": "不直接等价于净多头数量"}],
+      "related_factors": ["open_interest", "liquidations"], "redundancy_group": "leverage_market",
+      "source_candidates": [{"source_id": "okx", "series": "funding-rate-history（BTC-USDT-SWAP）"}, {"source_id": "deribit", "series": "funding_rate_history（BTC-PERPETUAL，备用）"}],
+      "limitations_zh": "单一交易所数据，不代表全市场。OKX 服务条款待核对。"
+    },
+    {
+      "id": "open_interest", "name_zh": "未平仓合约量", "name_en": "Open Interest", "dimension": "cex", "priority": "P0", "unit": "btc", "frequency": "daily",
+      "definition_zh": "BTC 永续合约未平仓量，优先 BTC 或合约张数口径，并可显示美元名义值。",
+      "formula": "OKX rubik open-interest-history（按日）",
+      "thresholds": [],
+      "related_factors": ["funding_7d", "liquidations"], "redundancy_group": "leverage_market",
+      "source_candidates": [{"source_id": "okx", "series": "rubik/stat/contracts/open-interest-history"}],
+      "limitations_zh": "单交易所，名义美元值受币价影响。无固定阈值。"
+    },
+    {
+      "id": "coinbase_premium", "name_zh": "Coinbase 溢价率", "name_en": "Coinbase Premium", "dimension": "cex", "priority": "P0", "unit": "percent", "frequency": "daily",
+      "definition_zh": "同一时点 Coinbase BTC/USD 与另一 USDT 报价源之比的相对差异。",
+      "formula": "(coinbase_price / usdt_price - 1) * 100（口径待定，见决策记录）",
+      "thresholds": [{"value": 0, "unit": "percent", "type": "math_direction", "operator": "reference", "rationale_zh": "相对溢价与折价的分界。", "reference": "公式定义", "validation": "不直接证明美国净买入"}],
+      "related_factors": ["spot_cvd", "etf_flow_20d"], "redundancy_group": "us_demand",
+      "source_candidates": [{"source_id": "coinbase", "series": "BTC-USD candles"}, {"source_id": "okx", "series": "BTC-USDT（待定）"}],
+      "limitations_zh": "原定义依赖 Binance BTCUSDT，现因地区限制需改用其他 USDT 报价源，口径变更须记录。"
+    },
+    {
+      "id": "spot_cvd", "name_zh": "现货累计成交量差", "name_en": "Spot CVD", "dimension": "cex", "priority": "P0", "unit": "btc", "frequency": "daily",
+      "definition_zh": "日主动买入量减去主动卖出量，再计算滚动累计。",
+      "formula": "daily_net = taker_buy_volume - taker_sell_volume；CVD_t = sum(daily_net)",
+      "thresholds": [{"value": 0, "unit": "btc", "type": "math_direction", "operator": "reference", "rationale_zh": "日差或滚动净差的正负分界。", "reference": "公式定义", "validation": "反映买卖主动性，不是真实资金净流入"}],
+      "related_factors": ["coinbase_premium", "funding_7d"], "redundancy_group": "us_demand",
+      "source_candidates": [{"source_id": "okx", "series": "rubik/stat/taker-volume（SPOT，1D）"}],
+      "limitations_zh": "单交易所数据，不能冒充全市场。OKX 时间戳按 UTC+8 对齐，需转换为 UTC。"
+    },
+    {
+      "id": "exchange_netflow", "name_zh": "交易所BTC净流量", "name_en": "Exchange Netflow", "dimension": "cex", "priority": "P1", "unit": "btc", "frequency": "daily",
+      "definition_zh": "标记交易所地址的 BTC 流入减流出。",
+      "formula": "inflow - outflow（提供商统一范围）",
+      "thresholds": [{"value": 0, "unit": "btc", "type": "math_direction", "operator": "reference", "rationale_zh": "净流入与净流出的分界。", "reference": "公式定义", "validation": "地址转移不必然是出售"}],
+      "related_factors": ["spot_cvd"], "redundancy_group": "exchange_supply",
+      "source_candidates": [],
+      "limitations_zh": "部分接口需要订阅，未确认可免费获取。当前未接入。"
+    },
+    {
+      "id": "liquidations", "name_zh": "多空强平量", "name_en": "Liquidations", "dimension": "cex", "priority": "P1", "unit": "usd_millions", "frequency": "daily",
+      "definition_zh": "分别展示多头与空头强平的名义额。",
+      "formula": "按市场与覆盖范围分别汇总",
+      "thresholds": [],
+      "related_factors": ["funding_7d", "open_interest"], "redundancy_group": "leverage_market",
+      "source_candidates": [],
+      "limitations_zh": "公开推送可能不完整，无法保证覆盖时须标注不完整。当前未接入。"
+    },
+    {
+      "id": "ath_drawdown", "name_zh": "历史最高价回撤", "name_en": "Drawdown from ATH", "dimension": "technical", "priority": "P0", "unit": "percent", "frequency": "daily",
+      "definition_zh": "当前价格相对截至该日累计最高价的回撤。",
+      "formula": "price_t / max(high, up_to_t) - 1（收盘或盘中口径需明确）",
+      "thresholds": [
+        {"value": 0, "unit": "percent", "type": "math_direction", "operator": "reference", "rationale_zh": "0% 表示位于历史峰值。", "reference": "公式定义", "validation": "经济含义明确"},
+        {"value": -55, "unit": "percent", "type": "empirical_project", "operator": "reference", "rationale_zh": "原项目经验线。", "reference": "原仓库 btc-cycles（未独立验证）", "validation": "无独立预测验证"}
+      ],
+      "related_factors": ["ma_200w", "mayer_multiple"], "redundancy_group": "price_derived",
+      "source_candidates": [{"source_id": "coinbase", "series": "BTC-USD daily candles"}],
+      "limitations_zh": "需完整价格历史；早期历史来源切换需注明。"
+    },
+    {
+      "id": "ma_200w", "name_zh": "200周移动均线", "name_en": "200W MA", "dimension": "technical", "priority": "P0", "unit": "ratio", "frequency": "weekly",
+      "definition_zh": "最近200个已完成周收盘价的算术均值。",
+      "formula": "MA200W = mean(weekly_close, last 200 completed weeks)；现价/均线 = 1 为参考线",
+      "thresholds": [{"value": 1.0, "unit": "ratio", "type": "math_direction", "operator": "reference", "rationale_zh": "价格与长期均线相等。", "reference": "公式定义", "validation": "不是绝对底线"}],
+      "related_factors": ["mayer_multiple", "ath_drawdown"], "redundancy_group": "price_derived",
+      "source_candidates": [{"source_id": "coinbase", "series": "BTC-USD daily candles（聚合为周线）"}],
+      "limitations_zh": "预热不足时为 null，不显示。"
+    },
+    {
+      "id": "mayer_multiple", "name_zh": "Mayer Multiple", "name_en": "Mayer Multiple", "dimension": "technical", "priority": "P0", "unit": "ratio", "frequency": "daily",
+      "definition_zh": "日收盘价与200日移动均线之比。",
+      "formula": "close_t / MA200D",
+      "thresholds": [{"value": 1.0, "unit": "ratio", "type": "math_direction", "operator": "reference", "rationale_zh": "价格与200日均线相等。", "reference": "公式定义", "validation": "与 MA200D 直接冗余"}],
+      "related_factors": ["ma_200d", "ma_200w"], "redundancy_group": "price_derived",
+      "source_candidates": [{"source_id": "coinbase", "series": "BTC-USD daily candles"}],
+      "limitations_zh": "依赖 MA200D（P1 指标，但需内部计算）。"
+    },
+    {
+      "id": "rsi_14", "name_zh": "14日RSI", "name_en": "RSI(14)", "dimension": "technical", "priority": "P0", "unit": "index", "frequency": "daily",
+      "definition_zh": "Wilder 平滑的14日相对强弱指数。",
+      "formula": "RSI = 100 - 100 / (1 + avg_gain / avg_loss)",
+      "thresholds": [
+        {"value": 30, "unit": "index", "type": "empirical_reference", "operator": "reference", "rationale_zh": "传统超卖参考值。", "reference": "技术分析传统参考（待注明出处）", "validation": "不保证反转"},
+        {"value": 70, "unit": "index", "type": "empirical_reference", "operator": "reference", "rationale_zh": "传统超买参考值。", "reference": "技术分析传统参考（待注明出处）", "validation": "不保证反转"}
+      ],
+      "related_factors": ["rv_30d"], "redundancy_group": "momentum",
+      "source_candidates": [{"source_id": "coinbase", "series": "BTC-USD daily candles"}],
+      "limitations_zh": "传统参考值，不代表买卖信号。"
+    },
+    {
+      "id": "rv_30d", "name_zh": "30日已实现波动率", "name_en": "30D Realized Volatility", "dimension": "technical", "priority": "P0", "unit": "percent", "frequency": "daily",
+      "definition_zh": "30日对数收益率样本标准差年化后的波动率。",
+      "formula": "stdev(log_returns, last 30) * sqrt(365) * 100",
+      "thresholds": [],
+      "related_factors": ["rsi_14"], "redundancy_group": "volatility",
+      "source_candidates": [{"source_id": "coinbase", "series": "BTC-USD daily candles"}],
+      "limitations_zh": "波动大不等于价格方向。无固定阈值。"
+    },
+    {
+      "id": "ma_200d", "name_zh": "200日移动均线", "name_en": "200D MA", "dimension": "technical", "priority": "P1", "unit": "ratio", "frequency": "daily",
+      "definition_zh": "最近200个已完成日收盘价的算术均值。",
+      "formula": "MA200D = mean(close, last 200 completed days)",
+      "thresholds": [{"value": 1.0, "unit": "ratio", "type": "math_direction", "operator": "reference", "rationale_zh": "现价与均线相等。", "reference": "公式定义", "validation": "与 Mayer Multiple 直接冗余"}],
+      "related_factors": ["mayer_multiple"], "redundancy_group": "price_derived",
+      "source_candidates": [{"source_id": "coinbase", "series": "BTC-USD daily candles"}],
+      "limitations_zh": "P1 展示；Mayer Multiple 内部计算所需。"
+    },
+    {
+      "id": "gov_btc_holdings", "name_zh": "已核实政府BTC持仓", "name_en": "Verified Government BTC Holdings", "dimension": "fundamental", "priority": "P1", "unit": "btc", "frequency": "manual",
+      "definition_zh": "按国家、主体、资产性质汇总的已核实政府 BTC 持仓。",
+      "formula": "sum(btc_amount) by country / entity / asset_nature",
+      "thresholds": [],
+      "related_factors": ["sovereign_entities"], "redundancy_group": "government_holdings",
+      "source_candidates": [{"source_id": "manual_csv", "series": "data/manual/fundamentals.csv"}],
+      "limitations_zh": "区分购买储备、查封资产和代管资产，不得推断全部用于投资。",
+      "status_zh": "尚未接入"
+    },
+    {
+      "id": "public_company_holdings", "name_zh": "上市公司BTC持仓", "name_en": "Public Company BTC Holdings", "dimension": "fundamental", "priority": "P1", "unit": "btc", "frequency": "manual",
+      "definition_zh": "上市公司自有 BTC 持仓，按披露日期去重汇总。",
+      "formula": "sum(owned_btc) by disclosure_date（去重）",
+      "thresholds": [],
+      "related_factors": [], "redundancy_group": "corporate_holdings",
+      "source_candidates": [{"source_id": "manual_csv", "series": "data/manual/fundamentals.csv"}],
+      "limitations_zh": "排除代客户托管；披露日不等于实际购买日。",
+      "status_zh": "尚未接入"
+    },
+    {
+      "id": "sovereign_entities", "name_zh": "已核实国家级持有主体数量", "name_en": "Verified Sovereign Holding Entities", "dimension": "fundamental", "priority": "P1", "unit": "count", "frequency": "manual",
+      "definition_zh": "使用 gov_btc_holdings 同一主体清单与纳入标准统计的主体数量。",
+      "formula": "count(distinct entity) in gov_btc_holdings",
+      "thresholds": [],
+      "related_factors": ["gov_btc_holdings"], "redundancy_group": "government_holdings",
+      "source_candidates": [{"source_id": "manual_csv", "series": "data/manual/fundamentals.csv"}],
+      "limitations_zh": "统计覆盖数，不是全球准确国家数。",
+      "status_zh": "尚未接入"
+    },
+    {
+      "id": "etf_holdings", "name_zh": "美国现货BTC ETF持币量", "name_en": "US Spot BTC ETF Holdings", "dimension": "fundamental", "priority": "P1", "unit": "btc", "frequency": "daily",
+      "definition_zh": "各基金发行商披露的现货 BTC ETF 持币总量及变化。",
+      "formula": "sum(issuer_disclosed_btc)",
+      "thresholds": [],
+      "related_factors": ["etf_flow_20d"], "redundancy_group": "etf_flow_holding",
+      "source_candidates": [{"source_id": "issuer_disclosure", "series": "发行商披露（待核）"}],
+      "limitations_zh": "存量反映机构化渠道规模，与 ETF 流量相关，不应重复计为独立资金需求。",
+      "status_zh": "尚未接入"
+    }
+  ]
+}

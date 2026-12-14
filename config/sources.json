@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "note_zh": "数据来源登记。status 仅表示阶段状态：candidate（候选，未实测）、tested（已实测，见阶段0报告）、blocked（受阻）、pending_terms（待条款核对）。未核实前不得标注为已接入。",
+  "sources": [
+    {"id": "fred", "name": "FRED", "use": "美国宏观（M2SL、DFII10、DTWEXBGS、WALCL、WTREGEN、RRPONTSYD）", "access": "fredgraph.csv，无需 Key；须逐序列请求，多序列合并会返回 zip", "status": "tested", "timezone": "美国东部", "frequency": "日/周/月，按序列"},
+    {"id": "coinbase", "name": "Coinbase Exchange", "use": "BTC-USD 日线价格（现货、技术面派生）", "access": "/products/BTC-USD/candles，单次 300 根，需分页", "status": "tested", "timezone": "UTC", "frequency": "日"},
+    {"id": "defillama", "name": "DefiLlama", "use": "稳定币总供应", "access": "stablecoincharts/all", "status": "tested", "timezone": "UTC", "frequency": "日"},
+    {"id": "coinmetrics", "name": "Coin Metrics Community", "use": "MVRV（CapMVRVCur）、市值（CapMrktCurUSD）、算力（HashRate）", "access": "community-api，无需 Key；CapRealUSD 返回错误，待核", "status": "pending_terms", "timezone": "UTC", "frequency": "日"},
+    {"id": "bgeometrics", "name": "BGeometrics", "use": "SOPR、Puell Multiple、STH-MVRV 等", "access": "bitcoin-data.com/v1/，匿名访问；sth-mvrv 路径待修正", "status": "candidate", "timezone": "UTC", "frequency": "日"},
+    {"id": "okx", "name": "OKX", "use": "资金费率、未平仓量、现货与合约 taker-volume", "access": "公开接口，无需 Key；taker-volume 时间戳为 UTC+8", "status": "pending_terms", "timezone": "UTC+8（rubik 接口）", "frequency": "日/8小时"},
+    {"id": "deribit", "name": "Deribit", "use": "BTC 永续资金费率（备用，BTC 本位）", "access": "公开 JSON-RPC，无需 Key", "status": "pending_terms", "timezone": "UTC", "frequency": "小时"},
+    {"id": "kraken", "name": "Kraken Futures", "use": "行情中资金费率与未平仓量（备用）", "access": "公开行情接口", "status": "pending_terms", "timezone": "UTC", "frequency": "实时快照"},
+    {"id": "gemini", "name": "Gemini", "use": "BTCGUSDPERP 当前与预计资金费率", "access": "api.gemini.com/v1/fundingamount，无需认证；仅当前与预计值，无历史", "status": "tested", "timezone": "UTC", "frequency": "每小时"},
+    {"id": "coinbase_derivatives", "name": "Coinbase Derivatives", "use": "美国受监管永续式期货资金费率（待定）", "access": "需 API Key（CB-ACCESS-KEY），合约代码待确认", "status": "blocked", "timezone": "UTC", "frequency": "小时"},
+    {"id": "farside", "name": "Farside Investors", "use": "美国现货 BTC ETF 每日净流量", "access": "HTML 表格，非正式接口", "status": "pending_terms", "timezone": "美国交易日", "frequency": "日"},
+    {"id": "binance", "name": "Binance", "use": "（不再使用）", "access": "美国运行器返回 451，地区限制", "status": "blocked", "timezone": "UTC", "frequency": "—"},
+    {"id": "bitstamp", "name": "Bitstamp", "use": "（待定）2015–2017 年 BTC/USD 历史", "access": "robots.txt 禁止抓取", "status": "blocked", "timezone": "UTC", "frequency": "日"},
+    {"id": "manual_csv", "name": "人工核实披露", "use": "基本面（政府持仓、上市公司持仓）", "access": "data/manual/fundamentals.csv", "status": "candidate", "timezone": "按披露原文", "frequency": "按披露"},
+    {"id": "issuer_disclosure", "name": "ETF 发行商披露", "use": "ETF 持币量", "access": "待确认披露格式", "status": "candidate", "timezone": "按披露原文", "frequency": "日"}
+  ]
+}
