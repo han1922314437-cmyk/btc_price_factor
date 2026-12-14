@@ -74,6 +74,7 @@
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
+      Charts.resize();
       if (state.factors) loadSparks(state.factors.factors);
     }, 150);
   });
@@ -153,14 +154,32 @@
     $("#drawer").setAttribute("aria-hidden", "true");
   }
 
-  function bindNav() {
-    const links = document.querySelectorAll(".sidebar a[data-nav]");
-    links.forEach(function (a) {
-      a.addEventListener("click", function () {
-        links.forEach(function (x) { x.classList.remove("active"); });
-        a.classList.add("active");
-      });
+  // 标签页式视图：地址栏 # 决定当前只显示一个视图（总览或某个维度）
+  const VIEWS = ["overview", "liquidity", "onchain", "cex", "technical", "fundamental"];
+
+  function currentView() {
+    const h = window.location.hash.replace("#", "");
+    return VIEWS.indexOf(h) >= 0 ? h : "overview";
+  }
+
+  function showView() {
+    const v = currentView();
+    const ov = $("#overview");
+    if (ov) ov.hidden = v !== "overview";
+    document.querySelectorAll("#dimensions .dimension").forEach(function (s) {
+      s.hidden = s.id !== v;
     });
+    document.querySelectorAll(".sidebar a[data-nav]").forEach(function (a) {
+      a.classList.toggle("active", a.getAttribute("data-nav") === v);
+    });
+    // 隐藏时图表宽度为 0，显示后需要重新计算尺寸
+    if (v === "overview") Charts.resize();
+    window.scrollTo(0, 0);
+  }
+
+  function bindNav() {
+    window.addEventListener("hashchange", showView);
+    showView();
   }
 
   $("#drawer-close").addEventListener("click", closeDrawer);

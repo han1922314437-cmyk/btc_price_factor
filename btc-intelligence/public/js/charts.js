@@ -12,7 +12,15 @@
   };
 
   let priceChart = null;
-  let priceState = { points: [], range: "all", log: false };
+  // log：当前是否对数轴；logTouched：用户是否手动切换过（手动后不再随区间自动改变）
+  let priceState = { points: [], range: "all", log: false, logTouched: false };
+
+  function syncLogButton() {
+    const b = document.querySelector("#log-toggle");
+    if (!b) return;
+    b.setAttribute("aria-pressed", priceState.log ? "true" : "false");
+    b.textContent = "对数轴：" + (priceState.log ? "开" : "关");
+  }
 
   function hasEcharts() {
     return typeof window.echarts !== "undefined";
@@ -46,12 +54,16 @@
         axisLabel: { color: "#64748B", hideOverlap: true },
         axisLine: { lineStyle: { color: "#E2E8F0" } },
       },
-      yAxis: {
-        type: opts.log ? "log" : "value",
-        scale: true,
-        axisLabel: { color: "#64748B" },
-        splitLine: { lineStyle: { color: "#E2E8F0" } },
-      },
+      yAxis: opts.log
+        ? { type: "log", axisLabel: { color: "#64748B" }, splitLine: { lineStyle: { color: "#E2E8F0" } } }
+        : {
+          type: "value",
+          // 线性模式贴合真实数据范围，不从 0 开始，避免大量空白
+          min: "dataMin",
+          max: "dataMax",
+          axisLabel: { color: "#64748B" },
+          splitLine: { lineStyle: { color: "#E2E8F0" } },
+        },
       series: [{
         type: "line",
         showSymbol: false,
@@ -111,11 +123,16 @@
     },
     setPriceRange: function (range) {
       priceState.range = range;
+      // 跨度长的"全部"默认对数轴；用户手动切换过则保持其选择
+      if (!priceState.logTouched) priceState.log = range === "all";
+      syncLogButton();
       setActiveRange(range);
       renderPriceChart();
     },
     setPriceLog: function (flag) {
       priceState.log = !!flag;
+      priceState.logTouched = true;
+      syncLogButton();
       renderPriceChart();
     },
     renderFactor: function (el, points, factor, dimension) {
@@ -199,6 +216,9 @@
       });
       el.innerHTML = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" width="100%" height="' + h + '">'
         + '<path d="' + d + '" fill="none" stroke="' + (COLOR[color] || COLOR.price) + '" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+    },
+    resize: function () {
+      if (priceChart) priceChart.resize();
     },
     rangeDays: RANGE_DAYS,
   };

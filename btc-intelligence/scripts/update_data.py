@@ -30,7 +30,7 @@ from providers.defillama import parse_stablecoin_total  # noqa: E402
 from providers.errors import ProviderError  # noqa: E402
 from providers.fred import parse_fred_csv  # noqa: E402
 
-TIMEOUT = 30
+TIMEOUT = 60  # FRED 从 GitHub 运行器访问较慢，30 秒常超时
 UA = "btc-intelligence/1.0 (research dashboard)"
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={cosd}"
 CB_URL = "https://api.exchange.coinbase.com/products/BTC-USD/candles"
@@ -69,7 +69,7 @@ def iso_now():
     return utc_now().isoformat(timespec="seconds")
 
 
-def get(url, params=None, retries=3):
+def get(url, params=None, retries=4):
     last = None
     for attempt in range(retries):
         try:
