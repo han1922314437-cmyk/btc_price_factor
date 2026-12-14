@@ -1,0 +1,23 @@
+name: api-precheck
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  precheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run endpoint precheck from GitHub runner
+        run: bash scripts/api_precheck.sh
+
+      - name: Upload raw results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-precheck-results
+          path: precheck-results.txt
