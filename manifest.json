@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-14T05:27:07+00:00",
+  "generated_at": "2026-12-14T06:48:31+00:00",
   "timezone_display": "UTC+8",
   "status": "partial",
   "status_reason_zh": "6 个数据源本次失败，相关指标显示上次成功值",
@@ -56,12 +56,12 @@
     },
     "coinbase": {
       "ok": true,
-      "last_success_at": "2026-12-14T05:27:07+00:00",
+      "last_success_at": "2026-12-14T06:48:31+00:00",
       "last_error": null
     },
     "defillama": {
       "ok": true,
-      "last_success_at": "2026-12-14T05:27:07+00:00",
+      "last_success_at": "2026-12-14T06:48:31+00:00",
       "last_error": null
     }
   },

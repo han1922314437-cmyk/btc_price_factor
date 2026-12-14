@@ -5,7 +5,7 @@
     "unit": "usd",
     "change_24h_percent": -0.08,
     "observation_at": "2026-12-13",
-    "fetched_at": "2026-12-14T05:27:07+00:00",
+    "fetched_at": "2026-12-14T06:48:31+00:00",
     "source_id": "coinbase",
     "status": "fresh"
   },
@@ -45,7 +45,7 @@
     "stablecoin_growth": {
       "value": -2.033989,
       "observation_at": "2026-12-13",
-      "fetched_at": "2026-12-14T05:27:07+00:00",
+      "fetched_at": "2026-12-14T06:48:31+00:00",
       "source_id": "defillama",
       "status": "fresh"
     },
@@ -117,44 +117,46 @@
     "ath_drawdown": {
       "value": -62.335783,
       "observation_at": "2026-12-13",
-      "fetched_at": "2026-12-14T05:27:07+00:00",
+      "fetched_at": "2026-12-14T06:48:31+00:00",
       "source_id": "coinbase",
       "status": "fresh"
     },
     "ma_200w": {
       "value": 0.693467,
       "observation_at": "2026-12-13",
-      "fetched_at": "2026-12-14T05:27:07+00:00",
+      "fetched_at": "2026-12-14T06:48:31+00:00",
       "source_id": "coinbase",
-      "status": "fresh"
+      "status": "fresh",
+      "ma_price": 68595.05
     },
     "mayer_multiple": {
       "value": 0.682467,
       "observation_at": "2026-12-13",
-      "fetched_at": "2026-12-14T05:27:07+00:00",
+      "fetched_at": "2026-12-14T06:48:31+00:00",
       "source_id": "coinbase",
       "status": "fresh"
     },
     "rsi_14": {
       "value": 32.207635,
       "observation_at": "2026-12-13",
-      "fetched_at": "2026-12-14T05:27:07+00:00",
+      "fetched_at": "2026-12-14T06:48:31+00:00",
       "source_id": "coinbase",
       "status": "fresh"
     },
     "rv_30d": {
       "value": 86.092217,
       "observation_at": "2026-12-13",
-      "fetched_at": "2026-12-14T05:27:07+00:00",
+      "fetched_at": "2026-12-14T06:48:31+00:00",
       "source_id": "coinbase",
       "status": "fresh"
     },
     "ma_200d": {
       "value": 0.682467,
       "observation_at": "2026-12-13",
-      "fetched_at": "2026-12-14T05:27:07+00:00",
+      "fetched_at": "2026-12-14T06:48:31+00:00",
       "source_id": "coinbase",
-      "status": "fresh"
+      "status": "fresh",
+      "ma_price": 69700.66
     },
     "gov_btc_holdings": {
       "value": null,
