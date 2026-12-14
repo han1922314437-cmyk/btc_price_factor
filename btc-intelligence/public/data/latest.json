@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0",
+  "btc_price": {
+    "value": 47568.4,
+    "unit": "usd",
+    "change_24h_percent": -0.08,
+    "observation_at": "2026-12-13",
+    "fetched_at": "2026-12-14T04:56:17+00:00",
+    "source_id": "coinbase",
+    "status": "fresh"
+  },
+  "factors": {
+    "us_m2_yoy": {
+      "value": 5.893417,
+      "observation_at": "2026-10-01",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "fred",
+      "status": "fresh"
+    },
+    "fed_net_liquidity": {
+      "value": 5875587.719,
+      "observation_at": "2026-12-09",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "fred",
+      "status": "fresh"
+    },
+    "real_yield_10y": {
+      "value": 2.8,
+      "observation_at": "2026-12-10",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "fred",
+      "status": "fresh"
+    },
+    "usd_broad": {
+      "value": 124.5892,
+      "observation_at": "2026-12-04",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "fred",
+      "status": "fresh"
+    },
+    "stablecoin_growth": {
+      "value": -2.033989,
+      "observation_at": "2026-12-13",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "defillama",
+      "status": "fresh"
+    },
+    "ath_drawdown": {
+      "value": -62.335783,
+      "observation_at": "2026-12-13",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "coinbase",
+      "status": "fresh"
+    },
+    "ma_200d": {
+      "value": 0.682467,
+      "observation_at": "2026-12-13",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "coinbase",
+      "status": "fresh"
+    },
+    "mayer_multiple": {
+      "value": 0.682467,
+      "observation_at": "2026-12-13",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "coinbase",
+      "status": "fresh"
+    },
+    "rsi_14": {
+      "value": 32.207635,
+      "observation_at": "2026-12-13",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "coinbase",
+      "status": "fresh"
+    },
+    "rv_30d": {
+      "value": 86.092217,
+      "observation_at": "2026-12-13",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "coinbase",
+      "status": "fresh"
+    },
+    "ma_200w": {
+      "value": 0.693467,
+      "observation_at": "2026-12-13",
+      "fetched_at": "2026-12-14T04:56:17+00:00",
+      "source_id": "coinbase",
+      "status": "fresh"
+    },
+    "mvrv": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "sth_mvrv": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "sopr": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "lth_supply": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "hashrate_drawdown": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "puell": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "funding_7d": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "open_interest": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "coinbase_premium": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "spot_cvd": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "exchange_netflow": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "liquidations": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "etf_flow_20d": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "gov_btc_holdings": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "public_company_holdings": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "sovereign_entities": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    },
+    "etf_holdings": {
+      "value": null,
+      "status": "unavailable",
+      "reason": "尚未接入：数据源未通过条款或实测确认"
+    }
+  }
+}

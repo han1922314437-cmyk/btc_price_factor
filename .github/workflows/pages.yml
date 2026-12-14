@@ -1,0 +1,64 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "btc-intelligence/public/**"
+      - ".github/workflows/pages.yml"
+  workflow_run:
+    workflows: [update-data]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Checkout data branch (if exists)
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data-branch
+        continue-on-error: true
+
+      - name: Assemble site
+        run: |
+          SITE=site
+          rm -rf "$SITE" && cp -r src/btc-intelligence/public "$SITE"
+          mkdir -p "$SITE/data/series"
+          if [ -f data-branch/latest.json ]; then
+            cp data-branch/latest.json data-branch/manifest.json "$SITE/data/"
+            cp -r data-branch/series/. "$SITE/data/series/" || true
+          fi
+          touch "$SITE/.nojekyll"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
