@@ -3,6 +3,12 @@ __pycache__/
 *.pyc
 .env
 data/local/
+# 本机私有数据（第三方原始数值，禁止进入仓库、数据分支或公开页面）
+public/data/local/
 *.sqlite
 *.sqlite3
 .DS_Store
+# 生成数据只放在 data 分支（决策 D3），main 不提交
+public/data/latest.json
+public/data/manifest.json
+public/data/series/

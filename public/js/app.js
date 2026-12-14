@@ -25,7 +25,58 @@
 
     bindCards(f.factors);
     bindNav();
+    loadSparks(f.factors);
   }
+
+  // 本机私有数据的序列走 local 目录，其余走公开的 series 目录
+  function seriesFor(id) {
+    const entry = state.latest && state.latest.factors ? state.latest.factors[id] : null;
+    return entry && entry.status === "local"
+      ? window.DataStore.loadLocalSeries(id)
+      : window.DataStore.loadSeries(id);
+  }
+
+  // 把本机私有数据合并进卡片（只补充公开数据中为空的指标，并带上 local 标记）
+  function mergeLocal(local) {
+    if (!local || !local.factors) return;
+    if (!state.latest) state.latest = { factors: {} };
+    if (!state.latest.factors) state.latest.factors = {};
+    Object.keys(local.factors).forEach(function (fid) {
+      const cur = state.latest.factors[fid];
+      if (cur && cur.value != null) return;
+      const x = local.factors[fid];
+      state.latest.factors[fid] = {
+        value: x.value,
+        observation_at: x.observation_at,
+        fetched_at: x.fetched_at,
+        status: "local",
+        source_id: "bgeometrics-local",
+      };
+    });
+  }
+
+  // 每张已接入卡片的迷你图：读取真实序列，缺失则保留“暂无”提示
+  function loadSparks(factors) {
+    factors.forEach(function (factor) {
+      if (factor.merged_into) return;
+      const entry = state.latest && state.latest.factors ? state.latest.factors[factor.id] : null;
+      if (!entry || entry.value == null) return;
+      seriesFor(factor.id).then(function (s) {
+        const el = document.querySelector('.factor-spark[data-spark="' + factor.id + '"]');
+        if (!el) return;
+        if (!s) { el.innerHTML = '<div class="spark-empty">历史序列暂不可用</div>'; return; }
+        Charts.spark(el, s.points, factor.dimension);
+      });
+    });
+  }
+
+  let resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (state.factors) loadSparks(state.factors.factors);
+    }, 150);
+  });
 
   function bindCards(factors) {
     document.querySelectorAll(".factor-card").forEach(function (btn) {
@@ -47,14 +98,22 @@
     const box = $("#drawer-chart");
     const entry = state.latest && state.latest.factors ? state.latest.factors[factor.id] : null;
     if (!box || !entry || entry.value == null) return;
-    window.DataStore.loadSeries(factor.id).then(function (s) {
+    Promise.all([
+      seriesFor(factor.id),
+      window.DataStore.loadSeries("price"),
+    ]).then(function (res) {
+      const s = res[0];
+      const price = res[1];
       const el = $("#drawer-chart");
-      if (!el) return;
-      if (!s) {
-        el.innerHTML = '<div class="empty-state">历史序列暂不可用</div>';
-        return;
+      if (el) {
+        if (!s) el.innerHTML = '<div class="empty-state">历史序列暂不可用</div>';
+        else Charts.renderFactor(el, s.points, factor, factor.dimension);
       }
-      Charts.renderFactor(el, s.points, factor, factor.dimension);
+      const ov = $("#drawer-overlay");
+      if (ov) {
+        if (!s || !price) ov.innerHTML = '<div class="empty-state">价格或因子序列暂不可用</div>';
+        else Charts.renderOverlay(ov, price.points, s.points, factor, factor.dimension);
+      }
     });
   }
 
@@ -111,6 +170,7 @@
 
   window.DataStore.loadAll().then(function (data) {
     state = data;
+    mergeLocal(data.local);
     render();
     loadPrice();
   });

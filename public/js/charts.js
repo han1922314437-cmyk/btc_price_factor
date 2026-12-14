@@ -135,6 +135,71 @@
       }));
       if (chart) window.addEventListener("resize", function () { chart.resize(); });
     },
+    // 价格对照：以因子的观测日为横轴，价格只取同一天的值（精确对齐，缺失断开，不插值）
+    renderOverlay: function (el, pricePts, factorPts, factor, dimension) {
+      if (!el) return;
+      if (!factorPts || !factorPts.length) { message(el, "等待历史数据"); return; }
+      if (!pricePts || !pricePts.length) { message(el, "价格序列暂不可用"); return; }
+      const priceMap = {};
+      pricePts.forEach(function (p) { priceMap[p[0]] = p[1]; });
+      const dates = factorPts.map(function (p) { return p[0]; });
+      const priceVals = dates.map(function (d) { return priceMap[d] === undefined ? null : priceMap[d]; });
+      const factorVals = factorPts.map(function (p) { return p[1]; });
+      const matched = priceVals.filter(function (v) { return v !== null; }).length;
+      const option = {
+        animation: false,
+        grid: { left: 60, right: 60, top: 28, bottom: 36 },
+        legend: { top: 0, textStyle: { color: "#64748B" } },
+        tooltip: { trigger: "axis" },
+        xAxis: {
+          type: "category",
+          data: dates,
+          axisLabel: { color: "#64748B", hideOverlap: true },
+          axisLine: { lineStyle: { color: "#E2E8F0" } },
+        },
+        yAxis: [
+          { type: "value", name: "BTC", scale: true, nameTextStyle: { color: "#64748B" },
+            axisLabel: { color: "#64748B" }, splitLine: { lineStyle: { color: "#E2E8F0" } } },
+          { type: "value", name: factor.name_zh, scale: true, nameTextStyle: { color: "#64748B" },
+            axisLabel: { color: "#64748B" }, splitLine: { show: false } },
+        ],
+        series: [
+          { name: "BTC 价格", type: "line", yAxisIndex: 0, showSymbol: false, connectNulls: false,
+            data: priceVals, lineStyle: { color: COLOR.price, width: 1.5 }, itemStyle: { color: COLOR.price } },
+          { name: factor.name_zh, type: "line", yAxisIndex: 1, showSymbol: false, connectNulls: false,
+            data: factorVals, lineStyle: { color: COLOR[dimension] || COLOR.price, width: 1.5 },
+            itemStyle: { color: COLOR[dimension] || COLOR.price } },
+        ],
+      };
+      const chart = draw(el, option);
+      if (chart) window.addEventListener("resize", function () { chart.resize(); });
+      const info = document.querySelector("#drawer-overlay-info");
+      if (info) info.textContent = "同日对齐点数：" + matched + " / " + dates.length + "（缺失日期不插值）";
+    },
+    // 卡片迷你图：近1年真实序列的 SVG 折线；缺失点断开，不插值，不模拟
+    spark: function (el, points, color) {
+      if (!el) return;
+      const raw = (points || []).slice(-366);
+      const vals = raw.map(function (p) { return p[1]; }).filter(function (v) { return v != null; });
+      if (vals.length < 2) { el.innerHTML = '<div class="spark-empty">历史点不足</div>'; return; }
+      const w = Math.max(el.clientWidth, 200);
+      const h = 40;
+      const min = Math.min.apply(null, vals);
+      const max = Math.max.apply(null, vals);
+      const span = max - min || 1;
+      const n = raw.length;
+      let d = "";
+      let pen = false;
+      raw.forEach(function (p, i) {
+        if (p[1] == null) { pen = false; return; }
+        const x = (i / Math.max(n - 1, 1)) * w;
+        const y = h - 2 - ((p[1] - min) / span) * (h - 4);
+        d += (pen ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+        pen = true;
+      });
+      el.innerHTML = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" width="100%" height="' + h + '">'
+        + '<path d="' + d + '" fill="none" stroke="' + (COLOR[color] || COLOR.price) + '" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+    },
     rangeDays: RANGE_DAYS,
   };
 })();
