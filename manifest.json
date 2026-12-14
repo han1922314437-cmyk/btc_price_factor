@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-14T05:27:07+00:00",
+  "timezone_display": "UTC+8",
+  "status": "partial",
+  "status_reason_zh": "6 个数据源本次失败，相关指标显示上次成功值",
+  "coverage": {
+    "btc_price": {
+      "history_start": "2015-07-20",
+      "history_end": "2026-12-13"
+    },
+    "factors_available": 11,
+    "factors_stale": 4,
+    "factors_total": 28,
+    "series_written": [
+      "price",
+      "ath_drawdown",
+      "ma_200d",
+      "mayer_multiple",
+      "rsi_14",
+      "rv_30d",
+      "ma_200w",
+      "stablecoin_growth"
+    ]
+  },
+  "sources": {
+    "fred:M2SL": {
+      "ok": false,
+      "last_success_at": null,
+      "last_error": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)"
+    },
+    "fred:WALCL": {
+      "ok": false,
+      "last_success_at": null,
+      "last_error": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)"
+    },
+    "fred:WTREGEN": {
+      "ok": false,
+      "last_success_at": null,
+      "last_error": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)"
+    },
+    "fred:RRPONTSYD": {
+      "ok": false,
+      "last_success_at": null,
+      "last_error": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)"
+    },
+    "fred:DFII10": {
+      "ok": false,
+      "last_success_at": null,
+      "last_error": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)"
+    },
+    "fred:DTWEXBGS": {
+      "ok": false,
+      "last_success_at": null,
+      "last_error": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)"
+    },
+    "coinbase": {
+      "ok": true,
+      "last_success_at": "2026-12-14T05:27:07+00:00",
+      "last_error": null
+    },
+    "defillama": {
+      "ok": true,
+      "last_success_at": "2026-12-14T05:27:07+00:00",
+      "last_error": null
+    }
+  },
+  "errors": {
+    "fred:M2SL": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)",
+    "fred:WALCL": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)",
+    "fred:WTREGEN": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)",
+    "fred:RRPONTSYD": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)",
+    "fred:DFII10": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)",
+    "fred:DTWEXBGS": "请求失败：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=30)"
+  }
+}
