@@ -15,16 +15,22 @@
 
   window.DataStore = {
     loadAll: async function () {
-      const [factors, latest, manifest] = await Promise.all([
+      const [factors, latest, manifest, local] = await Promise.all([
         loadJson("factors.json"),
         loadJson("latest.json"),
         loadJson("manifest.json"),
+        loadJson("local/bgeometrics.json"),
       ]);
-      return { factors, latest, manifest };
+      return { factors, latest, manifest, local };
     },
     // 返回 { id, unit, points } 或 null（文件不存在或读取失败）
     loadSeries: async function (id) {
       const s = await loadJson("series/" + id + ".json");
+      return s && Array.isArray(s.points) ? s : null;
+    },
+    // 仅本机私有序列（public/data/local，已被 .gitignore 排除，不随仓库发布）
+    loadLocalSeries: async function (id) {
+      const s = await loadJson("local/series/" + id + ".json");
       return s && Array.isArray(s.points) ? s : null;
     },
   };

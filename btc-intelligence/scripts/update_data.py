@@ -147,11 +147,14 @@ def compute(fred, coin, stable, fetched):
     """
     factors, series = {}, {}
 
-    def put(fid, value, obs, src):
+    def put(fid, value, obs, src, ma_price=None):
         if value is None:
             return
-        factors[fid] = {"value": round(value, 6), "observation_at": obs,
-                        "fetched_at": fetched, "source_id": src, "status": "fresh"}
+        entry = {"value": round(value, 6), "observation_at": obs,
+                 "fetched_at": fetched, "source_id": src, "status": "fresh"}
+        if ma_price is not None:
+            entry["ma_price"] = round(ma_price, 2)  # 均线价格（USD），与比率分开展示
+        factors[fid] = entry
 
     price = None
     if coin:
@@ -165,14 +168,14 @@ def compute(fred, coin, stable, fetched):
                  "source_id": "coinbase", "status": "fresh"}
         put("ath_drawdown", calc.drawdown_percent(closes[-1], ath), last_day, "coinbase")
         ma200d = calc.simple_ma(closes, 200)
-        put("ma_200d", ma200d and closes[-1] / ma200d, last_day, "coinbase")
+        put("ma_200d", ma200d and closes[-1] / ma200d, last_day, "coinbase", ma_price=ma200d)
         put("mayer_multiple", calc.mayer_multiple(closes[-1], ma200d), last_day, "coinbase")
         put("rsi_14", calc.rsi_wilder(closes, 14), last_day, "coinbase")
         put("rv_30d", calc.realized_vol_annual_percent(closes, 30), last_day, "coinbase")
         sundays = [c["close"] for c in coin
                    if dt.datetime.fromtimestamp(c["ts"], dt.timezone.utc).weekday() == 6]
         ma200w = calc.simple_ma(sundays, 200)
-        put("ma_200w", ma200w and closes[-1] / ma200w, last_day, "coinbase")
+        put("ma_200w", ma200w and closes[-1] / ma200w, last_day, "coinbase", ma_price=ma200w)
         series["price"] = hist.price_series(coin)
         series.update(hist.daily_price_factors(coin))
         series["ma_200w"] = hist.ma_200w_series(coin)

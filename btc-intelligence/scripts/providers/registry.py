@@ -11,7 +11,7 @@ PENDING_SOURCES = {
     "deribit": "条款待核",
     "kraken": "条款待核",
     "farside": "条款待核（非正式接口）",
-    "bgeometrics": "候选，未完成实测",
+    "bgeometrics": "已实测可达（mvrv/sopr/puell/sth-mvrv，HTTP 200）；仅发布派生指标，授权待确认，未启用",
     "coinbase_derivatives": "需 API Key，合约代码待确认",
     "binance": "美国运行器受限（451）",
     "bitstamp": "robots.txt 禁止抓取",
