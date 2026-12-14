@@ -11,7 +11,6 @@
 - `config/factors.json`：28 项因子档案，阈值的唯一来源。
 - `config/sources.json`：数据来源登记与条款状态。
 - `public/`：静态页面（GitHub Pages 发布目录）。
-- `data/manual/`：人工核实的基本面 CSV。
 - `scripts/`：数据采集与计算（阶段 2 起实现）。
 - `tests/`：单元测试（阶段 2 起实现）。
 

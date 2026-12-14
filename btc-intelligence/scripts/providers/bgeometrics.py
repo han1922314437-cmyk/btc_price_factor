@@ -7,6 +7,7 @@
 
 当前状态：未启用（见 registry.py）。仅在条款确认后由 update_data.py 调用。
 """
+import os
 from typing import List, Tuple
 
 import requests
@@ -23,6 +24,12 @@ ENDPOINTS = {
     "sopr": ("sopr", "sopr"),
     "puell": ("puell-multiple", "puellMultiple"),
     "sth_mvrv": ("sth-mvrv", "sthMvrv"),
+    # 2026-12-14 本机探测（免费 Key）确认：HTTP 200，字段名如下
+    "lth_supply": ("long-term-hodler-supply-btc", "longTermHodlerSupplyBtc"),
+    "lth_net_30d": ("lth-net-position-change-30d-btc", "lthNetPositionChange30dBtc"),
+    "hashrate": ("hashrate", "hashrate"),  # 单位为 TH/s（与 Coin Metrics 量级一致）
+    # 现货 BTC ETF 每日净流量（BTC 计价）；字段名未知，按返回结构自动识别并打印
+    "etf_flow": ("etf-flow-btc", None),
 }
 
 
@@ -59,10 +66,17 @@ def parse_bgeometrics(rows: list, field: str) -> List[Tuple[str, float]]:
 
 
 def fetch_series(name: str) -> List[Tuple[str, float]]:
-    """抓取一个端点并解析。失败抛出 ProviderError，由调用方决定如何降级。"""
+    """抓取一个端点并解析。失败抛出 ProviderError，由调用方决定如何降级。
+
+    免费 Key 从环境变量 BGEOMETRICS_TOKEN 读取，通过 URL 参数 ?token= 发送（文档支持）。
+    Key 只在本机使用，不写入任何输出文件。
+    """
     path, field = ENDPOINTS[name]
+    token = os.environ.get("BGEOMETRICS_TOKEN", "").strip()
+    params = {"token": token} if token else None
+    fixed_field = field
     try:
-        r = requests.get(BASE + path, headers=UA, timeout=TIMEOUT)
+        r = requests.get(BASE + path, headers=UA, params=params, timeout=TIMEOUT)
     except requests.RequestException as e:
         raise ProviderError(f"BGeometrics 请求失败：{e}")
     if r.status_code == 429:
@@ -71,6 +85,12 @@ def fetch_series(name: str) -> List[Tuple[str, float]]:
         raise ProviderError(f"BGeometrics HTTP {r.status_code}")
     try:
         rows = r.json()
+        if fixed_field is None and isinstance(rows, list) and rows:
+            keys = [k for k in rows[0].keys() if k not in ("d", "unixTs")]
+            if len(keys) != 1:
+                raise ProviderError(f"BGeometrics {name} 数值字段不唯一：{keys}")
+            field = keys[0]
+            print(f"  [{name}] 自动识别字段：{field}")
     except ValueError:
         raise ProviderError("BGeometrics 返回不是 JSON")
     return parse_bgeometrics(rows, field)

@@ -38,10 +38,9 @@ DEFILLAMA_URL = "https://stablecoins.llama.fi/stablecoincharts/all"
 FRED_IDS = ["M2SL", "WALCL", "WTREGEN", "RRPONTSYD", "DFII10", "DTWEXBGS"]
 UNAVAILABLE_REASON = "尚未接入：数据源未通过条款或实测确认"
 PENDING = [
-    "mvrv", "sth_mvrv", "sopr", "lth_supply", "hashrate_drawdown", "puell",
+    "mvrv", "sth_mvrv", "sopr", "lth_supply", "hashrate", "puell",
     "funding_7d", "open_interest", "coinbase_premium", "spot_cvd",
     "exchange_netflow", "liquidations", "etf_flow_20d",
-    "gov_btc_holdings", "public_company_holdings", "sovereign_entities", "etf_holdings",
 ]
 # 每个指标依赖的来源：coinbase / fred:<序列> / defillama
 DEPENDS = {

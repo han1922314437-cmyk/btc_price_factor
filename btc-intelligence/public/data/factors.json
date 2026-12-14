@@ -24,11 +24,6 @@
       "id": "technical",
       "name_zh": "技术面",
       "order": 4
-    },
-    {
-      "id": "fundamental",
-      "name_zh": "基本面",
-      "order": 5
     }
   ],
   "factors": [
@@ -42,17 +37,7 @@
       "frequency": "monthly",
       "definition_zh": "美国广义货币供应量 M2 的同比增速。",
       "formula": "(M2_t / M2_{t-12} - 1) * 100",
-      "thresholds": [
-        {
-          "value": 0,
-          "unit": "percent",
-          "type": "math_direction",
-          "operator": "reference",
-          "rationale_zh": "同比增速由正转负或由负转正的分界，描述名义货币供应扩张或收缩。",
-          "reference": "公式定义",
-          "validation": "经济含义明确；价格预测能力未独立验证"
-        }
-      ],
+      "thresholds": [],
       "related_factors": [
         "fed_net_liquidity",
         "real_yield_10y",
@@ -65,7 +50,35 @@
           "series": "M2SL"
         }
       ],
-      "limitations_zh": "名义货币供应量不是价格预测线，且月频数据存在公布滞后。"
+      "limitations_zh": "名义货币供应量不是价格预测线，且月频数据存在公布滞后。",
+      "formula_display": {
+        "latex": "\\mathrm{M2\\,YoY}_t=\\left(\\frac{M2_t}{M2_{t-12}}-1\\right)\\times 100",
+        "variables": [
+          {
+            "symbol": "M2_t",
+            "meaning": "第 t 月的广义货币供应量（M2）",
+            "source": "FRED M2SL",
+            "frequency": "月"
+          },
+          {
+            "symbol": "M2_{t-12}",
+            "meaning": "十二个月前的 M2",
+            "source": "FRED M2SL",
+            "frequency": "月"
+          }
+        ],
+        "plain_zh": "与一年前相比，美国货币供应增长了多少百分比。增速越快，通常意味着流动性越宽松。"
+      },
+      "analysis_status": "draft",
+      "analysis_zh": [
+        "图中两条线的相交点取决于两个轴的刻度，不代表二者存在固定关系。BTC 使用对数轴，M2 同比使用线性轴，本图仅用于对照历史阶段。",
+        "2020 年至 2021 年初：M2 同比快速上升，2021 年初达到约 27%（图中峰值 26.78），同期 BTC 大幅上涨。BTC 的历史高点出现在 2021 年 11 月前后，比 M2 峰值约晚九个月，时间并不同步。",
+        "2022 年：M2 同比快速回落，BTC 同期大幅下跌并于年底触底。这一时期同时发生了 Luna/UST 崩盘和 FTX 破产等行业事件，价格冲击的来源并不只有宏观流动性。",
+        "2023 年：M2 同比转为负值，是近几十年少见的货币供应收缩。BTC 在 2023 年下半年开始回升，与 M2 形成明显背离。当时市场更关注利率见顶预期与现货 ETF 申请进展，不宜把这段回升简单归因于货币供应。",
+        "2024 年至今：M2 同比重新转正并缓慢上升，BTC 创下新高。期间有 2024 年 1 月现货 ETF 获批、2024 年 4 月减半等因素，其影响可能不亚于货币供应。",
+        "结论：M2 与 BTC 在部分阶段同向、部分阶段背离，二者关系并不稳定，本图不用于判断未来走势。"
+      ],
+      "analysis_note_zh": "事件时间与数据为公开资料的一般记载，待审核核实后将状态改为 approved 才会在页面显示。"
     },
     {
       "id": "fed_net_liquidity",
@@ -93,7 +106,31 @@
           ]
         }
       ],
-      "limitations_zh": "这是流动性近似代理，不是完整金融体系流动性。各序列单位需逐一核对，周频与日频数据需按公布时间对齐。"
+      "limitations_zh": "这是流动性近似代理，不是完整金融体系流动性。各序列单位需逐一核对，周频与日频数据需按公布时间对齐。",
+      "formula_display": {
+        "latex": "\\mathrm{NL}=\\mathrm{WALCL}-\\mathrm{TGA}-\\mathrm{RRP}",
+        "variables": [
+          {
+            "symbol": "WALCL",
+            "meaning": "美联储总资产",
+            "source": "FRED WALCL",
+            "frequency": "周"
+          },
+          {
+            "symbol": "TGA",
+            "meaning": "财政部一般账户余额",
+            "source": "FRED WTREGEN",
+            "frequency": "周"
+          },
+          {
+            "symbol": "RRP",
+            "meaning": "隔夜逆回购余额",
+            "source": "FRED RRPONTSYD",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "美联储资产中真正可用于市场的部分：扣除财政部存款和逆回购占用后剩下的资金。"
+      }
     },
     {
       "id": "real_yield_10y",
@@ -105,17 +142,7 @@
       "frequency": "daily",
       "definition_zh": "美国10年期通胀保值国债收益率。",
       "formula": "FRED DFII10",
-      "thresholds": [
-        {
-          "value": 0,
-          "unit": "percent",
-          "type": "economic_reference",
-          "operator": "reference",
-          "rationale_zh": "实际收益率的正负分界，高实际利率与风险资产竞争资金。",
-          "reference": "经济参考，非预测阈值",
-          "validation": "经济含义明确；不代表宽松或紧缩的充分条件"
-        }
-      ],
+      "thresholds": [],
       "related_factors": [
         "us_m2_yoy",
         "usd_broad"
@@ -127,7 +154,19 @@
           "series": "DFII10"
         }
       ],
-      "limitations_zh": "实际利率为宏观经济参考，与 BTC 价格的关系不稳定。"
+      "limitations_zh": "实际利率为宏观经济参考，与 BTC 价格的关系不稳定。",
+      "formula_display": {
+        "latex": "r_t=\\mathrm{DFII10}_t",
+        "variables": [
+          {
+            "symbol": "DFII10_t",
+            "meaning": "第 t 日的 10 年期通胀保值国债收益率",
+            "source": "FRED DFII10",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "扣除通胀后的长期无风险利率。实际利率上升，通常对不产生利息的资产不利。"
+      }
     },
     {
       "id": "usd_broad",
@@ -151,7 +190,19 @@
           "series": "DTWEXBGS"
         }
       ],
-      "limitations_zh": "指数基期不是多空边界，不得标注为 ICE DXY。"
+      "limitations_zh": "指数基期不是多空边界，不得标注为 ICE DXY。",
+      "formula_display": {
+        "latex": "I_t=\\mathrm{DTWEXBGS}_t",
+        "variables": [
+          {
+            "symbol": "DTWEXBGS_t",
+            "meaning": "第 t 日的广义贸易加权美元指数（非 ICE 美元指数）",
+            "source": "FRED DTWEXBGS",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "美元对一篮子主要贸易伙伴货币的相对强弱。美元走强，通常对风险资产构成压力。"
+      }
     },
     {
       "id": "stablecoin_growth",
@@ -163,17 +214,7 @@
       "frequency": "daily",
       "definition_zh": "以美元计价的稳定币总流通市值及其30日增长率。",
       "formula": "(Supply_t / Supply_{t-30} - 1) * 100",
-      "thresholds": [
-        {
-          "value": 0,
-          "unit": "percent",
-          "type": "math_direction",
-          "operator": "reference",
-          "rationale_zh": "供应扩张或收缩的分界，不代表全部资金用于购买 BTC。",
-          "reference": "公式定义",
-          "validation": "经济含义明确；资金流向未独立验证"
-        }
-      ],
+      "thresholds": [],
       "related_factors": [
         "etf_flow_20d"
       ],
@@ -184,7 +225,25 @@
           "series": "stablecoincharts/all"
         }
       ],
-      "limitations_zh": "稳定币供应不等同于 BTC 买盘，且发行方与链分布会影响口径。"
+      "limitations_zh": "稳定币供应不等同于 BTC 买盘，且发行方与链分布会影响口径。",
+      "formula_display": {
+        "latex": "G_t=\\left(\\frac{S_t}{S_{t-30}}-1\\right)\\times 100",
+        "variables": [
+          {
+            "symbol": "S_t",
+            "meaning": "第 t 日稳定币总流通市值（美元）",
+            "source": "DefiLlama",
+            "frequency": "日"
+          },
+          {
+            "symbol": "S_{t-30}",
+            "meaning": "三十天前的稳定币总市值",
+            "source": "DefiLlama",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "稳定币供应在一个月内增长了多少，可以粗略反映场外资金入场的速度。"
+      }
     },
     {
       "id": "etf_flow_20d",
@@ -196,48 +255,52 @@
       "frequency": "daily",
       "definition_zh": "最近20个已完成美国交易日的现货 BTC ETF 净流量之和。",
       "formula": "sum(daily_net_flow_usd, last 20 completed US trading days)",
-      "thresholds": [
-        {
-          "value": 0,
-          "unit": "usd_millions",
-          "type": "math_direction",
-          "operator": "reference",
-          "rationale_zh": "净流入与净流出的分界。",
-          "reference": "公式定义",
-          "validation": "经济含义明确"
-        },
-        {
-          "value": 1500,
-          "unit": "usd_millions",
-          "type": "empirical_project",
-          "operator": "reference",
-          "rationale_zh": "原项目使用的经验参考线（15亿美元）。",
-          "reference": "原仓库 btc-cycles 研究说明（commit 226a965，未独立验证）",
-          "validation": "尚未独立验证，仅作项目参考，不代表研究共识"
-        }
-      ],
+      "thresholds": [],
       "related_factors": [
-        "stablecoin_growth",
-        "etf_holdings"
+        "stablecoin_growth"
       ],
       "redundancy_group": "etf_flow_holding",
       "source_candidates": [
         {
-          "source_id": "farside",
-          "series": "bitcoin-etf-flow-all-data"
+          "source_id": "bgeometrics",
+          "series": "etf-flow-btc（BTC 流量 × 当日收盘价）"
         }
       ],
-      "limitations_zh": "Farside 为非正式接口，访问条款待核。ETF 数据自 2024 年起，更早日期显示不适用，不填零。",
+      "limitations_zh": "BGeometrics 免费 Key，仅本机私有展示，不公开发布原始序列。BTC 流量按当日收盘价换算为美元，属近似值。已排除周末，未过滤美国节假日；节假日无流量时窗口会偏短。2024 年之前数据不适用，不填零。",
       "connection_tests": [
         {
-          "source": "Farside",
-          "endpoint": "bitcoin-etf-flow-all-data",
-          "http": 200,
-          "result": "页面可达；HTML 输出截断；最新交易日未核",
+          "source": "BGeometrics",
+          "endpoint": "etf-flow-btc",
+          "http": "待本机实测",
+          "result": "字段名与单位尚未确认；脚本会自动识别唯一数值字段并打印",
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "Farside 页面可达，表格截断，非正式接口，访问条款待核，未接入。"
+      "status_zh": "BGeometrics etf-flow-btc 已接入（本机私有），待本机实测确认字段与单位。",
+      "formula_display": {
+        "latex": "F_{20}=\\sum_{i=1}^{20} f_i,\\qquad f_i=q_i\\times c_i",
+        "variables": [
+          {
+            "symbol": "q_i",
+            "meaning": "第 i 个美国交易日的现货 BTC ETF 净流入量（BTC）",
+            "source": "BGeometrics etf-flow-btc",
+            "frequency": "日"
+          },
+          {
+            "symbol": "c_i",
+            "meaning": "同日 BTC 收盘价（美元），用于把 BTC 换算为美元",
+            "source": "本机价格序列",
+            "frequency": "日"
+          },
+          {
+            "symbol": "F_{20}",
+            "meaning": "最近 20 个已完成美国交易日的净流量之和（百万美元）",
+            "source": "本机计算",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "最近一个月左右，美国现货 BTC ETF 整体是净买入还是净卖出。为近似值，未过滤美国节假日。"
+      }
     },
     {
       "id": "mvrv",
@@ -290,7 +353,25 @@
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "BGeometrics 已测试可达（HTTP 200），最新数据日 2026-12-07，较今日滞后约 7 天；授权与 D2 决策待定，未接入。"
+      "status_zh": "BGeometrics 已测试可达（HTTP 200），最新数据日 2026-12-07，较今日滞后约 7 天；授权与 D2 决策待定，未接入。",
+      "formula_display": {
+        "latex": "\\mathrm{MVRV}_t=\\frac{\\mathrm{MC}_t}{\\mathrm{RC}_t}",
+        "variables": [
+          {
+            "symbol": "MC_t",
+            "meaning": "第 t 日的市值（流通量 × 价格）",
+            "source": "供应商（BGeometrics，本机私有）",
+            "frequency": "日"
+          },
+          {
+            "symbol": "RC_t",
+            "meaning": "实现市值：每枚币按最后一次移动时的价格计价后加总",
+            "source": "供应商（BGeometrics，本机私有）",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "当前市值是已实现成本的多少倍。明显高于 1 表示多数持有者处于浮盈状态。"
+      }
     },
     {
       "id": "sth_mvrv",
@@ -354,7 +435,25 @@
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "BGeometrics 已测试可达（HTTP 200），最新数据日 2026-12-07，较今日滞后约 7 天；授权与 D2 决策待定，未接入。"
+      "status_zh": "BGeometrics 已测试可达（HTTP 200），最新数据日 2026-12-07，较今日滞后约 7 天；授权与 D2 决策待定，未接入。",
+      "formula_display": {
+        "latex": "\\mathrm{STH\\text{-}MVRV}_t=\\frac{\\mathrm{MC}^{\\mathrm{STH}}_t}{\\mathrm{RC}^{\\mathrm{STH}}_t}",
+        "variables": [
+          {
+            "symbol": "MC^{STH}_t",
+            "meaning": "短期持有者持有的币对应的市值",
+            "source": "供应商（BGeometrics，本机私有）",
+            "frequency": "日"
+          },
+          {
+            "symbol": "RC^{STH}_t",
+            "meaning": "短期持有者的实现市值",
+            "source": "供应商（BGeometrics，本机私有）",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "近期买入的持有者平均盈亏状况。短期持有者大幅浮亏时，往往处于情绪低点附近。短期持有者的定义以供应商币龄口径为准。"
+      }
     },
     {
       "id": "sopr",
@@ -404,7 +503,25 @@
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "BGeometrics 已测试可达（HTTP 200），最新数据日 2026-12-07，较今日滞后约 7 天；授权与 D2 决策待定，未接入。"
+      "status_zh": "BGeometrics 已测试可达（HTTP 200），最新数据日 2026-12-07，较今日滞后约 7 天；授权与 D2 决策待定，未接入。",
+      "formula_display": {
+        "latex": "\\mathrm{SOPR}_t=\\frac{\\sum \\mathrm{V}^{\\text{spent}}_t}{\\sum \\mathrm{V}^{\\text{created}}_t}",
+        "variables": [
+          {
+            "symbol": "V^{spent}",
+            "meaning": "当日被花费的输出，按花费时价格计价",
+            "source": "供应商（BGeometrics，本机私有）",
+            "frequency": "日"
+          },
+          {
+            "symbol": "V^{created}",
+            "meaning": "同一批输出，按创建时价格计价",
+            "source": "供应商（BGeometrics，本机私有）",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "当日被花费的币平均是赚是亏。大于 1 表示卖出者整体盈利，小于 1 表示整体亏损。"
+      }
     },
     {
       "id": "lth_supply",
@@ -434,60 +551,100 @@
       "source_candidates": [
         {
           "source_id": "bgeometrics",
-          "series": "lth（路径待确认）"
+          "series": "long-term-hodler-supply-btc（值）；lth-net-position-change-30d-btc（30日净变化）"
         }
       ],
-      "limitations_zh": "筹码年龄迁移亦会改变供应量，不等同于买入。",
-      "connection_tests": [],
-      "status_zh": "未测试：BGeometrics lth 路径未确认，未接入。"
+      "limitations_zh": "BGeometrics 免费 Key 每天 15 次请求；数据仅用于本机研究。筹码年龄迁移亦会改变供应量，不等同于买入。",
+      "connection_tests": [
+        {
+          "source": "BGeometrics",
+          "endpoint": "v1/long-term-hodler-supply-btc",
+          "http": 200,
+          "result": "免费 Key 下返回 longTermHodlerSupplyBtc，最新 2026-12-12",
+          "date": "2026-12-14"
+        },
+        {
+          "source": "BGeometrics",
+          "endpoint": "v1/lth-net-position-change-30d-btc",
+          "http": 200,
+          "result": "免费 Key 下返回 lthNetPositionChange30dBtc，最新 2026-12-12",
+          "date": "2026-12-14"
+        }
+      ],
+      "status_zh": "BGeometrics 已接入（本机私有，免费 Key，仅本机使用）；当前值未公开。",
+      "formula_display": {
+        "latex": "\\Delta L_t=L_t-L_{t-30}",
+        "variables": [
+          {
+            "symbol": "L_t",
+            "meaning": "第 t 日长期持有者持有的 BTC 数量",
+            "source": "供应商（BGeometrics，本机私有）",
+            "frequency": "日"
+          },
+          {
+            "symbol": "\\Delta L_t",
+            "meaning": "三十天净变化，正值为增持，负值为派发",
+            "source": "本机计算",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "长期持有者在一个月内是在吸筹还是在卖出。"
+      }
     },
     {
-      "id": "hashrate_drawdown",
-      "name_zh": "全网算力及回撤",
-      "name_en": "Hashrate Drawdown",
+      "id": "hashrate",
+      "name_zh": "全网算力",
+      "name_en": "Network Hashrate",
       "dimension": "onchain",
       "priority": "P0",
-      "unit": "percent",
+      "unit": "eh_s",
       "frequency": "daily",
-      "definition_zh": "30日平均算力相对过去365日同口径算力峰值的回撤。",
-      "formula": "MA30(hashrate) / max(hashrate, last 365d) - 1，单位统一为 EH/s",
-      "thresholds": [
-        {
-          "value": 0,
-          "unit": "percent",
-          "type": "definition",
-          "operator": "reference",
-          "rationale_zh": "窗口峰值为0%，表示当前位于窗口峰值。",
-          "reference": "公式定义；无底部线",
-          "validation": "反映算力收缩程度，不直接推断矿企退出比例"
-        }
-      ],
+      "definition_zh": "全网每日平均算力（EH/s）。",
+      "formula": "mempool.space avgHashrate（H/s）÷ 1e18 = EH/s",
+      "thresholds": [],
       "related_factors": [
-        "hash_ribbons",
         "puell"
       ],
       "redundancy_group": "miner_economics",
       "source_candidates": [
         {
-          "source_id": "coinmetrics",
-          "series": "HashRate（单位需核对）"
+          "source_id": "mempool",
+          "series": "mining/hashrate（H/s）"
         }
       ],
-      "limitations_zh": "Coin Metrics 的 HashRate 单位需确认（TH/s 或 H/s），换算为 EH/s 前不得显示。",
+      "limitations_zh": "单一网络口径的日均值，不反映矿机效率或矿企盈亏。数据使用条款待确认，当前仅本机私有。",
       "connection_tests": [
         {
-          "source": "Coin Metrics Community",
-          "endpoint": "timeseries/asset-metrics HashRate",
+          "source": "mempool.space",
+          "endpoint": "api/v1/mining/hashrate/1m",
           "http": 200,
-          "result": "通过，2026-12-13 为 1.1247×10⁹，单位（TH/s 或 H/s）未确认",
+          "result": "返回每日 avgHashrate（H/s），最近一日约 1.13×10²¹ H/s；数据使用条款待确认",
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "Coin Metrics 实测 200，单位未确认、社区版条款待核，未接入。"
+      "status_zh": "mempool.space 已接入（本机私有）；数据使用条款待确认，当前值未公开。",
+      "formula_display": {
+        "latex": "H_t=\\frac{h_t}{10^{18}}",
+        "variables": [
+          {
+            "symbol": "h_t",
+            "meaning": "第 t 日的全网平均算力（H/s）",
+            "source": "mempool.space avgHashrate",
+            "frequency": "日"
+          },
+          {
+            "symbol": "H_t",
+            "meaning": "换算后的算力（EH/s）",
+            "source": "本机计算",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "全网挖矿算力的规模。算力下降通常意味着矿工收入承压。"
+      }
     },
     {
       "id": "puell",
-      "name_zh": "Puell Multiple",
+      "name_zh": "普厄尔倍数",
       "name_en": "Puell Multiple",
       "dimension": "onchain",
       "priority": "P0",
@@ -516,7 +673,7 @@
         }
       ],
       "related_factors": [
-        "hashrate_drawdown",
+        "hashrate",
         "hash_ribbons"
       ],
       "redundancy_group": "miner_economics",
@@ -543,7 +700,25 @@
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "BGeometrics 已测试可达（HTTP 200），最新数据日 2026-12-07，较今日滞后约 7 天；授权与 D2 决策待定，未接入。"
+      "status_zh": "BGeometrics 已测试可达（HTTP 200），最新数据日 2026-12-07，较今日滞后约 7 天；授权与 D2 决策待定，未接入。",
+      "formula_display": {
+        "latex": "\\mathrm{PM}_t=\\frac{I_t}{\\frac{1}{365}\\sum_{k=0}^{364} I_{t-k}}",
+        "variables": [
+          {
+            "symbol": "I_t",
+            "meaning": "第 t 日新增发行的 BTC 按当日价格折算的美元价值",
+            "source": "供应商（BGeometrics，本机私有）",
+            "frequency": "日"
+          },
+          {
+            "symbol": "\\frac{1}{365}\\sum I",
+            "meaning": "过去 365 日新增发行价值的均值",
+            "source": "本机计算",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "矿工当前的收入相对于一年平均水平的高低，用来判断矿工是否处于承压阶段。"
+      }
     },
     {
       "id": "funding_7d",
@@ -574,38 +749,38 @@
       "source_candidates": [
         {
           "source_id": "okx",
-          "series": "funding-rate-history（BTC-USDT-SWAP）"
-        },
-        {
-          "source_id": "deribit",
-          "series": "funding_rate_history（BTC-PERPETUAL，备用）"
+          "series": "public/funding-rate-history（BTC-USDT-SWAP，近 21 次结算平均，单位 %/8h）"
         }
       ],
-      "limitations_zh": "单一交易所数据，不代表全市场。OKX 服务条款待核对。",
+      "limitations_zh": "OKX 公开接口，访问条款待核，仅本机私有展示。数值为近 21 次结算（约 7 日）的平均，单位 %/8h。",
       "connection_tests": [
         {
-          "source": "Binance Futures",
-          "endpoint": "fapi/v1/fundingRate",
-          "http": 451,
-          "result": "受限地区（美国运行器）",
-          "date": "2026-12-14"
-        },
-        {
           "source": "OKX",
-          "endpoint": "资金费率历史 BTC-USDT-SWAP",
+          "endpoint": "public/funding-rate-history",
           "http": 200,
-          "result": "通过（GitHub 美国运行器）",
-          "date": "2026-12-14"
-        },
-        {
-          "source": "Deribit",
-          "endpoint": "funding_rate_history BTC-PERPETUAL",
-          "http": 200,
-          "result": "通过，BTC 本位（备用）",
+          "result": "公开接口可访问，返回资金费率记录",
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "Binance 受地区限制（451）；OKX 技术可达（200），服务条款待核，未接入。"
+      "status_zh": "OKX 公开接口已接入（本机私有），待本机运行确认数值。",
+      "formula_display": {
+        "latex": "\\bar{f}_7=\\frac{1}{21}\\sum_{k=1}^{21} f_k",
+        "variables": [
+          {
+            "symbol": "f_k",
+            "meaning": "第 k 次结算的永续合约资金费率（%/8 小时）",
+            "source": "OKX funding-rate-history",
+            "frequency": "8 小时"
+          },
+          {
+            "symbol": "\\bar{f}_7",
+            "meaning": "最近 21 次结算（约 7 天）的平均值",
+            "source": "本机计算",
+            "frequency": "8 小时"
+          }
+        ],
+        "plain_zh": "多头为了持仓需要向空头支付多少费用。为正表示多头拥挤，为负表示空头拥挤。"
+      }
     },
     {
       "id": "open_interest",
@@ -626,27 +801,32 @@
       "source_candidates": [
         {
           "source_id": "okx",
-          "series": "rubik/stat/contracts/open-interest-history"
+          "series": "rubik/stat/contracts/open-interest-history（BTC-USDT-SWAP，BTC 计价，日线）"
         }
       ],
-      "limitations_zh": "单交易所，名义美元值受币价影响。无固定阈值。",
+      "limitations_zh": "OKX 公开接口，访问条款待核，仅本机私有展示。单位为 BTC 计价的未平仓量，未平仓量不代表多空方向。",
       "connection_tests": [
         {
-          "source": "Binance Futures",
-          "endpoint": "fapi/v1/openInterest",
-          "http": 451,
-          "result": "受限地区",
-          "date": "2026-12-14"
-        },
-        {
           "source": "OKX",
-          "endpoint": "rubik 未平仓量历史（1D）",
+          "endpoint": "rubik/stat/contracts/open-interest-history",
           "http": 200,
-          "result": "通过",
+          "result": "公开接口可访问，返回日线未平仓（张、BTC、USD 三列）",
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "Binance 受地区限制（451）；OKX 技术可达（200），服务条款待核，未接入。"
+      "status_zh": "OKX 公开接口已接入（本机私有），待本机运行确认数值。",
+      "formula_display": {
+        "latex": "\\mathrm{OI}_t=\\mathrm{oi}^{\\mathrm{BTC}}_t",
+        "variables": [
+          {
+            "symbol": "oi^{BTC}_t",
+            "meaning": "第 t 日 BTC 永续合约未平仓量（以 BTC 计价）",
+            "source": "OKX rubik open-interest-history",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "市场上尚未平仓的杠杆合约总量。未平仓量上升，说明杠杆在增加，但不代表多空方向。"
+      }
     },
     {
       "id": "coinbase_premium",
@@ -677,31 +857,42 @@
       "source_candidates": [
         {
           "source_id": "coinbase",
-          "series": "BTC-USD candles"
+          "series": "candles BTC-USD 日线收盘"
         },
         {
           "source_id": "okx",
-          "series": "BTC-USDT（待定）"
+          "series": "history-candles BTC-USDT 日线收盘（已确认）"
         }
       ],
-      "limitations_zh": "原定义依赖 Binance BTCUSDT，现因地区限制需改用其他 USDT 报价源，口径变更须记录。",
+      "limitations_zh": "(Coinbase 收盘 / OKX USDT 收盘 - 1)×100，仅取两边都有的已完成日线，USDT 与 USD 报价存在差异，属于近似口径，仅本机私有展示。",
       "connection_tests": [
         {
-          "source": "Coinbase Exchange",
-          "endpoint": "products/BTC-USD/candles",
+          "source": "Coinbase / OKX",
+          "endpoint": "candles / history-candles",
           "http": 200,
-          "result": "通过",
-          "date": "2026-12-14"
-        },
-        {
-          "source": "Coinbase Exchange",
-          "endpoint": "products/USDT-USD/candles",
-          "http": 200,
-          "result": "部分通过：2025-12-02 至 12-13 缺口",
+          "result": "两者公开接口均可访问",
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "原口径依赖 Binance（受地区限制），USDT 报价源缺口待补，未接入。"
+      "status_zh": "Coinbase 与 OKX 公开接口已接入（本机私有），待本机运行确认数值。",
+      "formula_display": {
+        "latex": "P_t=\\left(\\frac{C^{\\mathrm{CB}}_t}{C^{\\mathrm{USDT}}_t}-1\\right)\\times 100",
+        "variables": [
+          {
+            "symbol": "C^{CB}_t",
+            "meaning": "Coinbase BTC-USD 当日收盘价",
+            "source": "Coinbase candles",
+            "frequency": "日"
+          },
+          {
+            "symbol": "C^{USDT}_t",
+            "meaning": "OKX BTC-USDT 当日收盘价（作为 USDT 报价参照）",
+            "source": "OKX history-candles",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "美国买家相对于其他市场愿意支付的溢价或折价。为正表示美国需求相对强劲。USD 与 USDT 报价存在差异，属于近似口径。"
+      }
     },
     {
       "id": "spot_cvd",
@@ -713,17 +904,7 @@
       "frequency": "daily",
       "definition_zh": "日主动买入量减去主动卖出量，再计算滚动累计。",
       "formula": "daily_net = taker_buy_volume - taker_sell_volume；CVD_t = sum(daily_net)",
-      "thresholds": [
-        {
-          "value": 0,
-          "unit": "btc",
-          "type": "math_direction",
-          "operator": "reference",
-          "rationale_zh": "日差或滚动净差的正负分界。",
-          "reference": "公式定义",
-          "validation": "反映买卖主动性，不是真实资金净流入"
-        }
-      ],
+      "thresholds": [],
       "related_factors": [
         "coinbase_premium",
         "funding_7d"
@@ -732,27 +913,38 @@
       "source_candidates": [
         {
           "source_id": "okx",
-          "series": "rubik/stat/taker-volume（SPOT，1D）"
+          "series": "rubik/stat/taker-volume（SPOT，BTC，日线）"
         }
       ],
-      "limitations_zh": "单交易所数据，不能冒充全市场。OKX 时间戳按 UTC+8 对齐，需转换为 UTC。",
+      "limitations_zh": "仅 OKX 现货成交，不代表全市场。CVD 为累计值，起点取决于接口返回的历史长度；列顺序（卖在前、买在后）需在本机核对。当日未完成的日期不计入。仅本机私有展示。",
       "connection_tests": [
         {
-          "source": "Binance Spot",
-          "endpoint": "api/v3/klines",
-          "http": 451,
-          "result": "受限地区；robots.txt 禁止抓取",
-          "date": "2026-12-14"
-        },
-        {
           "source": "OKX",
-          "endpoint": "rubik 现货 taker-volume（1D）",
+          "endpoint": "rubik/stat/taker-volume",
           "http": 200,
-          "result": "通过；时间戳为 UTC+8，需转 UTC",
+          "result": "公开接口可访问，返回日线主动买卖量；列顺序待本机实测核对",
           "date": "2026-12-14"
         }
       ],
-      "status_zh": "Binance 不可用（451、robots 禁止）；OKX 技术可达（200），服务条款待核，未接入。"
+      "status_zh": "OKX 现货主动买卖量已接入（本机私有），待本机运行核对列顺序后确认数值。",
+      "formula_display": {
+        "latex": "\\mathrm{CVD}_t=\\sum_{k\\le t}\\left(V^{\\mathrm{buy}}_k-V^{\\mathrm{sell}}_k\\right)",
+        "variables": [
+          {
+            "symbol": "V^{buy}_k",
+            "meaning": "第 k 日 OKX 现货主动买入量（BTC）",
+            "source": "OKX rubik taker-volume",
+            "frequency": "日"
+          },
+          {
+            "symbol": "V^{sell}_k",
+            "meaning": "第 k 日 OKX 现货主动卖出量（BTC）",
+            "source": "OKX rubik taker-volume",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "现货市场主动买入与主动卖出的累计差额。上升说明主动买盘占优，下降说明卖盘占优。仅代表 OKX 现货。"
+      }
     },
     {
       "id": "exchange_netflow",
@@ -782,7 +974,25 @@
       "source_candidates": [],
       "limitations_zh": "部分接口需要订阅，未确认可免费获取。当前未接入。",
       "connection_tests": [],
-      "status_zh": "未测试：无已确认候选来源，未接入。"
+      "status_zh": "未测试：无已确认候选来源，未接入。",
+      "formula_display": {
+        "latex": "\\mathrm{NF}_t=\\mathrm{Inflow}_t-\\mathrm{Outflow}_t",
+        "variables": [
+          {
+            "symbol": "Inflow_t",
+            "meaning": "第 t 日流入交易所地址的 BTC",
+            "source": "待定（尚未接入）",
+            "frequency": "日"
+          },
+          {
+            "symbol": "Outflow_t",
+            "meaning": "第 t 日从交易所地址流出的 BTC",
+            "source": "待定（尚未接入）",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "流入交易所的币多于流出，通常意味着有人准备卖出。"
+      }
     },
     {
       "id": "liquidations",
@@ -800,10 +1010,47 @@
         "open_interest"
       ],
       "redundancy_group": "leverage_market",
-      "source_candidates": [],
-      "limitations_zh": "公开推送可能不完整，无法保证覆盖时须标注不完整。当前未接入。",
-      "connection_tests": [],
-      "status_zh": "未测试：公开强平数据完整性无法保证，无已确认候选来源，未接入。"
+      "source_candidates": [
+        {
+          "source_id": "okx",
+          "series": "public/liquidation-orders（BTC-USDT 永续，近期窗口，本机每次运行按事件去重累积）"
+        }
+      ],
+      "limitations_zh": "OKX 只提供近期强平窗口，本机每次运行按事件去重累积，历史仅从接入之日起。每日数值为已观测到的下限估计，取决于运行频率：未运行的时段会漏记。当日未完成的日期不计入。仅本机私有展示。",
+      "connection_tests": [
+        {
+          "source": "OKX",
+          "endpoint": "public/liquidation-orders",
+          "http": 200,
+          "result": "公开接口可访问；仅返回近期强平记录，无历史分页（after 返回空）",
+          "date": "2026-12-14"
+        }
+      ],
+      "status_zh": "OKX 强平接口已接入（本机私有），按运行次数逐日累积，待数据积累。",
+      "formula_display": {
+        "latex": "L^{\\text{long}}_t=\\sum_{e\\in t} q_e\\times c_e\\times p_e",
+        "variables": [
+          {
+            "symbol": "q_e",
+            "meaning": "强平事件 e 的合约张数",
+            "source": "OKX liquidation-orders（近期窗口）",
+            "frequency": "事件"
+          },
+          {
+            "symbol": "c_e",
+            "meaning": "每张合约的 BTC 面值（0.01 BTC）",
+            "source": "OKX 合约规格",
+            "frequency": "固定"
+          },
+          {
+            "symbol": "p_e",
+            "meaning": "强平破产价（USDT）",
+            "source": "OKX liquidation-orders",
+            "frequency": "事件"
+          }
+        ],
+        "plain_zh": "当日因杠杆被强制平仓的名义金额，多头与空头分开统计。数据只能由本机逐日累积，属于下限估计。"
+      }
     },
     {
       "id": "ath_drawdown",
@@ -846,7 +1093,25 @@
           "series": "BTC-USD daily candles"
         }
       ],
-      "limitations_zh": "需完整价格历史；早期历史来源切换需注明。"
+      "limitations_zh": "需完整价格历史；早期历史来源切换需注明。",
+      "formula_display": {
+        "latex": "D_t=\\frac{P_t}{\\max_{s\\le t} P_s}-1",
+        "variables": [
+          {
+            "symbol": "P_t",
+            "meaning": "第 t 日收盘价",
+            "source": "Coinbase BTC-USD",
+            "frequency": "日"
+          },
+          {
+            "symbol": "\\max_{s\\le t}P_s",
+            "meaning": "截至第 t 日的历史收盘价最高值",
+            "source": "本机计算",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "当前价格距离历史最高收盘价跌了多少。"
+      }
     },
     {
       "id": "ma_200w",
@@ -880,11 +1145,29 @@
           "series": "BTC-USD daily candles（聚合为周线）"
         }
       ],
-      "limitations_zh": "预热不足时为 null，不显示。"
+      "limitations_zh": "预热不足时为 null，不显示。",
+      "formula_display": {
+        "latex": "\\mathrm{MA}_{200W}=\\frac{1}{200}\\sum_{k=1}^{200} P^{W}_{k},\\qquad R=\\frac{P_t}{\\mathrm{MA}_{200W}}",
+        "variables": [
+          {
+            "symbol": "P^W_k",
+            "meaning": "最近 200 个已完成周的周收盘价",
+            "source": "Coinbase BTC-USD（日线汇总为周线）",
+            "frequency": "周"
+          },
+          {
+            "symbol": "R",
+            "meaning": "现价与 200 周均线的比率，1 为参考线",
+            "source": "本机计算",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "现价相对于长期平均成本的位置。低于 1 表示价格跌破长期均线。"
+      }
     },
     {
       "id": "mayer_multiple",
-      "name_zh": "Mayer Multiple",
+      "name_zh": "梅耶倍数",
       "name_en": "Mayer Multiple",
       "dimension": "technical",
       "priority": "P0",
@@ -914,7 +1197,25 @@
           "series": "BTC-USD daily candles"
         }
       ],
-      "limitations_zh": "依赖 MA200D（P1 指标，但需内部计算）。"
+      "limitations_zh": "依赖 MA200D（P1 指标，但需内部计算）。",
+      "formula_display": {
+        "latex": "M_t=\\frac{P_t}{\\mathrm{MA}_{200D,t}}",
+        "variables": [
+          {
+            "symbol": "P_t",
+            "meaning": "第 t 日收盘价",
+            "source": "Coinbase BTC-USD",
+            "frequency": "日"
+          },
+          {
+            "symbol": "\\mathrm{MA}_{200D,t}",
+            "meaning": "最近 200 个交易日的收盘价算术均值",
+            "source": "本机计算",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "现价是 200 日均线的多少倍。数值越高，说明短期涨幅相对于中期平均水平越大。"
+      }
     },
     {
       "id": "rsi_14",
@@ -956,7 +1257,25 @@
           "series": "BTC-USD daily candles"
         }
       ],
-      "limitations_zh": "传统参考值，不代表买卖信号。"
+      "limitations_zh": "传统参考值，不代表买卖信号。",
+      "formula_display": {
+        "latex": "\\mathrm{RSI}_t=100-\\frac{100}{1+\\mathrm{RS}_t},\\qquad \\mathrm{RS}_t=\\frac{\\overline{G}_t}{\\overline{L}_t}",
+        "variables": [
+          {
+            "symbol": "\\overline{G}_t",
+            "meaning": "14 日上涨幅度的 Wilder 平滑均值",
+            "source": "Coinbase BTC-USD",
+            "frequency": "日"
+          },
+          {
+            "symbol": "\\overline{L}_t",
+            "meaning": "14 日下跌幅度的 Wilder 平滑均值",
+            "source": "Coinbase BTC-USD",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "近 14 日涨跌的相对强弱，取值 0 到 100。超过 70 通常视为偏强，低于 30 视为偏弱（参考，不构成信号）。"
+      }
     },
     {
       "id": "rv_30d",
@@ -979,7 +1298,25 @@
           "series": "BTC-USD daily candles"
         }
       ],
-      "limitations_zh": "波动大不等于价格方向。无固定阈值。"
+      "limitations_zh": "波动大不等于价格方向。无固定阈值。",
+      "formula_display": {
+        "latex": "\\sigma_{30}=\\sqrt{365}\\times \\mathrm{stdev}\\left(\\ln\\frac{P_k}{P_{k-1}}\\right)_{k=t-29}^{t}\\times 100",
+        "variables": [
+          {
+            "symbol": "P_k",
+            "meaning": "第 k 日收盘价",
+            "source": "Coinbase BTC-USD",
+            "frequency": "日"
+          },
+          {
+            "symbol": "\\sigma_{30}",
+            "meaning": "最近 30 个对数收益率的样本标准差，按 365 天年化",
+            "source": "本机计算",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "最近一个月价格波动的剧烈程度，年化后的百分比。"
+      }
     },
     {
       "id": "ma_200d",
@@ -1014,104 +1351,6 @@
       ],
       "limitations_zh": "P1 展示；Mayer Multiple 内部计算所需。",
       "merged_into": "mayer_multiple"
-    },
-    {
-      "id": "gov_btc_holdings",
-      "name_zh": "已核实政府BTC持仓",
-      "name_en": "Verified Government BTC Holdings",
-      "dimension": "fundamental",
-      "priority": "P1",
-      "unit": "btc",
-      "frequency": "manual",
-      "definition_zh": "按国家、主体、资产性质汇总的已核实政府 BTC 持仓。",
-      "formula": "sum(btc_amount) by country / entity / asset_nature",
-      "thresholds": [],
-      "related_factors": [
-        "sovereign_entities"
-      ],
-      "redundancy_group": "government_holdings",
-      "source_candidates": [
-        {
-          "source_id": "manual_csv",
-          "series": "data/manual/fundamentals.csv"
-        }
-      ],
-      "limitations_zh": "区分购买储备、查封资产和代管资产，不得推断全部用于投资。",
-      "status_zh": "未接入：需人工整理的数据文件（data/manual/fundamentals.csv）尚未建立，无在线接口可测。",
-      "connection_tests": []
-    },
-    {
-      "id": "public_company_holdings",
-      "name_zh": "上市公司BTC持仓",
-      "name_en": "Public Company BTC Holdings",
-      "dimension": "fundamental",
-      "priority": "P1",
-      "unit": "btc",
-      "frequency": "manual",
-      "definition_zh": "上市公司自有 BTC 持仓，按披露日期去重汇总。",
-      "formula": "sum(owned_btc) by disclosure_date（去重）",
-      "thresholds": [],
-      "related_factors": [],
-      "redundancy_group": "corporate_holdings",
-      "source_candidates": [
-        {
-          "source_id": "manual_csv",
-          "series": "data/manual/fundamentals.csv"
-        }
-      ],
-      "limitations_zh": "排除代客户托管；披露日不等于实际购买日。",
-      "status_zh": "未接入：需人工整理的数据文件（data/manual/fundamentals.csv）尚未建立，无在线接口可测。",
-      "connection_tests": []
-    },
-    {
-      "id": "sovereign_entities",
-      "name_zh": "已核实国家级持有主体数量",
-      "name_en": "Verified Sovereign Holding Entities",
-      "dimension": "fundamental",
-      "priority": "P1",
-      "unit": "count",
-      "frequency": "manual",
-      "definition_zh": "使用 gov_btc_holdings 同一主体清单与纳入标准统计的主体数量。",
-      "formula": "count(distinct entity) in gov_btc_holdings",
-      "thresholds": [],
-      "related_factors": [
-        "gov_btc_holdings"
-      ],
-      "redundancy_group": "government_holdings",
-      "source_candidates": [
-        {
-          "source_id": "manual_csv",
-          "series": "data/manual/fundamentals.csv"
-        }
-      ],
-      "limitations_zh": "统计覆盖数，不是全球准确国家数。",
-      "status_zh": "未接入：依赖人工整理的主体清单，尚未建立，无在线接口可测。",
-      "connection_tests": []
-    },
-    {
-      "id": "etf_holdings",
-      "name_zh": "美国现货BTC ETF持币量",
-      "name_en": "US Spot BTC ETF Holdings",
-      "dimension": "fundamental",
-      "priority": "P1",
-      "unit": "btc",
-      "frequency": "daily",
-      "definition_zh": "各基金发行商披露的现货 BTC ETF 持币总量及变化。",
-      "formula": "sum(issuer_disclosed_btc)",
-      "thresholds": [],
-      "related_factors": [
-        "etf_flow_20d"
-      ],
-      "redundancy_group": "etf_flow_holding",
-      "source_candidates": [
-        {
-          "source_id": "issuer_disclosure",
-          "series": "发行商披露（待核）"
-        }
-      ],
-      "limitations_zh": "存量反映机构化渠道规模，与 ETF 流量相关，不应重复计为独立资金需求。",
-      "status_zh": "未测试：发行商披露来源未确认，未接入。",
-      "connection_tests": []
     }
   ]
 }

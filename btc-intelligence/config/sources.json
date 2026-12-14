@@ -15,7 +15,6 @@
     {"id": "farside", "name": "Farside Investors", "use": "美国现货 BTC ETF 每日净流量", "access": "HTML 表格，非正式接口", "status": "pending_terms", "timezone": "美国交易日", "frequency": "日"},
     {"id": "binance", "name": "Binance", "use": "（不再使用）", "access": "美国运行器返回 451，地区限制", "status": "blocked", "timezone": "UTC", "frequency": "—"},
     {"id": "bitstamp", "name": "Bitstamp", "use": "（待定）2015–2017 年 BTC/USD 历史", "access": "robots.txt 禁止抓取", "status": "blocked", "timezone": "UTC", "frequency": "日"},
-    {"id": "manual_csv", "name": "人工核实披露", "use": "基本面（政府持仓、上市公司持仓）", "access": "data/manual/fundamentals.csv", "status": "candidate", "timezone": "按披露原文", "frequency": "按披露"},
     {"id": "issuer_disclosure", "name": "ETF 发行商披露", "use": "ETF 持币量", "access": "待确认披露格式", "status": "candidate", "timezone": "按披露原文", "frequency": "日"}
   ]
 }

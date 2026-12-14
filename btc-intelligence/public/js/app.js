@@ -7,6 +7,32 @@
     $("#dimensions").innerHTML = '<div class="card empty-state">' + message + "</div>";
   }
 
+  // 已接入数量：有真实数值（含本机私有）即计为已接入
+  function countConnected(factors) {
+    const list = factors.filter(function (x) { return !x.merged_into; });
+    const done = list.filter(function (x) {
+      const e = state.latest && state.latest.factors ? state.latest.factors[x.id] : null;
+      return e && e.value != null;
+    }).length;
+    return { done: done, total: list.length };
+  }
+
+  // 侧栏每个维度旁显示"已接入 x/y"
+  function renderNavCounts(factors) {
+    document.querySelectorAll(".sidebar a[data-nav]").forEach(function (a) {
+      const dim = a.getAttribute("data-nav");
+      if (dim === "overview") return;
+      const list = factors.filter(function (x) { return x.dimension === dim && !x.merged_into; });
+      const done = list.filter(function (x) {
+        const e = state.latest && state.latest.factors ? state.latest.factors[x.id] : null;
+        return e && e.value != null;
+      }).length;
+      let badge = a.querySelector(".nav-count");
+      if (!badge) { badge = document.createElement("span"); badge.className = "nav-count"; a.appendChild(badge); }
+      badge.textContent = done + "/" + list.length;
+    });
+  }
+
   function render() {
     const f = state.factors;
     if (!f || !Array.isArray(f.factors)) {
@@ -16,14 +42,14 @@
     }
 
     $("#price-stats").innerHTML = Components.priceStats(state.latest, state.manifest);
-    $("#update-status").textContent = "数据更新状态：" +
-      ((state.manifest && state.manifest.status_reason_zh) || "暂无数据");
+    $("#update-status").textContent = "已接入 " + countConnected(f.factors).done + " / " + countConnected(f.factors).total + " 项";
 
     $("#dimensions").innerHTML = Components.dimensions
       .map(function (dim) { return Components.dimensionBlock(dim, f.factors, state.latest); })
       .join("");
 
     bindCards(f.factors);
+    renderNavCounts(f.factors);
     bindNav();
     loadSparks(f.factors);
   }
@@ -83,48 +109,89 @@
     document.querySelectorAll(".factor-card").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const id = btn.getAttribute("data-factor");
-        const factor = factors.find(function (x) { return x.id === id; });
-        if (factor) openDrawer(factor);
+        window.location.hash = "#factor/" + encodeURIComponent(id);
       });
     });
   }
 
-  function openDrawer(factor) {
-    $("#drawer-title").textContent = factor.name_zh + "（" + factor.name_en + "）";
-    $("#drawer-body").innerHTML = Components.drawerContent(factor, state.latest);
-    $("#drawer").classList.add("open");
-    $("#drawer").setAttribute("aria-hidden", "false");
-    $("#drawer-close").focus();
+  // 公式排版：KaTeX 加载失败时保留原始文字公式
+  function renderMath() {
+    if (!window.katex) return;
+    document.querySelectorAll("#detail-body .formula-tex").forEach(function (el) {
+      try {
+        window.katex.render(el.getAttribute("data-latex"), el, { throwOnError: false, displayMode: true });
+      } catch (e) { /* 保留文字公式 */ }
+    });
+  }
 
-    const box = $("#drawer-chart");
+  // 价格对照图：两者都看（默认）/ 仅 BTC / 仅指标
+  let overlayCtx = null;
+
+  function drawOverlay() {
+    const ov = $("#drawer-overlay");
+    if (!ov || !overlayCtx) return;
+    Charts.renderOverlay(ov, overlayCtx.price, overlayCtx.points, overlayCtx.factor,
+      overlayCtx.factor.dimension, overlayCtx.mode);
+  }
+
+  function bindOverlayModes() {
+    document.querySelectorAll("#overlay-mode button").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-mode") === overlayCtx.mode);
+      b.onclick = function () {
+        overlayCtx.mode = b.getAttribute("data-mode");
+        document.querySelectorAll("#overlay-mode button").forEach(function (x) {
+          x.classList.toggle("active", x === b);
+        });
+        drawOverlay();
+      };
+    });
+  }
+
+  // 独立详情页：#factor/<id>，可分享、可用浏览器前进后退
+  function renderDetail(factor) {
+    $("#detail-title").textContent = factor.name_zh + "（" + factor.name_en + "）";
+    $("#detail-body").innerHTML = Components.drawerContent(factor, state.latest);
+    renderMath();
+    $("#detail-back").onclick = function () {
+      window.location.hash = "#" + factor.dimension;
+    };
+
     const entry = state.latest && state.latest.factors ? state.latest.factors[factor.id] : null;
-    if (!box || !entry || entry.value == null) return;
+    if (!entry || entry.value == null) return;
     Promise.all([
       seriesFor(factor.id),
       window.DataStore.loadSeries("price"),
     ]).then(function (res) {
       const s = res[0];
       const price = res[1];
-      const el = $("#drawer-chart");
-      if (el) {
-        if (!s) el.innerHTML = '<div class="empty-state">历史序列暂不可用</div>';
-        else Charts.renderFactor(el, s.points, factor, factor.dimension);
+      // 有价格对照时只显示对照图；没有对照数据时回退到单独的历史走势图
+      const hasOverlay = !!(s && price && price.points && price.points.length);
+      const histSec = $("#section-history");
+      const ovSec = $("#section-overlay");
+      if (histSec) histSec.hidden = hasOverlay;
+      if (ovSec) ovSec.hidden = !hasOverlay;
+      if (hasOverlay) {
+        overlayCtx = { factor: factor, price: price.points, points: s.points, mode: "both" };
+        bindOverlayModes();
+        drawOverlay();
+      } else {
+        overlayCtx = null;
+        const el = $("#drawer-chart");
+        if (el) {
+          if (!s) el.innerHTML = '<div class="empty-state">历史序列暂不可用</div>';
+          else Charts.renderFactor(el, s.points, factor, factor.dimension);
+        }
       }
-      const ov = $("#drawer-overlay");
-      if (ov) {
-        if (!s || !price) ov.innerHTML = '<div class="empty-state">价格或因子序列暂不可用</div>';
-        else Charts.renderOverlay(ov, price.points, s.points, factor, factor.dimension);
-      }
+      Charts.resize();
     });
   }
 
   function bindPriceControls() {
-    document.querySelectorAll(".range-buttons button[data-range]").forEach(function (b) {
-      b.disabled = false;
-      b.addEventListener("click", function () {
-        Charts.setPriceRange(b.getAttribute("data-range"));
-      });
-    });
+    const sel = $("#range-select");
+    if (sel) {
+      sel.disabled = false;
+      sel.addEventListener("change", function () { Charts.setPriceRange(sel.value); });
+    }
     const log = $("#log-toggle");
     if (log) {
       log.disabled = false;
@@ -149,21 +216,39 @@
     });
   }
 
-  function closeDrawer() {
-    $("#drawer").classList.remove("open");
-    $("#drawer").setAttribute("aria-hidden", "true");
-  }
-
   // 标签页式视图：地址栏 # 决定当前只显示一个视图（总览或某个维度）
-  const VIEWS = ["overview", "liquidity", "onchain", "cex", "technical", "fundamental"];
+  const VIEWS = ["overview", "liquidity", "onchain", "cex", "technical"];
 
   function currentView() {
     const h = window.location.hash.replace("#", "");
+    if (h.indexOf("factor/") === 0) return "factor";
     return VIEWS.indexOf(h) >= 0 ? h : "overview";
+  }
+
+  function factorFromHash() {
+    const id = decodeURIComponent(window.location.hash.replace("#factor/", ""));
+    const list = state.factors && state.factors.factors ? state.factors.factors : [];
+    return list.find(function (x) { return x.id === id && !x.merged_into; }) || null;
   }
 
   function showView() {
     const v = currentView();
+    const detail = $("#detail");
+    if (v === "factor") {
+      const factor = factorFromHash();
+      if (!factor) { window.location.hash = "#overview"; return; }
+      $("#overview").hidden = true;
+      $("#dimensions").hidden = true;
+      detail.hidden = false;
+      renderDetail(factor);
+      document.querySelectorAll(".sidebar a[data-nav]").forEach(function (a) {
+        a.classList.toggle("active", a.getAttribute("data-nav") === factor.dimension);
+      });
+      window.scrollTo(0, 0);
+      return;
+    }
+    detail.hidden = true;
+    $("#dimensions").hidden = false;
     const ov = $("#overview");
     if (ov) ov.hidden = v !== "overview";
     document.querySelectorAll("#dimensions .dimension").forEach(function (s) {
@@ -182,10 +267,22 @@
     showView();
   }
 
-  $("#drawer-close").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeDrawer();
+    if (e.key === "Escape" && currentView() === "factor") $("#detail-back").click();
   });
+
+  // 固定侧栏需要知道顶部栏高度，让侧栏紧贴顶部栏下方
+  // 用 getBoundingClientRect 取顶部栏的实际底边（比 offsetHeight 更准），字体加载后再校准一次
+  function syncTopbarHeight() {
+    const bar = document.querySelector(".topbar");
+    if (!bar) return;
+    const bottom = Math.round(bar.getBoundingClientRect().bottom);
+    document.documentElement.style.setProperty("--topbar-h", bottom + "px");
+  }
+  syncTopbarHeight();
+  window.addEventListener("resize", syncTopbarHeight);
+  window.addEventListener("load", syncTopbarHeight);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTopbarHeight);
 
   window.DataStore.loadAll().then(function (data) {
     state = data;

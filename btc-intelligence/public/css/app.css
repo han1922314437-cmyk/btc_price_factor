@@ -9,7 +9,6 @@
   --c-onchain: #398F7B;
   --c-cex: #BB8D50;
   --c-technical: #8D7BB8;
-  --c-fundamental: #698D9C;
   --radius: 8px;
   --gap: 16px;
   --block-gap: 24px;
@@ -30,6 +29,9 @@ body {
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -50,6 +52,13 @@ body {
 }
 
 .sidebar {
+  position: fixed;
+  top: var(--topbar-h, 72px);
+  left: 0;
+  width: var(--nav-width);
+  z-index: 5;
+  height: calc(100vh - var(--topbar-h, 72px));
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -69,6 +78,7 @@ body {
 .sidebar a.active { border-left-color: var(--btc); background: var(--bg); font-weight: 600; }
 
 .content {
+  grid-column: 2;
   padding: var(--gap);
   min-width: 0;
 }
@@ -106,7 +116,12 @@ body {
 .range-buttons button.active,
 .range-buttons button[aria-pressed="true"] { border-color: var(--btc); color: var(--text); font-weight: 600; }
 .chart-box { width: 100%; height: 300px; }
-.drawer .chart-box { height: 240px; }
+.detail-view { max-width: 1100px; margin: 0 auto; }
+.detail-view .chart-box { height: 320px; }
+.detail-view h2 { font-size: 22px; margin: 8px 0 20px; }
+.detail-back { border: 1px solid var(--border, #E2E8F0); background: #fff; border-radius: 6px;
+  padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--text); }
+.detail-back:hover { border-color: var(--btc); }
 .chart-info { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
 .dimension { margin-bottom: var(--block-gap); scroll-margin-top: 16px; }
@@ -132,8 +147,8 @@ body {
   color: inherit;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  height: 232px;
+  gap: 8px;
+  height: 216px;
   overflow: hidden;
 }
 .factor-card:focus-visible { outline: 2px solid var(--btc); outline-offset: 2px; }
@@ -141,9 +156,10 @@ body {
 .factor-en { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
 .factor-value { font-size: 22px; font-weight: 600; line-height: 1.2; height: 27px; }
 .factor-sub { font-size: 12px; color: var(--text); height: 16px; }
-.factor-meta { font-size: 12px; color: var(--muted); height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .factor-spark { height: 40px; width: 100%; }
-.factor-threshold { font-size: 12px; color: var(--muted); height: 30px; overflow: hidden; }
+.factor-meta { font-size: 12px; color: var(--muted); }
+.factor-foot { font-size: 12px; color: var(--muted); height: 30px; line-height: 15px; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .factor-card.is-empty .factor-spark { background: repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 12px); opacity: .4; }
 .spark-empty { font-size: 11px; color: var(--muted); height: 40px; line-height: 40px; }
 .stale-note { color: var(--stale); }
@@ -193,6 +209,7 @@ body {
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
+  z-index: 5; /* 高于图表内容，滚动时不被图表覆盖 */
   background: var(--card);
 }
 .drawer-head h2 { font-size: 18px; margin: 0; }
@@ -228,8 +245,12 @@ body {
 
 @media (max-width: 760px) {
   .layout { grid-template-columns: 1fr; }
+  .content { grid-column: 1; }
   .sidebar {
     position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
     flex-direction: row;
     flex-wrap: wrap;
     min-height: 0;
@@ -242,3 +263,57 @@ body {
   .cards { grid-template-columns: 1fr; }
   .kv { grid-template-columns: 1fr; }
 }
+
+/* 计算公式：数学排版、白话解释、变量表 */
+.formula-section .formula-tex { padding: 12px 14px; background: #F8FAFC; border: 1px solid #E2E8F0;
+  border-radius: 6px; overflow-x: auto; margin-bottom: 12px; }
+.formula-fallback { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+.formula-section .plain-zh { font-size: 13px; line-height: 1.7; margin: 0 0 12px; }
+.formula-section .var-title { font-size: 13px; margin: 0 0 8px; }
+.var-scroll { overflow-x: auto; }
+.var-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.var-table th, .var-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #E2E8F0; vertical-align: top; }
+.var-table th { color: #64748B; font-weight: 600; }
+.var-table code { font-family: ui-monospace, Menlo, monospace; }
+
+/* 未接入指标折叠区 */
+.pending-group { margin-top: 12px; }
+.pending-group summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; user-select: none; }
+.pending-group summary:hover { color: var(--text); }
+.pending-group .factor-card { opacity: .72; }
+/* 侧栏计数 */
+.sidebar a { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nav-count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* 窄屏适配 */
+@media (max-width: 760px) {
+  .factor-card { height: auto; min-height: 200px; }
+  .detail-view h2 { font-size: 18px; }
+  .detail-view .chart-box { height: 240px; }
+  .topbar { padding: 12px var(--gap); }
+  .var-table { font-size: 11px; }
+}
+
+/* 价格图周期下拉（参考 Binance 的周期选择） */
+.range-buttons { align-items: center; }
+.range-select { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.range-select select {
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  border-radius: 6px; padding: 5px 28px 5px 10px; font-size: 13px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+.range-select select:disabled { cursor: not-allowed; opacity: .5; }
+.range-select select:focus-visible { outline: 2px solid var(--btc); outline-offset: 2px; }
+
+/* 价格对照图的显示方式切换 */
+.overlay-mode { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.overlay-mode button {
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer;
+}
+.overlay-mode button.active { border-color: var(--btc); font-weight: 600; }
+
+.analysis-p { font-size: 13px; line-height: 1.75; margin: 0 0 10px; color: var(--text); }

@@ -1,14 +1,13 @@
 // 图表层：ECharts 价格主图与因子历史图。
 // 数据只来自 public/data/series/*.json 的真实序列；缺失点断开，不插值，不生成模拟曲线。
 (function () {
-  const RANGE_DAYS = { "1m": 31, "3m": 92, "1y": 366, "all": null };
+  const RANGE_DAYS = { "1m": 31, "3m": 92, "6m": 183, "1y": 366, "3y": 1096, "all": null };
   const COLOR = {
     price: "#D99843",
     liquidity: "#5485BC",
     onchain: "#398F7B",
     cex: "#BB8D50",
     technical: "#8D7BB8",
-    fundamental: "#698D9C",
   };
 
   let priceChart = null;
@@ -90,8 +89,14 @@
       message(el, "图表库未加载（需要网络访问 cdnjs）。数据已就绪，但无法绘制图表。");
       return null;
     }
+    // 切换显示方式时需要先销毁旧实例；否则 echarts 会复用已失效的实例，图表变空
+    const old = window.echarts.getInstanceByDom(el);
+    if (old) old.dispose();
+    // 清空占位文字（如“加载中…”），否则它会残留在图表上方
+    el.innerHTML = "";
     const chart = window.echarts.init(el, null, { renderer: "svg" });
-    chart.setOption(option);
+    // notMerge：每次都用完整配置替换，避免序列和纵轴数量变化时残留旧配置
+    chart.setOption(option, true);
     return chart;
   }
 
@@ -111,9 +116,8 @@
   }
 
   function setActiveRange(range) {
-    document.querySelectorAll(".range-buttons button[data-range]").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-range") === range);
-    });
+    const sel = document.querySelector("#range-select");
+    if (sel && sel.value !== range) sel.value = range;
   }
 
   window.Charts = {
@@ -153,7 +157,7 @@
       if (chart) window.addEventListener("resize", function () { chart.resize(); });
     },
     // 价格对照：以因子的观测日为横轴，价格只取同一天的值（精确对齐，缺失断开，不插值）
-    renderOverlay: function (el, pricePts, factorPts, factor, dimension) {
+    renderOverlay: function (el, pricePts, factorPts, factor, dimension, mode) {
       if (!el) return;
       if (!factorPts || !factorPts.length) { message(el, "等待历史数据"); return; }
       if (!pricePts || !pricePts.length) { message(el, "价格序列暂不可用"); return; }
@@ -165,7 +169,7 @@
       const matched = priceVals.filter(function (v) { return v !== null; }).length;
       const option = {
         animation: false,
-        grid: { left: 60, right: 60, top: 28, bottom: 36 },
+        grid: { left: 76, right: 60, top: 28, bottom: 36 },
         legend: { top: 0, textStyle: { color: "#64748B" } },
         tooltip: { trigger: "axis" },
         xAxis: {
@@ -175,19 +179,35 @@
           axisLine: { lineStyle: { color: "#E2E8F0" } },
         },
         yAxis: [
-          { type: "value", name: "BTC", scale: true, nameTextStyle: { color: "#64748B" },
+          // BTC 价格跨度大，默认对数轴，避免早期价格被压在底部
+          { type: "log", name: "BTC", nameTextStyle: { color: "#64748B" },
             axisLabel: { color: "#64748B" }, splitLine: { lineStyle: { color: "#E2E8F0" } } },
-          { type: "value", name: factor.name_zh, scale: true, nameTextStyle: { color: "#64748B" },
-            axisLabel: { color: "#64748B" }, splitLine: { show: false } },
+          { type: "value", name: factor.name_zh, min: "dataMin", max: "dataMax",
+            nameTextStyle: { color: "#64748B" }, axisLabel: { color: "#64748B" }, splitLine: { show: false } },
         ],
         series: [
           { name: "BTC 价格", type: "line", yAxisIndex: 0, showSymbol: false, connectNulls: false,
             data: priceVals, lineStyle: { color: COLOR.price, width: 1.5 }, itemStyle: { color: COLOR.price } },
           { name: factor.name_zh, type: "line", yAxisIndex: 1, showSymbol: false, connectNulls: false,
             data: factorVals, lineStyle: { color: COLOR[dimension] || COLOR.price, width: 1.5 },
-            itemStyle: { color: COLOR[dimension] || COLOR.price } },
+            itemStyle: { color: COLOR[dimension] || COLOR.price },
+            // 与上方历史走势一致：同样标出 factors.json 中的参考阈值
+            markLine: (factor.thresholds && factor.thresholds.length) ? {
+              symbol: "none", silent: true,
+              lineStyle: { color: "#94A3B8", type: "dashed" },
+              label: { color: "#64748B", fontSize: 11 },
+              data: factor.thresholds.map(function (t) { return { yAxis: t.value, name: String(t.value) }; }),
+            } : undefined },
         ],
       };
+      // 显示方式：两者都看（默认）/ 仅 BTC / 仅指标（指标单独使用自己的纵轴，读数更清楚）
+      if (mode === "btc") {
+        option.yAxis = [option.yAxis[0]];
+        option.series = [option.series[0]];
+      } else if (mode === "factor") {
+        option.yAxis = [option.yAxis[1]];
+        option.series = [Object.assign({}, option.series[1], { yAxisIndex: 0 })];
+      }
       const chart = draw(el, option);
       if (chart) window.addEventListener("resize", function () { chart.resize(); });
       const info = document.querySelector("#drawer-overlay-info");

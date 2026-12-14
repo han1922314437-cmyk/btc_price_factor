@@ -6,7 +6,6 @@
     onchain: "var(--c-onchain)",
     cex: "var(--c-cex)",
     technical: "var(--c-technical)",
-    fundamental: "var(--c-fundamental)",
   };
 
   // 阈值类型：中文名 + 含义说明（手册要求区分数学定义、方向分界与经验参考）
@@ -40,10 +39,10 @@
     if (value == null) return "—";
     const v = Number(value);
     if (unit === "usd_millions") {
+      // 统一规则：≥1 万亿美元用"万亿"，其余统一用"亿美元"，均保留两位小数
       const usd = v * 1e6;
       if (Math.abs(usd) >= 1e12) return (usd / 1e12).toFixed(2) + " 万亿美元";
-      if (Math.abs(usd) >= 1e8) return (usd / 1e8).toFixed(2) + " 亿美元";
-      return usd.toLocaleString("en-US", { maximumFractionDigits: 0 }) + " 美元";
+      return (usd / 1e8).toFixed(2) + " 亿美元";
     }
     if (unit === "percent") return v.toFixed(2) + "%";
     if (unit === "ratio") return v.toFixed(3);
@@ -51,6 +50,7 @@
     if (unit === "usd") return "$" + v.toLocaleString("en-US", { maximumFractionDigits: 2 });
     if (unit === "btc") return v.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " BTC";
     if (unit === "count") return v.toLocaleString("en-US") + " 个";
+    if (unit === "eh_s") return v.toLocaleString("en-US", { maximumFractionDigits: 0 }) + " EH/s";
     return String(value);
   }
 
@@ -73,15 +73,16 @@
     return null;
   }
 
+  // 卡片固定五层：指标名 / 数值 / 副信息 / 走势图 / 底部信息（阈值与状态，同一行样式）
   function factorCard(factor, latest) {
     const st = factorStatus(factor, latest);
     let valueHtml;
     let sub = '<div class="factor-sub"></div>';
-    let meta;
+    let foot;
     let spark;
     if (st.value == null) {
       valueHtml = '<div class="factor-value">—</div>';
-      meta = '<div class="factor-meta" title="' + esc(st.reason) + '">' + esc(st.reason) + "</div>";
+      foot = '<div class="factor-foot" title="' + esc(st.reason) + '">' + esc(st.reason) + "</div>";
       spark = '<div class="spark-empty">暂无真实历史序列</div>';
     } else {
       valueHtml = '<div class="factor-value">' + esc(formatValue(st.value, factor.unit)) + "</div>";
@@ -92,30 +93,37 @@
       }
       const stale = st.entry.status === "stale";
       const local = st.entry.status === "local";
-      meta = '<div class="factor-meta">观测：' + esc(st.entry.observation_at || "—")
-        + (stale ? ' · <span class="stale-note">沿用上次值</span>' : "")
-        + (local ? ' · <span class="stale-note">本机私有，未公开</span>' : "") + "</div>";
+      // 底部信息：阈值（如有）+ 状态提示（沿用旧值 / 本机私有），统一一行样式
+      const parts = [];
+      if (factor.thresholds && factor.thresholds.length) parts.push(thresholdCardText(factor));
+      if (stale) parts.push("沿用上次值");
+      if (local) parts.push("本机私有，未公开");
+      foot = '<div class="factor-foot">' + esc(parts.join(" · ")) + "</div>";
       spark = '<div class="factor-spark" data-spark="' + esc(factor.id) + '"></div>';
     }
     return (
       '<button type="button" class="factor-card' + (st.value == null ? " is-empty" : "") + '" data-factor="' + esc(factor.id) + '">'
-      + '<div class="factor-name">' + esc(factor.name_zh) + '<span class="factor-en">' + esc(factor.name_en) + "</span></div>"
+      + '<div class="factor-name" title="' + esc(factor.name_en) + '">' + esc(factor.name_zh) + "</div>"
       + valueHtml
       + sub
-      + meta
       + spark
-      + '<div class="factor-threshold">' + esc(thresholdCardText(factor)) + "</div>"
+      + foot
       + "</button>"
     );
   }
 
+  // 已接入的卡片在前；未接入的收进折叠区，避免大量空卡片占据版面
   function dimensionBlock(dim, factors, latest) {
     const list = factors.filter(function (f) { return f.dimension === dim.id && !f.merged_into; });
+    const connected = list.filter(function (f) { return factorStatus(f, latest).value != null; });
+    // 未接入指标暂不在页面展示（配置保留，待接入后自动显示）
+    const pendingHtml = "";
     return (
       '<section id="' + esc(dim.id) + '" class="dimension">'
       + '<h2><span class="dim-dot" style="background:' + DIM_COLOR[dim.id] + '"></span>'
       + esc(dim.name_zh) + "</h2>"
-      + '<div class="cards">' + list.map(function (f) { return factorCard(f, latest); }).join("") + "</div>"
+      + '<div class="cards">' + connected.map(function (f) { return factorCard(f, latest); }).join("") + "</div>"
+      + pendingHtml
       + "</section>"
     );
   }
@@ -142,7 +150,6 @@
       item("历史最高价回撤",
         hasAth ? pct(ath.value) : "—",
         hasAth ? "观测日：" + (ath.observation_at || "—") : "依赖价格历史，尚未接入"),
-      item("行情来源 / 时间", "—", (manifest && manifest.status_reason_zh) || "暂无数据"),
     ].join("");
   }
 
@@ -162,6 +169,32 @@
       + "</tbody></table>";
   }
 
+  // 计算公式：有结构化字段时显示数学排版 + 变量表 + 白话解释；否则退回原来的文字公式
+  function formulaSection(factor) {
+    const fd = factor.formula_display;
+    if (!fd) {
+      return '<div class="drawer-section"><h3>计算公式</h3><p class="formula-fallback">' + esc(factor.formula) + "</p></div>";
+    }
+    const rows = (fd.variables || []).map(function (v) {
+      return "<tr><td><code>" + esc(v.symbol) + "</code></td><td>" + esc(v.meaning) + "</td><td>"
+        + esc(v.source) + "</td><td>" + esc(v.frequency) + "</td></tr>";
+    }).join("");
+    return '<div class="drawer-section formula-section"><h3>计算公式</h3>'
+      + '<div class="formula-tex" data-latex="' + esc(fd.latex) + '"><span class="formula-fallback">' + esc(factor.formula) + "</span></div>"
+      + '<p class="plain-zh"><strong>白话解释：</strong>' + esc(fd.plain_zh) + "</p>"
+      + '<h4 class="var-title">变量说明</h4>'
+      + '<div class="var-scroll"><table class="var-table"><thead><tr><th>符号</th><th>含义</th><th>来源</th><th>频率</th></tr></thead>'
+      + "<tbody>" + rows + "</tbody></table></div></div>";
+  }
+
+  // 历史背景文案：只有状态为 approved（已审核）时才显示
+  function analysisSection(factor) {
+    if (factor.analysis_status !== "approved" || !factor.analysis_zh || !factor.analysis_zh.length) return "";
+    return '<div class="drawer-section"><h3>历史背景</h3>'
+      + factor.analysis_zh.map(function (t) { return '<p class="analysis-p">' + esc(t) + "</p>"; }).join("")
+      + "</div>";
+  }
+
   function drawerContent(factor, latest) {
     const st = factorStatus(factor, latest);
     const thresholds = (factor.thresholds || []).map(function (t) {
@@ -177,14 +210,19 @@
 
     return (
       '<div class="drawer-section"><h3>指标定义</h3><p style="margin:0;font-size:13px">' + esc(factor.definition_zh) + "</p></div>"
-      + '<div class="drawer-section"><h3>计算公式</h3><p style="margin:0;font-size:13px;font-family:ui-monospace,Menlo,monospace">' + esc(factor.formula) + "</p></div>"
-      + '<div class="drawer-section"><h3>历史走势</h3>'
+      + formulaSection(factor)
+      + '<div class="drawer-section" id="section-history"><h3>历史走势</h3>'
       + '<div id="drawer-chart" class="chart-box"><div class="empty-state">'
       + esc(st.value == null ? st.reason : "加载历史序列…") + "</div></div></div>"
-      + '<div class="drawer-section"><h3>BTC 价格对照</h3>'
+      + '<div class="drawer-section" id="section-overlay"><h3>BTC 价格对照</h3>'
+      + '<div class="overlay-mode" id="overlay-mode" role="group" aria-label="对照图显示方式">'
+      + '<button type="button" data-mode="both" class="active">两者都看</button>'
+      + '<button type="button" data-mode="btc">仅 BTC</button>'
+      + '<button type="button" data-mode="factor">仅指标</button></div>'
       + '<div id="drawer-overlay" class="chart-box"><div class="empty-state">'
       + esc(st.value == null ? st.reason : "加载对照序列…") + "</div></div>"
       + '<div class="chart-info" id="drawer-overlay-info"></div></div>'
+      + analysisSection(factor)
       + '<div class="drawer-section"><h3>参考阈值</h3>'
       + '<div class="legend">' + legendHtml() + "</div>"
       + (thresholds
@@ -215,7 +253,6 @@
       { id: "onchain", name_zh: "链上" },
       { id: "cex", name_zh: "CEX" },
       { id: "technical", name_zh: "技术面" },
-      { id: "fundamental", name_zh: "基本面" },
     ],
   };
 })();

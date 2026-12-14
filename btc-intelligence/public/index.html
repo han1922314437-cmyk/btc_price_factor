@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BTC Intelligence 比特币五维研究终端</title>
-  <link rel="stylesheet" href="css/app.css?v=9">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="css/app.css?v=25">
 </head>
 <body>
   <header class="topbar">
@@ -22,18 +23,24 @@
       <a href="#onchain" data-nav="onchain">链上</a>
       <a href="#cex" data-nav="cex">CEX</a>
       <a href="#technical" data-nav="technical">技术面</a>
-      <a href="#fundamental" data-nav="fundamental">基本面</a>
     </nav>
 
     <main class="content">
       <section id="overview" class="block">
         <div class="price-stats" id="price-stats"></div>
         <div class="price-chart card">
-          <div class="range-buttons" aria-label="时间范围">
-            <button type="button" data-range="1m" disabled>1个月</button>
-            <button type="button" data-range="3m" disabled>3个月</button>
-            <button type="button" data-range="1y" disabled>1年</button>
-            <button type="button" data-range="all" disabled>全部</button>
+          <div class="range-buttons" aria-label="价格图工具">
+            <label class="range-select">
+              <span>周期</span>
+              <select id="range-select" disabled aria-label="选择观测周期">
+                <option value="1m">1个月</option>
+                <option value="3m">3个月</option>
+                <option value="6m">6个月</option>
+                <option value="1y">1年</option>
+                <option value="3y">3年</option>
+                <option value="all" selected>全部</option>
+              </select>
+            </label>
             <button type="button" id="log-toggle" aria-pressed="false" disabled>对数轴：关</button>
           </div>
           <div id="price-chart" class="chart-box"><div class="empty-state">正在加载价格数据…</div></div>
@@ -42,16 +49,14 @@
       </section>
 
       <div id="dimensions"></div>
+
+      <section id="detail" class="detail-view" hidden aria-labelledby="detail-title">
+        <button type="button" class="detail-back" id="detail-back">← 返回</button>
+        <h2 id="detail-title"></h2>
+        <div id="detail-body"></div>
+      </section>
     </main>
   </div>
-
-  <aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-labelledby="drawer-title">
-    <div class="drawer-head">
-      <h2 id="drawer-title"></h2>
-      <button type="button" class="drawer-close" id="drawer-close" aria-label="关闭">关闭</button>
-    </div>
-    <div class="drawer-body" id="drawer-body"></div>
-  </aside>
 
   <footer class="footer">
     <span>版本 V1.0 · 初始开发规范</span>
@@ -59,9 +64,10 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
-  <script src="js/data.js?v=9"></script>
-  <script src="js/components.js?v=9"></script>
-  <script src="js/charts.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script src="js/components.js?v=26"></script>
+  <script src="js/charts.js?v=26"></script>
+  <script src="js/app.js?v=25"></script>
 </body>
 </html>

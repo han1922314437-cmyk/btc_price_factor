@@ -58,5 +58,24 @@ class TestDerived(unittest.TestCase):
         self.assertIsNone(derived.position_vs_reference(None, 1.0))
 
 
+class TestDrawdown(unittest.TestCase):
+    def test_needs_full_window(self):
+        s = [("d%04d" % i, 100.0) for i in range(300)]
+        self.assertEqual(derived.drawdown_series(s), [])
+
+    def test_flat_series_is_zero(self):
+        s = [("d%04d" % i, 100.0) for i in range(400)]
+        out = derived.drawdown_series(s)
+        self.assertTrue(out)
+        self.assertTrue(all(v == 0.0 for _, v in out))
+
+    def test_drop_from_peak(self):
+        # 365 天内峰值 200，最近 30 日均值 100 -> 回撤 -50%
+        s = [("d%04d" % i, 200.0) for i in range(365)] + [("e%04d" % i, 100.0) for i in range(30)]
+        out = derived.drawdown_series(s)
+        self.assertAlmostEqual(out[-1][1], -50.0)
+
+
+
 if __name__ == "__main__":
     unittest.main()
