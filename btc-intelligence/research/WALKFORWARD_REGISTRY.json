@@ -1,0 +1,26 @@
+{
+  "registry_version": "1.0",
+  "protocol": "RESEARCH_PROTOCOL.md v1.0",
+  "note_zh": "Q-02 滚动前推规则。登记于运行之前，登记后不得修改（修改将改变注册表哈希，测试锁失效）。",
+  "registered_on": "2026-12-15",
+  "contamination_declaration_zh": "本规则的样本外区间为 2018-01-01 至 2026-12-13，与 E-003 的测试集（2023-01-01 至 2026-12-13）重叠。因此本规则的结果不是独立检验，只用于描述“仅用过去数据选参数”的做法在样本内外是否一致。不得据此宣布假设有效。",
+  "rules": {
+    "signal_family": "与 HYPOTHESIS_REGISTRY.json 中的 H01–H06 相同的信号方向（正向定义）",
+    "window_grid_days": {
+      "H01_real_yield": [30, 60, 90],
+      "H02_usd_broad": [30, 60, 90],
+      "H03_fed_net_liquidity": [14, 28, 56],
+      "H04_us_m2_yoy": [60, 90, 180],
+      "H05_stablecoin_growth": [14, 30, 60],
+      "H06_price_vs_sma": [100, 200, 300]
+    },
+    "reselection": "每年 1 月 1 日，在该日之前的全部历史（2015-07-20 起）上，对每个窗口计算全样本连续回测的 Calmar（起点为 2015-07-20），选择 Calmar 最大者；并列时选较小窗口。",
+    "oos_application": "选定窗口仅用于当年（1 月 1 日至 12 月 31 日）的信号。信号只使用当日及之前的数据，执行规则与协议一致（t+1 成交，0.10% 双边成本）。",
+    "oos_period": ["2018-01-01", "2026-12-13"],
+    "primary_metric": "样本外 Calmar（2018-01-01 至 2026-12-13，从 100,000 USD 现金起算）",
+    "benchmark": "B1 一次性买入，同一样本外区间，从 2018-01-01 起算",
+    "pass_rule": "样本外 Calmar 差（WF − B1）的块自助 95% CI 下界 > 0（块长 30，2000 次，种子 20261215）。仅作为描述性判定，见 contamination_declaration_zh。",
+    "trial_budget": "6 个假设 × 每年 3 个窗口 × 9 年 = 162 次窗口比较；另计 6 个 OOS 回测与 6 个 B1 比较"
+  },
+  "status": "registered"
+}

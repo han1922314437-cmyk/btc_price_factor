@@ -10,6 +10,8 @@
 
 | E-004 | 2026-12-15 | Q-03 稳健性：块长 10/30/60 的区间与 P(>0)，事后分析，不改变判定 | research/results/robustness_ci_20261215T052556Z.json | 同 E-001；注册表哈希 e8ff1b03… | 35fa1da（engine/robustness_ci.py 提交前生成，脚本随本次提交） | 有效（描述性） |
 
+| E-005 | 2026-12-15 | Q-02 滚动前推（描述性；样本外与 E-003 测试集重叠，见 WALKFORWARD_REGISTRY） | research/results/walkforward_20261215T053847Z.json | 同 E-001；WALKFORWARD 注册表哈希 349efcab… | 35fa1da（walkforward.py 随本次提交） | 有效（描述性，非独立检验） |
+
 ## 代码提交
 
 - 研究代码已提交：提交号 35fa1da（"research: 第一阶段基础设施与首批预注册实验"）。
