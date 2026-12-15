@@ -8,22 +8,42 @@
     {
       "id": "liquidity",
       "name_zh": "流动性",
-      "order": 1
+      "order": 1,
+      "name_en": "Liquidity",
+      "framework_title_zh": "流动性",
+      "core_zh": "外部资金环境",
+      "question_zh": "市场是否具备增量资金条件？",
+      "limitation_zh": "资金环境只描述背景，与价格的关系并不固定，不能直接推出涨跌。"
     },
     {
       "id": "onchain",
       "name_zh": "链上",
-      "order": 2
+      "order": 2,
+      "name_en": "On-chain",
+      "framework_title_zh": "链上",
+      "core_zh": "内部经济状态",
+      "question_zh": "持有者的盈亏、筹码结构与出清程度如何？",
+      "limitation_zh": "链上数据反映账本上的行为，无法识别持有者身份，也无法直接判断买卖意图。"
     },
     {
       "id": "cex",
       "name_zh": "CEX",
-      "order": 3
+      "order": 3,
+      "name_en": "Market Structure (CEX)",
+      "framework_title_zh": "市场结构",
+      "core_zh": "实际交易行为",
+      "question_zh": "现货需求与杠杆风险发生了什么变化？",
+      "limitation_zh": "交易所数据只覆盖部分市场，衍生品数据受交易所口径和合约规则影响，且多数仅本机私有。"
     },
     {
       "id": "technical",
       "name_zh": "技术面",
-      "order": 4
+      "order": 4,
+      "name_en": "Technical",
+      "framework_title_zh": "技术面",
+      "core_zh": "价格表现与反馈",
+      "question_zh": "价格处于什么历史位置与趋势？",
+      "limitation_zh": "技术指标基于价格本身，是对已发生走势的描述，不包含基本面信息。"
     }
   ],
   "factors": [
@@ -78,7 +98,8 @@
         "2024 年至今：M2 同比重新转正并缓慢上升，BTC 创下新高。期间有 2024 年 1 月现货 ETF 获批、2024 年 4 月减半等因素，其影响可能不亚于货币供应。",
         "结论：M2 与 BTC 在部分阶段同向、部分阶段背离，二者关系并不稳定，本图不用于判断未来走势。"
       ],
-      "analysis_note_zh": "事件时间与数据为公开资料的一般记载，待审核核实后将状态改为 approved 才会在页面显示。"
+      "analysis_note_zh": "事件时间与数据为公开资料的一般记载，待审核核实后将状态改为 approved 才会在页面显示。",
+      "percentile": true
     },
     {
       "id": "fed_net_liquidity",
@@ -243,7 +264,8 @@
           }
         ],
         "plain_zh": "稳定币供应在一个月内增长了多少，可以粗略反映场外资金入场的速度。"
-      }
+      },
+      "percentile": true
     },
     {
       "id": "etf_flow_20d",
@@ -453,7 +475,8 @@
           }
         ],
         "plain_zh": "近期买入的持有者平均盈亏状况。短期持有者大幅浮亏时，往往处于情绪低点附近。短期持有者的定义以供应商币龄口径为准。"
-      }
+      },
+      "percentile": true
     },
     {
       "id": "sopr",
@@ -772,7 +795,8 @@
           }
         ],
         "plain_zh": "多头为了持仓需要向空头支付多少费用。为正表示多头拥挤，为负表示空头拥挤。"
-      }
+      },
+      "percentile": true
     },
     {
       "id": "open_interest",
@@ -818,7 +842,8 @@
           }
         ],
         "plain_zh": "市场上尚未平仓的杠杆合约总量。未平仓量上升，说明杠杆在增加，但不代表多空方向。"
-      }
+      },
+      "percentile": true
     },
     {
       "id": "coinbase_premium",
@@ -1299,7 +1324,8 @@
           }
         ],
         "plain_zh": "最近一个月价格波动的剧烈程度，年化后的百分比。"
-      }
+      },
+      "percentile": true
     },
     {
       "id": "ma_200d",

@@ -48,6 +48,7 @@
       .map(function (dim) { return Components.dimensionBlock(dim, f.factors, state.latest); })
       .join("");
 
+    Framework.render(f);
     bindCards(f.factors);
     renderNavCounts(f.factors);
     bindNav();
@@ -168,6 +169,12 @@
       window.DataStore.loadSeries("price"),
     ]).then(function (res) {
       const s = res[0];
+      // 历史分位：仅对配置中 percentile: true 的指标显示
+      const pctSec = $("#section-percentile");
+      if (pctSec && factor.percentile && s && s.points && s.points.length) {
+        pctSec.innerHTML = Components.percentileHtml(factor, s.points, entry.value);
+        pctSec.hidden = false;
+      }
       const price = res[1];
       // 有价格对照时只显示对照图；没有对照数据时回退到单独的历史走势图
       const hasOverlay = !!(s && price && price.points && price.points.length);
