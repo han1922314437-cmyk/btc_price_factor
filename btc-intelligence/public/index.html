@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BTC Intelligence 比特币四维研究终端</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="css/app.css?v=29">
+  <link rel="stylesheet" href="css/app.css?v=33">
+  <link rel="stylesheet" href="css/lab.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -22,7 +23,7 @@
       <a href="#onchain" data-nav="onchain">链上</a>
       <a href="#cex" data-nav="cex">CEX</a>
       <a href="#technical" data-nav="technical">技术面</a>
-      <a href="#drawdown" data-nav="drawdown">回撤容忍度</a>
+      <a href="#drawdown" data-nav="drawdown">投资策略研究</a>
     </nav>
 
     <main class="content">
@@ -30,6 +31,7 @@
         <div class="price-stats" id="price-stats"></div>
         <div class="price-chart card">
           <div class="range-buttons" aria-label="价格图工具">
+            <strong class="price-heading">BTC / USD 日线</strong>
             <label class="range-select">
               <span>周期</span>
               <select id="range-select" disabled aria-label="选择观测周期">
@@ -46,44 +48,35 @@
           <div id="price-chart" class="chart-box"><div class="empty-state">正在加载价格数据…</div></div>
           <div class="chart-info" id="price-info"></div>
         </div>
-        <section class="fw card" id="fw-root" aria-labelledby="fw-title">
-          <div class="fw-head">
-            <div>
-              <h3 id="fw-title">BTC 四维研究框架</h3>
-              <p class="fw-sub">BITCOIN RESEARCH FRAMEWORK</p>
-            </div>
-            <button type="button" class="fw-info-btn" id="fw-info-btn" aria-expanded="false" aria-controls="fw-info" aria-label="研究说明">i</button>
-          </div>
-          <div class="fw-info" id="fw-info" hidden>
-            <p><strong>为什么按四个维度研究。</strong>资金环境决定风险资产的大方向，链上账本反映持有者的成本和行为，衍生品市场反映短期杠杆和情绪，价格本身的趋势与位置是最直接的描述。四者从不同角度观察同一个市场，单看任何一个都不够。</p>
-            <p><strong>研究边界。</strong>这里只描述现状，不预测走势，不给买卖建议，不做综合评分。每个数字都能追溯到具体来源和日期，阈值只是参考位置，不是交易信号。</p>
-            <p><strong>数据延迟与权限。</strong>不同指标的发布时间不同，观测日期以卡片或详情页标注为准。标注“本机私有”的数据只在本机展示，不随公开页面发布，也不代表公开结论。</p>
-            <p><strong>怎么读。</strong>各维度的信号可能相互矛盾。对照指标时，先核对数据来源和观测日期，留意发布延迟。</p>
-            <p><strong>阈值说明。</strong>阈值仅供定位当前水平。本站只描述市场现状，不做综合评分、走势预测或买卖建议。</p>
-          </div>
-          <div class="fw-diagram" id="fw-diagram"></div>
-          <div class="fw-cards" id="fw-cards"></div>
-          <div class="fw-archive" id="fw-archive" hidden></div>
-        </section>
+        <div id="market-summary" class="market-summary"></div>
       </section>
 
       <div id="dimensions"></div>
 
       <section id="detail" class="detail-view" hidden aria-labelledby="detail-title">
         <button type="button" class="detail-back" id="detail-back">← 返回</button>
-        <h2 id="detail-title"></h2>
         <div id="detail-body"></div>
       </section>
 
       <section id="drawdown" class="block dd-page" hidden aria-labelledby="dd-title">
         <div class="dd-head">
           <div>
-            <h2 id="dd-title" class="dd-title">BTC 资金策略研究</h2>
-            <p class="dd-muted">历史回测描述 · 开发集与验证集 · 非投资建议 · 结果不代表未来表现</p>
+            <h2 id="dd-title" class="dd-title">投资策略研究</h2>
           </div>
-          <span class="dd-badge">固定结果筛选 · 未重新回测</span>
         </div>
 
+        <div class="lab-nav" role="group" aria-label="投资策略研究视图">
+          <button data-lab="goals" aria-pressed="true">资产配置</button>
+          <button data-lab="risk" aria-pressed="false">策略与风险分析</button>
+          <button data-lab="archive" aria-pressed="false">研究档案</button>
+        </div>
+        <div id="lab-context" class="dd-card" hidden><span id="lab-scenario"></span><button id="lab-edit" aria-controls="lab-controls" aria-expanded="false">修改参数</button></div>
+        <div id="lab-controls" class="dd-card" role="group" aria-label="历史情景参数">正在读取 E-012…</div>
+        <div id="lab-goals"></div>
+        <div id="lab-risk" hidden></div>
+        <div id="lab-compare" hidden>
+        <h3 class="dd-h3">策略对比 · 开发集与验证集</h3>
+        <p class="dd-muted">独立实验 · 以下 6 种策略使用开发集与验证集，参数与资产配置分开设置。</p>
         <section class="dd-card dd-params" id="dd-root" aria-label="研究参数">
           <div class="dd-prow">
             <div class="dd-field">
@@ -106,12 +99,12 @@
           </div>
           <div class="dd-prow">
             <div class="dd-field">
-              <label class="dd-lab" for="dd-ds">策略价格回撤触发阈值 D_s <b class="dd-val" id="dd-ds-val">50%</b></label>
+              <label class="dd-lab" for="dd-ds">BTC 回撤触发阈值 D_s <b class="dd-val" id="dd-ds-val">50%</b></label>
               <input id="dd-ds" type="range" min="0" max="13" step="1" value="4">
               <p class="dd-muted">规则在价格从高点回撤达到此幅度时触发。只在已完成的回测中选取。</p>
             </div>
             <div class="dd-field">
-              <label class="dd-lab" for="dd-da">账户最大回撤容忍度 D_a <b class="dd-val" id="dd-da-val">50%</b></label>
+              <label class="dd-lab" for="dd-da">账户回撤上限 D_a <b class="dd-val" id="dd-da-val">50%</b></label>
               <input id="dd-da" type="range" min="0" max="13" step="1" value="4">
               <p class="dd-muted">你能接受的账户回撤上限，只用于风险线与达标判断，不改变回测。</p>
             </div>
@@ -179,6 +172,15 @@
           <div id="dd-p-dd" class="dd-pchart dd-pchart-s"></div>
         </section>
 
+        </div>
+        <div id="lab-archive" hidden>
+        <section class="dd-card">
+          <h3 class="dd-h3">E-012 · 月度滚动收益与风险目标</h3>
+          <p>资产配置与风险热力图使用同一份结果。自 2016 年 3 月起每月首日入场，截至 2026 年 12 月 13 日，只统计持有至周年日的完整窗口。窗口重叠且包含已见测试期，仅作描述性比较。</p>
+          <p>初始划拨给策略的资金与储备现金不再平衡。单边费率 0.1%，计入模拟市场冲击。短债情景使用 DGS3MO 近似计息。按美元等值展示 U，未模拟稳定币脱锚。</p>
+          <p>B1 一次买入，B2 和 B3 分别分 36、12 个月等额投入。R1 随 BTC 回撤线性减仓，R2 在回撤超过 50% 时跳过当月定投，R3 同时要求高于 200 日均线且回撤低于 50%，R4 在回撤达到 50% 时退出、恢复到 25% 以内再入。</p>
+          <a href="research/e012.json" download>下载 E-012 结果与数据哈希（JSON）</a>
+        </section>
         <section class="dd-card" aria-labelledby="dd-arc-title">
           <details class="dd-fold" open>
             <summary id="dd-arc-title">研究档案</summary>
@@ -191,12 +193,13 @@
             <summary>研究说明</summary>
             <ul class="dd-notes">
               <li>R1–R4 为固定规则，只有阈值 D_s 可以在网格中选取；规则本身不做参数搜索。</li>
-              <li>测试集（2023 年至今）保持锁定，本页不显示任何测试集结果。</li>
-              <li>历史净值曲线、仓位曲线与回撤曲线尚未接入；需要在真实回测净值导出后再加入。</li>
+              <li>策略对比仅展示开发集与验证集，未重新运行锁定测试集。</li>
+              <li>策略对比中的资金规模仅换算金额。E-012 另计资金规模相关的交易冲击。</li>
             </ul>
           </details>
         </section>
 
+        </div>
         <div id="dd-drawer" class="dd-drawer" hidden>
           <div id="dd-drawer-overlay" class="dd-overlay"></div>
           <aside class="dd-panel" role="dialog" aria-modal="true" aria-label="策略详情">
@@ -209,18 +212,18 @@
   </div>
 
   <footer class="footer">
-    <span>版本 V1.0 · 初始开发规范</span>
-    <span>本页面仅描述数据状态，不构成投资建议。</span>
+    <span>BTC Intelligence · 日线研究</span>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
   <script src="js/data.js?v=15"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-  <script src="js/components.js?v=36"></script>
-  <script src="js/charts.js?v=29"></script>
+  <script src="js/components.js?v=40"></script>
+  <script src="js/charts.js?v=30"></script>
   <script src="js/framework.js?v=2"></script>
   <script src="js/pareto.js?v=1"></script>
-  <script src="js/drawdown.js?v=6"></script>
-  <script src="js/app.js?v=31"></script>
+  <script src="js/drawdown.js?v=8"></script>
+  <script src="js/lab.js?v=4"></script>
+  <script src="js/app.js?v=35"></script>
 </body>
 </html>

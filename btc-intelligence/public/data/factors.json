@@ -269,6 +269,7 @@
     },
     {
       "id": "etf_flow_20d",
+      "percentile": true,
       "name_zh": "美国现货BTC ETF净流量",
       "name_en": "US Spot BTC ETF 20D Net Flow",
       "dimension": "liquidity",
@@ -326,6 +327,7 @@
     },
     {
       "id": "mvrv",
+      "percentile": true,
       "name_zh": "市值与实现市值比率",
       "name_en": "MVRV",
       "dimension": "onchain",
@@ -480,6 +482,7 @@
     },
     {
       "id": "sopr",
+      "percentile": true,
       "name_zh": "已花费输出利润率",
       "name_en": "SOPR",
       "dimension": "onchain",
@@ -548,6 +551,7 @@
     },
     {
       "id": "lth_supply",
+      "percentile": true,
       "name_zh": "长期持有者供应量",
       "name_en": "LTH Supply",
       "dimension": "onchain",
@@ -667,6 +671,7 @@
     },
     {
       "id": "puell",
+      "percentile": true,
       "name_zh": "矿工收入相对水平",
       "alias_zh": "普厄尔倍数",
       "name_en": "Puell Multiple",
@@ -847,6 +852,7 @@
     },
     {
       "id": "coinbase_premium",
+      "percentile": true,
       "name_zh": "Coinbase 溢价率",
       "name_en": "Coinbase Premium",
       "dimension": "cex",
@@ -1071,6 +1077,7 @@
     },
     {
       "id": "ath_drawdown",
+      "percentile": true,
       "name_zh": "历史最高价回撤",
       "name_en": "Drawdown from ATH",
       "dimension": "technical",
@@ -1227,6 +1234,7 @@
     },
     {
       "id": "rsi_14",
+      "percentile": true,
       "name_zh": "14日RSI",
       "name_en": "RSI(14)",
       "dimension": "technical",

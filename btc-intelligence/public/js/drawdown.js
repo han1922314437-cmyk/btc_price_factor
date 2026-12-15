@@ -46,9 +46,9 @@
     $("#dd-da").value = String(st.da_i);
     document.querySelectorAll("[data-ds]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.ds === st.ds)); });
     document.querySelectorAll("[data-cap]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.cap === st.cap)); });
-    $("#dd-sample-note").textContent = SAMPLE_LABEL[st.ds] + "。最终测试集（2023 年至今）保持锁定，不在本页显示。";
+    $("#dd-sample-note").textContent = SAMPLE_LABEL[st.ds] + " · 测试集已锁定";
     const mult = (+st.cap) / 100000;
-    $("#dd-cap-note").textContent = "当前为 " + fmtCap(st.cap) + " 初始资金：金额 = 初始资金 × 区间倍数。这是线性换算，不代表不同规模下的差异化资金优化；收益率与回撤与资金规模无关。";
+    $("#dd-cap-note").textContent = "" + fmtCap(st.cap) + " · 仅换算金额，收益率与回撤按同一比例模型计算。";
     void mult;
   }
 
@@ -145,7 +145,7 @@
 
   function ensureChart() {
     const el = $("#dd-scatter");
-    if (!el || !window.echarts) return null;
+    if (!el || !el.clientWidth || !window.echarts) return null;
     if (!chart || chart.isDisposed()) {
       chart = window.echarts.init(el, null, { renderer: "svg" });
       chart.on("click", function (p) {
@@ -406,7 +406,7 @@
 
   // 页面切换到本视图时调用：容器可见后再初始化图表，并按实际尺寸 resize
   function show() {
-    if (!data) return;
+    if ($("#lab-compare").hidden || !data) return;
     const c = ensureChart();
     if (!c) return;
     renderScatter();

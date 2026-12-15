@@ -14,12 +14,16 @@
   --block-gap: 24px;
   --stale: #B45309;
   --nav-width: 180px;
+  --topbar-h: 65px;
+  --fixed-h: var(--topbar-h);
+  scroll-padding-top: var(--fixed-h);
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
+  padding-top: var(--fixed-h);
   background: var(--bg);
   color: var(--text);
   font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", Inter, system-ui, sans-serif;
@@ -29,8 +33,8 @@ body {
 }
 
 .topbar {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset: 0 0 auto;
   z-index: 10;
   display: flex;
   justify-content: space-between;
@@ -48,16 +52,16 @@ body {
 .layout {
   display: grid;
   grid-template-columns: var(--nav-width) 1fr;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--fixed-h));
 }
 
 .sidebar {
   position: fixed;
-  top: var(--topbar-h, 72px);
+  top: var(--topbar-h);
+  bottom: 0;
   left: 0;
   width: var(--nav-width);
   z-index: 5;
-  height: calc(100vh - var(--topbar-h, 72px));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -185,7 +189,7 @@ body {
 .chart-box { width: 100%; height: 300px; }
 .detail-view { max-width: 1100px; margin: 0 auto; }
 .detail-view .chart-box { height: 320px; }
-.detail-view h2 { font-size: 22px; margin: 8px 0 20px; }
+.detail-view h2 { font-size: 22px; margin: 0; }
 .detail-back { border: 1px solid var(--border, #E2E8F0); background: #fff; border-radius: 6px;
   padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--text); }
 .detail-back:hover { border-color: var(--btc); }
@@ -299,6 +303,7 @@ body {
 .threshold-list .t-head { font-weight: 600; }
 .threshold-list .t-note { color: var(--muted); font-size: 12px; }
 
+@media (min-width: 761px) { .footer { margin-left: var(--nav-width); } }
 .footer {
   display: flex;
   justify-content: space-between;
@@ -311,11 +316,12 @@ body {
 }
 
 @media (max-width: 760px) {
+  :root { --fixed-h: calc(var(--topbar-h) + var(--mobile-nav-h, 57px)); }
   .layout { grid-template-columns: 1fr; }
   .content { grid-column: 1; }
   .sidebar {
-    position: static;
-    width: auto;
+    bottom: auto;
+    width: 100%;
     height: auto;
     overflow: visible;
     flex-direction: row;
@@ -392,7 +398,6 @@ body {
 .pct-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .pct-table th, .pct-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .pct-table th { color: var(--muted); font-weight: 600; }
-.pct-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
 
 /* BTC 资金策略研究（回撤容忍度对照） */
 .dd-page { --dd-ink: #1E293B; --dd-muted: #64748B; --dd-line: #E2E8F0; --dd-research: #3978D4; --dd-bench: #94A3B8; --dd-risk: #C65B5B; color: var(--dd-ink); font-variant-numeric: tabular-nums; }
@@ -460,3 +465,80 @@ body {
   .dd-chart { height: 300px; }
   .dd-panel { width: 100%; }
 }
+
+/* 总览与指标数据时点 */
+.price-heading { margin-right: auto; font-size: 16px; }
+.market-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+.snapshot { color: inherit; text-decoration: none; }
+.snapshot h3 {
+  display: flex;
+  align-items: center;
+  margin: 0 0 10px;
+  font-size: 15px;
+  gap: 8px;
+}
+.snapshot h3::before { content: ""; width: 4px; height: 15px; background: var(--accent); border-radius: 3px; }
+.snapshot h3 span { margin-left: auto; color: var(--accent); }
+.snapshot-row { padding: 9px 0; border-top: 1px solid var(--border); }
+.snapshot-row span, .snapshot-row small { display: block; font-size: 12px; color: #56667b; }
+.snapshot-row b { display: block; font-size: 17px; font-weight: 600; }
+.snapshot-row:last-child { padding-bottom: 0; }
+.snapshot:hover, .factor-card:hover { border-color: var(--accent, #94a3b8); box-shadow: 0 3px 10px #17212e0a; }
+.factor-card { height: auto; min-height: 198px; }
+.factor-card .factor-meta { margin-top: auto; }
+.factor-card .factor-sub:empty { display: none; }
+.factor-card .factor-spark { margin-top: auto; }
+.factor-card .factor-name { height: auto; }
+.pending-group p { font-size: 13px; color: #526176; }
+.pending-group strong { color: var(--text); }
+.detail-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin: 12px 0 20px;
+  padding: 18px 22px;
+  overflow-wrap: anywhere;
+}
+.detail-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.detail-heading span { font-size: 12px; color: #345f91; background: #edf4fc; padding: 2px 8px; border-radius: 5px; }
+.detail-alias, .detail-quote span { font-size: 13px; color: var(--muted); }
+.detail-intro p { margin: 8px 0 0; color: #405268; }
+.detail-quote { display: grid; gap: 4px; text-align: right; padding-left: 24px; border-left: 1px solid var(--border); }
+.detail-quote strong { font-size: 30px; line-height: 1.25; letter-spacing: -.02em; }
+@media (max-width: 640px) {
+  .detail-summary { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 12px; }
+  .detail-quote { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    border: 0; border-top: 1px solid var(--border); padding: 10px 0 0; text-align: left; }
+  .detail-quote strong { font-size: 26px; }
+}
+.drawer-section { overflow-x: auto; }
+.sidebar a[data-nav="drawdown"] { margin-top: 14px; }
+@media (max-width: 1120px) {
+  .market-summary, .price-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .sidebar a[data-nav="drawdown"] { margin-top: 0; }
+  .sidebar { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  .sidebar .nav-count { display: none; }
+  .sidebar a { padding: 8px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .market-summary, .price-stats { gap: 10px; }
+  .price-stats .card, .snapshot { padding: 12px; }
+  .stat-value { font-size: 19px; }
+  .snapshot-row b { font-size: 15px; }
+  .price-heading { flex-basis: 100%; }
+  .topbar { gap: 4px; }
+  .brand-name { font-size: 17px; margin-right: 0; }
+  .chart-box { height: 240px; }
+}
+@media (max-width: 360px) {
+  .market-summary { grid-template-columns: 1fr; }
+}
+.factor-pct { font-size: 12px; line-height: 1.5; color: #395775; }
+.pct-gap { color: var(--stale); font-size: 12px; }

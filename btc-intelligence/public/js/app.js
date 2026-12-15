@@ -21,7 +21,7 @@
   function renderNavCounts(factors) {
     document.querySelectorAll(".sidebar a[data-nav]").forEach(function (a) {
       const dim = a.getAttribute("data-nav");
-      if (dim === "overview") return;
+      if (!Components.dimensions.some(d => d.id === dim)) return;
       const list = factors.filter(function (x) { return x.dimension === dim && !x.merged_into; });
       const done = list.filter(function (x) {
         const e = state.latest && state.latest.factors ? state.latest.factors[x.id] : null;
@@ -48,6 +48,7 @@
       .map(function (dim) { return Components.dimensionBlock(dim, f.factors, state.latest); })
       .join("");
 
+    $("#market-summary").innerHTML = Components.marketSummary(f.factors, state.latest);
     Framework.render(f);
     bindCards(f.factors);
     renderNavCounts(f.factors);
@@ -91,6 +92,8 @@
       seriesFor(factor.id).then(function (s) {
         const el = document.querySelector('.factor-spark[data-spark="' + factor.id + '"]');
         if (!el) return;
+        const badge = el.parentElement.querySelector(".factor-pct");
+        if (badge) badge.textContent = Components.percentileCard(factor, s && s.points, entry);
         if (!s) { el.innerHTML = '<div class="spark-empty">历史序列暂不可用</div>'; return; }
         Charts.spark(el, s.points, factor.dimension);
       });
@@ -102,7 +105,6 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       Charts.resize();
-      if (state.factors) loadSparks(state.factors.factors);
     }, 150);
   });
 
@@ -155,7 +157,7 @@
 
   // 独立详情页：#factor/<id>，可分享、可用浏览器前进后退
   function renderDetail(factor) {
-    $("#detail-title").textContent = factor.name_zh + "（" + (factor.alias_zh ? factor.alias_zh + " · " : "") + factor.name_en + "）";
+    overlayCtx = null;
     $("#detail-body").innerHTML = Components.drawerContent(factor, state.latest);
     renderMath();
     $("#detail-back").onclick = function () {
@@ -168,11 +170,12 @@
       seriesFor(factor.id),
       window.DataStore.loadSeries("price"),
     ]).then(function (res) {
+      if (currentView() !== "factor" || factorFromHash() !== factor) return;
       const s = res[0];
       // 历史分位：仅对配置中 percentile: true 的指标显示
       const pctSec = $("#section-percentile");
-      if (pctSec && factor.percentile && s && s.points && s.points.length) {
-        pctSec.innerHTML = Components.percentileHtml(factor, s.points, entry.value);
+      if (pctSec && factor.percentile) {
+        pctSec.innerHTML = Components.percentileHtml(factor, s && s.points, entry.value, entry.observation_at);
         pctSec.hidden = false;
       }
       const price = res[1];
@@ -223,7 +226,7 @@
         return;
       }
       Charts.initPrice(s.points);
-      Charts.setPriceRange("all");
+      Charts.setPriceRange("1y");
       bindPriceControls();
     });
   }
@@ -244,8 +247,10 @@
   }
 
   function showView() {
+    Charts.disposeDetail();
     const v = currentView();
     const detail = $("#detail");
+    $("#drawdown").hidden = v !== "drawdown";
     if (v === "factor") {
       const factor = factorFromHash();
       if (!factor) { window.location.hash = "#overview"; return; }
@@ -260,8 +265,7 @@
       return;
     }
     detail.hidden = true;
-    const ddView = $("#drawdown");
-    if (ddView) ddView.hidden = v !== "drawdown";
+
     if (v === "drawdown") {
       $("#dimensions").hidden = true;
       const ovd = $("#overview");
@@ -301,18 +305,21 @@
     if (e.key === "Escape" && currentView() === "factor") $("#detail-back").click();
   });
 
-  // 固定侧栏需要知道顶部栏高度，让侧栏紧贴顶部栏下方
-  // 用 getBoundingClientRect 取顶部栏的实际底边（比 offsetHeight 更准），字体加载后再校准一次
-  function syncTopbarHeight() {
-    const bar = document.querySelector(".topbar");
-    if (!bar) return;
-    const bottom = Math.round(bar.getBoundingClientRect().bottom);
-    document.documentElement.style.setProperty("--topbar-h", bottom + "px");
+  // 状态文字换行、字体加载或切换窄屏时，按实际高度为固定导航留出空间。
+  const bar = document.querySelector(".topbar");
+  const nav = document.querySelector(".sidebar");
+  function syncNavigation() {
+    const root = document.documentElement.style;
+    root.setProperty("--topbar-h", bar.getBoundingClientRect().height + "px");
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      root.setProperty("--mobile-nav-h", nav.getBoundingClientRect().height + "px");
+    }
   }
-  syncTopbarHeight();
-  window.addEventListener("resize", syncTopbarHeight);
-  window.addEventListener("load", syncTopbarHeight);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTopbarHeight);
+  syncNavigation();
+  const navObserver = new ResizeObserver(syncNavigation);
+  navObserver.observe(bar);
+  navObserver.observe(nav);
+  window.addEventListener("resize", syncNavigation);
 
   window.DataStore.loadAll().then(function (data) {
     state = data;

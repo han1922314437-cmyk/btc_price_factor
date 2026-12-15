@@ -1,16 +1,17 @@
 // 图表层：ECharts 价格主图与因子历史图。
 // 数据只来自 public/data/series/*.json 的真实序列；缺失点断开，不插值，不生成模拟曲线。
 (function () {
-  const RANGE_DAYS = { "1m": 31, "3m": 92, "6m": 183, "1y": 366, "3y": 1096, "all": null };
+  const RANGE_MONTHS = { "1m": 1, "3m": 3, "6m": 6, "1y": 12, "3y": 36 };
   const COLOR = {
     price: "#D3912F",
     liquidity: "#3978D4",
     onchain: "#39917A",
-    cex: "#8872BE",
-    technical: "#B18C46",
+    cex: "#B84A6B",
+    technical: "#8D7BB8",
   };
 
   let priceChart = null;
+  let detailChart = null;
   // log：当前是否对数轴；logTouched：用户是否手动切换过（手动后不再随区间自动改变）
   let priceState = { points: [], range: "all", log: false, logTouched: false };
 
@@ -30,10 +31,14 @@
   }
 
   function filterRange(points, range) {
-    const days = RANGE_DAYS[range];
-    if (!points.length || !days) return points;
+    const months = RANGE_MONTHS[range];
+    if (!points.length || !months) return points;
     const last = new Date(points[points.length - 1][0] + "T00:00:00Z");
-    const cutoff = new Date(last.getTime() - days * 86400000).toISOString().slice(0, 10);
+    const year = last.getUTCFullYear();
+    const month = last.getUTCMonth() - months;
+    const monthEnd = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const start = new Date(Date.UTC(year, month, Math.min(last.getUTCDate(), monthEnd)));
+    const cutoff = start.toISOString().slice(0, 10);
     return points.filter(function (p) { return p[0] >= cutoff; });
   }
 
@@ -45,7 +50,7 @@
   function baseOption(points, opts) {
     return {
       animation: false,
-      grid: { left: 60, right: 16, top: 16, bottom: 36 },
+      grid: { left: 8, right: 24, top: 16, bottom: 10, containLabel: true },
       tooltip: { trigger: "axis" },
       xAxis: {
         type: "category",
@@ -112,7 +117,15 @@
     }
     if (priceChart) { priceChart.dispose(); priceChart = null; }
     priceChart = draw(el, baseOption(pts, { color: COLOR.price, log: priceState.log }));
-    if (info) info.textContent = coverageText(pts);
+    if (info) {
+      const first = pts[0][1];
+      const last = pts[pts.length - 1][1];
+      info.textContent = coverageText(pts);
+      if (first > 0 && last != null) {
+        const change = (last / first - 1) * 100;
+        info.textContent += "　区间涨跌 " + (change > 0 ? "+" : "") + change.toFixed(2) + "%";
+      }
+    }
   }
 
   function setActiveRange(range) {
@@ -149,12 +162,11 @@
         return { value: t.value, label: String(t.value) };
       });
       if (priceChart) { /* 价格图独立，不受影响 */ }
-      const chart = draw(el, baseOption(points, {
+      detailChart = draw(el, baseOption(points, {
         color: COLOR[dimension] || COLOR.price,
         log: false,
         thresholds: thresholds,
       }));
-      if (chart) window.addEventListener("resize", function () { chart.resize(); });
     },
     // 价格对照：以因子的观测日为横轴，价格只取同一天的值（精确对齐，缺失断开，不插值）
     renderOverlay: function (el, pricePts, factorPts, factor, dimension, mode) {
@@ -169,7 +181,7 @@
       const matched = priceVals.filter(function (v) { return v !== null; }).length;
       const option = {
         animation: false,
-        grid: { left: 76, right: 60, top: 28, bottom: 36 },
+        grid: { left: 14, right: 14, top: 36, bottom: 10, containLabel: true },
         legend: { top: 0, textStyle: { color: "#64748B" } },
         tooltip: { trigger: "axis" },
         xAxis: {
@@ -208,8 +220,7 @@
         option.yAxis = [option.yAxis[1]];
         option.series = [Object.assign({}, option.series[1], { yAxisIndex: 0 })];
       }
-      const chart = draw(el, option);
-      if (chart) window.addEventListener("resize", function () { chart.resize(); });
+      detailChart = draw(el, option);
     },
     // 卡片迷你图：近1年真实序列的 SVG 折线；缺失点断开，不插值，不模拟
     spark: function (el, points, color) {
@@ -235,9 +246,13 @@
       el.innerHTML = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" width="100%" height="' + h + '">'
         + '<path d="' + d + '" fill="none" stroke="' + (COLOR[color] || COLOR.price) + '" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
     },
+    disposeDetail: function () {
+      if (detailChart) detailChart.dispose();
+      detailChart = null;
+    },
     resize: function () {
+      if (detailChart) detailChart.resize();
       if (priceChart) priceChart.resize();
     },
-    rangeDays: RANGE_DAYS,
   };
 })();

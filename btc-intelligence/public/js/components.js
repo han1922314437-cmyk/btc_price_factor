@@ -79,7 +79,37 @@
     return null;
   }
 
-  // 卡片固定五层：指标名 / 数值 / 副信息 / 走势图 / 底部信息（阈值与状态，同一行样式）
+  function observation(entry) {
+    if (!entry) return "";
+    const label = {local: "本机私有", stale: "沿用上次数据"}[entry.status];
+    return [entry.observation_at, label].filter(Boolean).join(" · ");
+  }
+
+  function marketSummary(factors, latest) {
+    const highlights = {
+      liquidity: ["fed_net_liquidity", "us_m2_yoy", "stablecoin_growth"],
+      onchain: ["mvrv", "sth_mvrv", "sopr"],
+      cex: ["funding_7d", "open_interest", "coinbase_premium"],
+      technical: ["rsi_14", "mayer_multiple", "ma_200w"]
+    };
+    return Components.dimensions.map(dim => {
+      const list = factors.filter(f => f.dimension === dim.id && !f.merged_into);
+      const order = highlights[dim.id];
+      const available = list.filter(f => factorStatus(f, latest).entry);
+      const ordered = order.map(id => available.find(f => f.id === id)).filter(Boolean);
+      const picks = ordered.concat(available.filter(f => !order.includes(f.id))).slice(0, 3);
+      const rows = picks.map(f => {
+        const {entry, value} = factorStatus(f, latest);
+        return '<div class="snapshot-row"><span>' + esc(f.alias_zh || f.name_zh) +
+          '</span><b>' + esc(formatValue(value, f.unit)) + '</b><small>' +
+          esc(observation(entry)) + '</small></div>';
+      }).join("");
+      return '<a class="snapshot card" href="#' + dim.id + '" style="--accent:' + DIM_COLOR[dim.id] +
+        '"><h3>' + esc(dim.name_zh) + '<span aria-hidden="true">→</span></h3>' +
+        (rows || '<p>暂无可用数据，查看指标说明</p>') + '</a>';
+    }).join("");
+  }
+
   function factorCard(factor, latest) {
     const st = factorStatus(factor, latest);
     let valueHtml;
@@ -102,7 +132,9 @@
       + '<div class="factor-name" title="' + esc(factor.name_en) + '">' + esc(factor.name_zh) + "</div>"
       + valueHtml
       + sub
+      + (factor.percentile && st.value != null ? '<span class="factor-pct"></span>' : "")
       + spark
+      + '<span class="factor-meta">' + esc(observation(st.entry)) + "</span>"
       + "</button>"
     );
   }
@@ -111,8 +143,13 @@
   function dimensionBlock(dim, factors, latest) {
     const list = factors.filter(function (f) { return f.dimension === dim.id && !f.merged_into; });
     const connected = list.filter(function (f) { return factorStatus(f, latest).value != null; });
-    // 未接入指标暂不在页面展示（配置保留，待接入后自动显示）
-    const pendingHtml = "";
+    const missing = list.filter(f => !factorStatus(f, latest).entry);
+    const pendingHtml = missing.length
+      ? '<details class="pending-group card"' + (connected.length ? '' : ' open') +
+        '><summary>暂无数据 · ' + missing.length + ' 项</summary>' +
+        missing.map(f => '<p><strong>' + esc(f.name_zh) + '</strong>　' +
+          esc(factorStatus(f, latest).reason) + '</p>').join('') + '</details>'
+      : '';
     return (
       '<section id="' + esc(dim.id) + '" class="dimension">'
       + '<h2><span class="dim-dot" style="background:' + DIM_COLOR[dim.id] + '"></span>'
@@ -133,18 +170,21 @@
     };
     const hasPrice = p && p.value != null;
     const ath = latest && latest.factors && latest.factors.ath_drawdown;
+    const vol = latest?.factors?.rv_30d;
     const hasAth = ath && ath.value != null;
     const pct = function (v) { return (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%"; };
     return [
-      item("BTC 价格（USD）",
+      item("BTC 收盘价（USD）",
         hasPrice ? "$" + Number(p.value).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—",
-        hasPrice ? "" : reason),
-      item("24 小时涨跌幅",
+        hasPrice ? observation(p) : reason),
+      item("日涨跌幅",
         hasPrice && p.change_24h_percent != null ? pct(p.change_24h_percent) : "—",
-        hasPrice ? "" : reason),
+        hasPrice ? "相对前一日收盘" : reason),
       item("历史最高价回撤",
         hasAth ? pct(ath.value) : "—",
-        hasAth ? "" : "依赖价格历史，尚未接入"),
+        hasAth ? observation(ath) : "等待历史价格"),
+      item("30 日已实现波动率", formatValue(vol?.value, "percent"),
+        vol?.value != null ? "年化 · " + observation(vol) : "等待历史价格"),
     ].join("");
   }
 
@@ -189,47 +229,61 @@
       + "</div>";
   }
 
-  // 历史分位：窗口内数值小于或等于当前值的天数占比（取整）。窗口取序列末尾的 N 个观测点。
-  const PCT_WINDOWS = [
-    { label: "1 年", days: 365 },
-    { label: "3 年", days: 1095 },
-    { label: "全部", days: null },
-  ];
-
-  function percentileStats(points, value) {
-    const vals = (points || []).filter(function (p) { return p && p[1] != null; });
-    return PCT_WINDOWS.map(function (w) {
-      const win = w.days ? vals.slice(-w.days) : vals;
-      if (!win.length) return { label: w.label, n: 0 };
-      const xs = win.map(function (p) { return Number(p[1]); }).sort(function (a, b) { return a - b; });
-      const n = xs.length;
-      const mid = n % 2 ? xs[(n - 1) / 2] : (xs[n / 2 - 1] + xs[n / 2]) / 2;
-      const le = xs.filter(function (x) { return x <= Number(value); }).length;
+  // 以当前观测日为终点，取 (前 N 年同日, 当前日]。闰日回退到二月底。
+  function percentileStats(factor, points, value, asOf) {
+    const valid = (points || []).filter(p => p && Number.isFinite(p[1]) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(p[0]) && Number.isFinite(Date.parse(p[0])) &&
+      (!asOf || p[0] <= asOf)).sort((a,b) => a[0].localeCompare(b[0]));
+    if (!valid.length || !Number.isFinite(value)) return [];
+    const end = asOf || valid[valid.length-1][0];
+    if (valid[valid.length-1][0] !== end) return [];
+    const [year,month,day] = end.split("-").map(Number);
+    return [1,3,0].map(years => {
+      const y = year - years;
+      const last = new Date(Date.UTC(y,month,0)).getUTCDate();
+      const start = Date.UTC(y,month-1,Math.min(day,last));
+      const cutoff = new Date(start).toISOString().slice(0,10);
+      const win = years ? valid.filter(p => p[0] > cutoff) : valid;
+      const xs = win.map(p => p[1]).sort((a,b) => a-b);
+      const n = xs.length, mid = Math.floor(n/2);
+      const days = (Date.parse(end)-start)/86400000;
+      // ETF 只在交易日观测，允许窗口起点遇休市，直接列出实际样本数。
+      const monthly = factor.frequency === "monthly";
+      const trading = factor.id === "etf_flow_20d";
+      const expected = monthly ? years*12 : days;
+      const short = years && (monthly
+        ? new Set(win.map(p => p[0].slice(0,7))).size < expected
+        : Date.parse(valid[0][0]) > start + (trading ? 7 : 1)*86400000);
+      const status = short ? "历史不足" : years && !trading && n < expected ? "有缺测" : "";
       return {
-        label: w.label, n: n, start: win[0][0], end: win[n - 1][0],
-        min: xs[0], median: mid, max: xs[n - 1], pct: Math.round((le / n) * 100),
+        label: years ? years+" 年" : "全部", n, status, start: win[0][0], end,
+        min: xs[0], median: n%2 ? xs[mid] : (xs[mid-1]+xs[mid])/2, max: xs[n-1],
+        pct: Math.round(100*xs.filter(x => x <= value).length/n),
       };
     });
   }
 
-  // 百分位句子 + 窗口摘要表。数据不足的窗口会标注实际天数。
-  function percentileHtml(factor, points, value) {
-    const rows = percentileStats(points, value);
+  function percentileCard(factor, points, entry) {
+    const rows = percentileStats(factor, points, entry.value, entry.observation_at);
+    if (!rows.length) return "分位暂无数据";
+    const r = rows[0].status ? rows[2] : rows[0];
+    return (r === rows[0] ? "近 1 年" : "全部 "+r.n+" 条") + " · 第 "+r.pct+" 百分位"
+      + (r === rows[0] ? "" : rows[0].status === "历史不足" ? "（不足 1 年）" : "（有缺测）");
+  }
+
+  function percentileHtml(factor, points, value, asOf) {
+    const rows = percentileStats(factor, points, value, asOf);
+    if (!rows.length) return "<h3>历史分位</h3><p>缺少与当前观测日对应的历史数据。</p>";
     const body = rows.map(function (r) {
-      if (!r.n) return "<tr><td>" + esc(r.label) + '</td><td colspan="6">数据不足</td></tr>';
-      const short = r.n < (r.label === "1 年" ? 365 : r.label === "3 年" ? 1095 : 0) ? "（实际 " + r.n + " 天）" : "";
-      return "<tr><td>" + esc(r.label) + "</td>"
-        + "<td>" + esc(r.start) + " 至 " + esc(r.end) + short + "</td>"
-        + "<td>" + esc(formatValue(r.min, factor.unit)) + "</td>"
-        + "<td>" + esc(formatValue(r.median, factor.unit)) + "</td>"
-        + "<td>" + esc(formatValue(r.max, factor.unit)) + "</td>"
-        + "<td>" + esc(formatValue(value, factor.unit)) + "</td>"
-        + "<td>第 " + r.pct + " 百分位</td></tr>";
+      return "<tr><td>" + r.label + "</td>"
+        + "<td>" + esc(r.start) + " 至 " + esc(r.end) + "</td>"
+        + "<td>" + r.n + " 条" + (r.status ? ' <span class="pct-gap">'+r.status+'</span>' : '') + "</td>"
+        + [r.min,r.median,r.max,value].map(x => "<td>"+esc(formatValue(x,factor.unit))+"</td>").join("")
+        + "<td>" + (r.status === "历史不足" ? "—" : "第 " + r.pct + " 百分位") + "</td></tr>";
     }).join("");
     return "<h3>历史分位</h3>"
-      + '<div class="pct-scroll"><table class="pct-table"><thead><tr><th>窗口</th><th>起止</th><th>最小</th><th>中位数</th><th>最大</th><th>当前</th><th>百分位</th></tr></thead>'
-      + "<tbody>" + body + "</tbody></table></div>"
-      + '<p class="pct-note">百分位 = 窗口内数值小于或等于当前值的天数占比。百分位只描述当前处于自身历史的位置，不构成判断。</p>';
+      + '<div class="pct-scroll"><table class="pct-table"><thead><tr><th>窗口</th><th>起止</th><th>样本</th><th>最小</th><th>中位数</th><th>最大</th><th>当前</th><th>百分位</th></tr></thead>'
+      + "<tbody>" + body + "</tbody></table></div>";
   }
 
   function drawerContent(factor, latest) {
@@ -245,14 +299,21 @@
     }).join("；") || "尚未确定";
     const stale = st.entry && st.entry.status === "stale";
 
+    const frequency = { monthly: "月度", weekly: "周度", daily: "日度", "8h": "每 8 小时" }[factor.frequency];
+    const subtitle = [factor.alias_zh, factor.name_en].filter(Boolean).join(" · ");
     return (
-      '<div class="drawer-section"><h3>指标定义</h3><p style="margin:0;font-size:13px">' + esc(factor.definition_zh) + "</p></div>"
-      + formulaSection(factor)
+      '<header class="detail-summary card"><div class="detail-intro">'
+      + '<div class="detail-heading"><h2 id="detail-title">' + esc(factor.name_zh) + '</h2>'
+      + (frequency ? '<span>' + frequency + '</span>' : '') + '</div>'
+      + '<div class="detail-alias">' + esc(subtitle) + '</div>'
+      + '<p>' + esc(factor.definition_zh) + '</p></div>'
+      + '<div class="detail-quote"><strong>' + esc(formatValue(st.value, factor.unit)) + '</strong>'
+      + '<span>' + esc(observation(st.entry) || "暂无观测日期") + '</span></div></header>'
       + (factor.percentile ? '<div class="drawer-section pct-section" id="section-percentile" hidden></div>' : "")
       + '<div class="drawer-section" id="section-history"><h3>历史走势</h3>'
       + '<div id="drawer-chart" class="chart-box"><div class="empty-state">'
       + esc(st.value == null ? st.reason : "加载历史序列…") + "</div></div></div>"
-      + '<div class="drawer-section" id="section-overlay"><h3>BTC 价格对照</h3>'
+      + '<div class="drawer-section" id="section-overlay" hidden><h3>BTC 价格对照</h3>'
       + '<div class="overlay-mode" id="overlay-mode" role="group" aria-label="对照图显示方式">'
       + '<button type="button" data-mode="both" class="active">两者都看</button>'
       + '<button type="button" data-mode="btc">仅 BTC</button>'
@@ -260,6 +321,7 @@
       + '<div id="drawer-overlay" class="chart-box"><div class="empty-state">'
       + esc(st.value == null ? st.reason : "加载对照序列…") + "</div></div>"
       + '</div>'
+      + formulaSection(factor)
       + analysisSection(factor)
       + '<div class="drawer-section"><h3>参考阈值</h3>'
       + '<div class="legend">' + legendHtml() + "</div>"
@@ -277,7 +339,7 @@
       + "<dt>观测时间</dt><dd>" + esc(st.entry ? st.entry.observation_at : "—") + "</dd>"
       + "<dt>抓取时间</dt><dd>" + esc(st.entry ? st.entry.fetched_at : "—") + "</dd>"
       + "<dt>状态</dt><dd>" + esc(st.value == null ? st.reason
-        : (stale ? "沿用上次成功值（本次抓取失败）" : "已接入")) + "</dd>"
+        : (stale ? "沿用上次成功值（本次抓取失败）" : st.entry.status === "local" ? "本机私有" : "已接入")) + "</dd>"
       + "</dl></div>"
     );
   }
@@ -285,8 +347,9 @@
   window.Components = {
     dimensionBlock: dimensionBlock,
     priceStats: priceStats,
+    marketSummary: marketSummary,
     drawerContent: drawerContent,
-    percentileHtml: percentileHtml,
+    percentileStats, percentileCard, percentileHtml,
     dimensions: [
       { id: "liquidity", name_zh: "流动性" },
       { id: "onchain", name_zh: "链上" },

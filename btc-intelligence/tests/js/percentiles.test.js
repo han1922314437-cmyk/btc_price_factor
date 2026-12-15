@@ -1,0 +1,17 @@
+const assert = require("node:assert/strict");
+global.window = {};
+require("../../public/js/components.js");
+const {percentileStats, percentileCard} = window.Components;
+const m = {frequency:"monthly"};
+const months = Array.from({length:40},(_,i)=>[new Date(Date.UTC(2021,i,1)).toISOString().slice(0,10),i]);
+assert.deepEqual(percentileStats(m,months,39).map(r=>r.n),[12,36,40]);
+assert.equal(percentileStats(m,months,39)[0].median,33.5);
+const days = Array.from({length:367},(_,i)=>[new Date(Date.UTC(2023,1,28+i)).toISOString().slice(0,10),i]);
+const rows = percentileStats({},days,182,"2024-02-29");
+assert.equal(rows[0].n,366);
+assert.equal(rows[0].pct,50);
+assert.equal(rows[1].status,"历史不足");
+assert.equal(percentileStats({},days,365,"2024-02-28")[0].n,365);
+assert.equal(percentileStats({},days.filter((_,i)=>i!==20),366)[0].status,"有缺测");
+assert.match(percentileCard({},days.slice(-91),{value:366}),/全部 91 条.*不足/);
+assert.deepEqual(percentileStats({},days,366,"2024-03-01"),[]);
