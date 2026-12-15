@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BTC Intelligence 比特币五维研究终端</title>
+  <title>BTC Intelligence 比特币四维研究终端</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="css/app.css?v=25">
+  <link rel="stylesheet" href="css/app.css?v=29">
 </head>
 <body>
   <header class="topbar">
@@ -45,6 +45,25 @@
           <div id="price-chart" class="chart-box"><div class="empty-state">正在加载价格数据…</div></div>
           <div class="chart-info" id="price-info"></div>
         </div>
+        <section class="fw card" id="fw-root" aria-labelledby="fw-title">
+          <div class="fw-head">
+            <div>
+              <h3 id="fw-title">BTC 四维研究框架</h3>
+              <p class="fw-sub">BITCOIN RESEARCH FRAMEWORK</p>
+            </div>
+            <button type="button" class="fw-info-btn" id="fw-info-btn" aria-expanded="false" aria-controls="fw-info" aria-label="研究说明">i</button>
+          </div>
+          <div class="fw-info" id="fw-info" hidden>
+            <p><strong>为什么按四个维度研究。</strong>资金环境决定风险资产的大方向，链上账本反映持有者的成本和行为，衍生品市场反映短期杠杆和情绪，价格本身的趋势与位置是最直接的描述。四者从不同角度观察同一个市场，单看任何一个都不够。</p>
+            <p><strong>研究边界。</strong>这里只描述现状，不预测走势，不给买卖建议，不做综合评分。每个数字都能追溯到具体来源和日期，阈值只是参考位置，不是交易信号。</p>
+            <p><strong>数据延迟与权限。</strong>不同指标的发布时间不同，观测日期以卡片或详情页标注为准。标注“本机私有”的数据只在本机展示，不随公开页面发布，也不代表公开结论。</p>
+            <p><strong>怎么读。</strong>各维度的信号可能相互矛盾。对照指标时，先核对数据来源和观测日期，留意发布延迟。</p>
+            <p><strong>阈值说明。</strong>阈值仅供定位当前水平。本站只描述市场现状，不做综合评分、走势预测或买卖建议。</p>
+          </div>
+          <div class="fw-diagram" id="fw-diagram"></div>
+          <div class="fw-cards" id="fw-cards"></div>
+          <div class="fw-archive" id="fw-archive" hidden></div>
+        </section>
       </section>
 
       <div id="dimensions"></div>
@@ -65,8 +84,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
   <script src="js/data.js?v=15"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-  <script src="js/components.js?v=30"></script>
-  <script src="js/charts.js?v=27"></script>
-  <script src="js/app.js?v=27"></script>
+  <script src="js/components.js?v=36"></script>
+  <script src="js/charts.js?v=29"></script>
+  <script src="js/framework.js?v=2"></script>
+  <script src="js/app.js?v=29"></script>
 </body>
 </html>

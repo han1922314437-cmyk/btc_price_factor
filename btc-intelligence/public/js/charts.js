@@ -3,11 +3,11 @@
 (function () {
   const RANGE_DAYS = { "1m": 31, "3m": 92, "6m": 183, "1y": 366, "3y": 1096, "all": null };
   const COLOR = {
-    price: "#D99843",
-    liquidity: "#5485BC",
-    onchain: "#398F7B",
-    cex: "#B84A6B",
-    technical: "#8D7BB8",
+    price: "#D3912F",
+    liquidity: "#3978D4",
+    onchain: "#39917A",
+    cex: "#8872BE",
+    technical: "#B18C46",
   };
 
   let priceChart = null;
@@ -210,8 +210,6 @@
       }
       const chart = draw(el, option);
       if (chart) window.addEventListener("resize", function () { chart.resize(); });
-      const info = document.querySelector("#drawer-overlay-info");
-      if (info) info.textContent = "同日对齐点数：" + matched + " / " + dates.length + "（缺失日期不插值）";
     },
     // 卡片迷你图：近1年真实序列的 SVG 折线；缺失点断开，不插值，不模拟
     spark: function (el, points, color) {

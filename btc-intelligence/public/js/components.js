@@ -44,7 +44,13 @@
       if (Math.abs(usd) >= 1e12) return (usd / 1e12).toFixed(2) + " 万亿美元";
       return (usd / 1e8).toFixed(2) + " 亿美元";
     }
-    if (unit === "percent") return v.toFixed(2) + "%";
+    if (unit === "percent") {
+      // 小于 0.01% 的数值改用四位小数，避免显示为 -0.00%；零不带负号
+      const digits = v !== 0 && Math.abs(v) < 0.01 ? 4 : 2;
+      let s = v.toFixed(digits);
+      if (/^-0(\.0*)?$/.test(s)) s = s.slice(1);
+      return s + "%";
+    }
     if (unit === "ratio") return v.toFixed(3);
     if (unit === "index" || unit === "index_points") return v.toFixed(2);
     if (unit === "usd") return "$" + v.toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -78,11 +84,9 @@
     const st = factorStatus(factor, latest);
     let valueHtml;
     let sub = '<div class="factor-sub"></div>';
-    let foot;
     let spark;
     if (st.value == null) {
       valueHtml = '<div class="factor-value">—</div>';
-      foot = '<div class="factor-foot" title="' + esc(st.reason) + '">' + esc(st.reason) + "</div>";
       spark = '<div class="spark-empty">暂无真实历史序列</div>';
     } else {
       valueHtml = '<div class="factor-value">' + esc(formatValue(st.value, factor.unit)) + "</div>";
@@ -91,14 +95,6 @@
         sub = '<div class="factor-sub">' + (factor.id === "mayer_multiple" ? "200日均线" : "200周均线")
           + "价格 " + esc(formatValue(maP, "usd")) + "</div>";
       }
-      const stale = st.entry.status === "stale";
-      const local = st.entry.status === "local";
-      // 底部信息：阈值（如有）+ 状态提示（沿用旧值 / 本机私有），统一一行样式
-      const parts = [];
-      if (factor.thresholds && factor.thresholds.length) parts.push(thresholdCardText(factor));
-      if (stale) parts.push("沿用上次值");
-      if (local) parts.push("本机私有，未公开");
-      foot = '<div class="factor-foot">' + esc(parts.join(" · ")) + "</div>";
       spark = '<div class="factor-spark" data-spark="' + esc(factor.id) + '"></div>';
     }
     return (
@@ -107,7 +103,6 @@
       + valueHtml
       + sub
       + spark
-      + foot
       + "</button>"
     );
   }
@@ -182,7 +177,6 @@
     return '<div class="drawer-section formula-section"><h3>计算公式</h3>'
       + '<div class="formula-tex" data-latex="' + esc(fd.latex) + '"><span class="formula-fallback">' + esc(factor.formula) + "</span></div>"
       + '<p class="plain-zh"><strong>白话解释：</strong>' + esc(fd.plain_zh) + "</p>"
-      + '<h4 class="var-title">变量说明</h4>'
       + '<div class="var-scroll"><table class="var-table"><thead><tr><th>符号</th><th>含义</th><th>来源</th><th>频率</th></tr></thead>'
       + "<tbody>" + rows + "</tbody></table></div></div>";
   }
@@ -193,6 +187,49 @@
     return '<div class="drawer-section"><h3>历史背景</h3>'
       + factor.analysis_zh.map(function (t) { return '<p class="analysis-p">' + esc(t) + "</p>"; }).join("")
       + "</div>";
+  }
+
+  // 历史分位：窗口内数值小于或等于当前值的天数占比（取整）。窗口取序列末尾的 N 个观测点。
+  const PCT_WINDOWS = [
+    { label: "1 年", days: 365 },
+    { label: "3 年", days: 1095 },
+    { label: "全部", days: null },
+  ];
+
+  function percentileStats(points, value) {
+    const vals = (points || []).filter(function (p) { return p && p[1] != null; });
+    return PCT_WINDOWS.map(function (w) {
+      const win = w.days ? vals.slice(-w.days) : vals;
+      if (!win.length) return { label: w.label, n: 0 };
+      const xs = win.map(function (p) { return Number(p[1]); }).sort(function (a, b) { return a - b; });
+      const n = xs.length;
+      const mid = n % 2 ? xs[(n - 1) / 2] : (xs[n / 2 - 1] + xs[n / 2]) / 2;
+      const le = xs.filter(function (x) { return x <= Number(value); }).length;
+      return {
+        label: w.label, n: n, start: win[0][0], end: win[n - 1][0],
+        min: xs[0], median: mid, max: xs[n - 1], pct: Math.round((le / n) * 100),
+      };
+    });
+  }
+
+  // 百分位句子 + 窗口摘要表。数据不足的窗口会标注实际天数。
+  function percentileHtml(factor, points, value) {
+    const rows = percentileStats(points, value);
+    const body = rows.map(function (r) {
+      if (!r.n) return "<tr><td>" + esc(r.label) + '</td><td colspan="6">数据不足</td></tr>';
+      const short = r.n < (r.label === "1 年" ? 365 : r.label === "3 年" ? 1095 : 0) ? "（实际 " + r.n + " 天）" : "";
+      return "<tr><td>" + esc(r.label) + "</td>"
+        + "<td>" + esc(r.start) + " 至 " + esc(r.end) + short + "</td>"
+        + "<td>" + esc(formatValue(r.min, factor.unit)) + "</td>"
+        + "<td>" + esc(formatValue(r.median, factor.unit)) + "</td>"
+        + "<td>" + esc(formatValue(r.max, factor.unit)) + "</td>"
+        + "<td>" + esc(formatValue(value, factor.unit)) + "</td>"
+        + "<td>第 " + r.pct + " 百分位</td></tr>";
+    }).join("");
+    return "<h3>历史分位</h3>"
+      + '<div class="pct-scroll"><table class="pct-table"><thead><tr><th>窗口</th><th>起止</th><th>最小</th><th>中位数</th><th>最大</th><th>当前</th><th>百分位</th></tr></thead>'
+      + "<tbody>" + body + "</tbody></table></div>"
+      + '<p class="pct-note">百分位 = 窗口内数值小于或等于当前值的天数占比。百分位只描述当前处于自身历史的位置，不构成判断。</p>';
   }
 
   function drawerContent(factor, latest) {
@@ -211,6 +248,7 @@
     return (
       '<div class="drawer-section"><h3>指标定义</h3><p style="margin:0;font-size:13px">' + esc(factor.definition_zh) + "</p></div>"
       + formulaSection(factor)
+      + (factor.percentile ? '<div class="drawer-section pct-section" id="section-percentile" hidden></div>' : "")
       + '<div class="drawer-section" id="section-history"><h3>历史走势</h3>'
       + '<div id="drawer-chart" class="chart-box"><div class="empty-state">'
       + esc(st.value == null ? st.reason : "加载历史序列…") + "</div></div></div>"
@@ -221,7 +259,7 @@
       + '<button type="button" data-mode="factor">仅指标</button></div>'
       + '<div id="drawer-overlay" class="chart-box"><div class="empty-state">'
       + esc(st.value == null ? st.reason : "加载对照序列…") + "</div></div>"
-      + '<div class="chart-info" id="drawer-overlay-info"></div></div>'
+      + '</div>'
       + analysisSection(factor)
       + '<div class="drawer-section"><h3>参考阈值</h3>'
       + '<div class="legend">' + legendHtml() + "</div>"
@@ -248,6 +286,7 @@
     dimensionBlock: dimensionBlock,
     priceStats: priceStats,
     drawerContent: drawerContent,
+    percentileHtml: percentileHtml,
     dimensions: [
       { id: "liquidity", name_zh: "流动性" },
       { id: "onchain", name_zh: "链上" },
