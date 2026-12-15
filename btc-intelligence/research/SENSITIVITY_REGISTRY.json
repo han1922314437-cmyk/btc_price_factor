@@ -1,0 +1,45 @@
+{
+  "registry_version": "1.0",
+  "protocol": "RESEARCH_PROTOCOL.md v1.1",
+  "family": "Q-01 参数与窗口敏感性（开发/验证版本）",
+  "note_zh": "在运行前登记。登记后不得修改；若需修改须新建注册表版本并保留本版本。本注册表不修改 HYPOTHESIS_REGISTRY.json，也不解锁或使用测试集。",
+  "registered_on": "2026-12-15",
+  "purpose_zh": "检验已登记假设的结论是否只依赖于某一个固定窗口长度。结果为描述性敏感性分析，不产生通过、未通过或证据不足的判定，也不改变 E-003 的判定。",
+  "samples_used": {
+    "开发集": "2015-07-20 至 2019-12-31",
+    "验证集": "2020-01-01 至 2022-12-31"
+  },
+  "samples_not_used": "测试集（2023-01-01 至 2026-12-13）。本次运行不读取、不计算测试集任何指标。",
+  "contamination_declaration_zh": "开发集与验证集的结果在 E-002 与 E-003 中已被查看。因此本次选择的窗口不是对未见数据的独立选择。",
+  "grid": {
+    "H01": {"factor": "real_yield_10y", "signal": "s_t = 1 若 x_t − x_(t−w) < 0", "windows_days": [30, 60, 90, 120], "default_window": 60},
+    "H02": {"factor": "usd_broad", "signal": "s_t = 1 若 x_t − x_(t−w) < 0", "windows_days": [30, 60, 90, 120], "default_window": 60},
+    "H03": {"factor": "fed_net_liquidity", "signal": "s_t = 1 若 x_t − x_(t−w) > 0", "windows_days": [14, 28, 42, 56], "default_window": 28},
+    "H04": {"factor": "us_m2_yoy", "signal": "s_t = 1 若 x_t − x_(t−w) > 0", "windows_days": [60, 90, 120, 180], "default_window": 90},
+    "H06": {"factor": "price", "signal": "s_t = 1 若 P_t > SMA_w(P)_t（含 t 日）", "windows_days": [100, 150, 200, 250], "default_window": 200}
+  },
+  "excluded_from_grid": {
+    "H05": "稳定币因子 stablecoin_growth 本身已是 30 日增长率（单位 percent），无法在原始供应量上改变窗口，本次不做网格。"
+  },
+  "common": {
+    "execution": "同协议 §2：t 日收盘信号，t+1 日收盘成交；信号 1 → 100%，0 → 0%",
+    "cost": "每边 0.10%（协议 §5）",
+    "capital_usd": 100000,
+    "benchmark": "B1 一次性买入（同一开发/验证区间）",
+    "placebo": "每个网格点同时计算反向定义（符号反转）"
+  },
+  "selection_rule_zh": "对每个假设，在开发集上选 Calmar 最大的窗口作为该假设的'开发选定窗口'；然后在验证集上报告其 Calmar 相对 B1 的差值（方向）。同时报告全部网格点在开发集与验证集上的结果，不只报告被选中的窗口。",
+  "interpretation_rules_zh": [
+    "若开发选定窗口在验证集上仍优于 B1，只能说明'在这两段数据上方向一致'，不能视为有效策略。",
+    "若开发选定窗口在验证集上劣于 B1，记为窗口依赖的证据，不作为通过或失败的判定。",
+    "若网格内多数窗口的开发集结果与默认窗口方向不同，记为结论对窗口长度敏感。",
+    "任何结论都不能替代测试集检验；独立检验需要 2027 年之后的新数据或前推。"
+  ],
+  "trial_budget": {
+    "grid_points": 20,
+    "runs_per_point": 2,
+    "total_backtests": 40,
+    "multiple_comparison_note_zh": "这 20 个网格点与此前的 6 个假设共同构成探索集合。本次不做显著性判定，因此不适用 Holm–Bonferroni 的判定；所有结果在 ANALYSIS_LOG 中完整报告。"
+  },
+  "status": "registered"
+}

@@ -16,6 +16,8 @@
 
 | E-007 | 2026-12-15 | Q-06 早期价格交叉核对（Bitstamp via CryptoDataDownload，2015-07-20 至 2016-12-31，531 个共同日；仅描述性，未运行策略） | 无结果文件（比较脚本为一次性核对，结果已记入 ANALYSIS_LOG） | Bitstamp 文件 sha256 b15cc4db…（仅本机保存，不提交） | 未提交 | 有效（描述性）；注意数据许可 CC BY-NC-SA 4.0 |
 
+| E-008 | 2026-12-15 | Q-01 参数与窗口敏感性（开发/验证版本，20 个网格点 × 正向/反向，仅用开发集与验证集，测试集未读取） | research/results/sensitivity_20261215T060308Z.json | 同 E-001；注册表 SENSITIVITY_REGISTRY.json（哈希 82c7e8a5…） | 未提交（engine/run_sensitivity.py） | 有效（描述性，不参与判定；开发/验证样本已在 E-002/E-003 中查看过） |
+
 ## 代码提交
 
 - 研究代码已提交：提交号 35fa1da（"research: 第一阶段基础设施与首批预注册实验"）。
