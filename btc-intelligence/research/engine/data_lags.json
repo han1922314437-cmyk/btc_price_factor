@@ -1,0 +1,15 @@
+{
+  "_说明": "协议 1.3：lag_days 为公布滞后（天），信号在 公布日+lag_days 之后才可用；max_stale_days 为最长陈旧期，超过则视为缺失。修改须在 ANALYSIS_LOG.md 记录。",
+  "price": {"series": "price", "lag_days": 0, "max_stale_days": 1, "source": "Coinbase BTC-USD 日线收盘（UTC）"},
+  "rv_30d": {"series": "rv_30d", "lag_days": 0, "max_stale_days": 1, "source": "由价格派生"},
+  "rsi_14": {"series": "rsi_14", "lag_days": 0, "max_stale_days": 1, "source": "由价格派生"},
+  "ath_drawdown": {"series": "ath_drawdown", "lag_days": 0, "max_stale_days": 1, "source": "由价格派生"},
+  "ma_200d": {"series": "ma_200d", "lag_days": 0, "max_stale_days": 1, "source": "由价格派生"},
+  "ma_200w": {"series": "ma_200w", "lag_days": 0, "max_stale_days": 1, "source": "由价格派生"},
+  "mayer_multiple": {"series": "mayer_multiple", "lag_days": 0, "max_stale_days": 1, "source": "由价格派生"},
+  "real_yield_10y": {"series": "real_yield_10y", "lag_days": 1, "max_stale_days": 7, "source": "FRED DFII10（日频，保守滞后 1 日）"},
+  "usd_broad": {"series": "usd_broad", "lag_days": 1, "max_stale_days": 7, "source": "FRED DTWEXBGS（日频，保守滞后 1 日）"},
+  "stablecoin_growth": {"series": "stablecoin_growth", "lag_days": 1, "max_stale_days": 3, "source": "DefiLlama（保守滞后 1 日）"},
+  "fed_net_liquidity": {"series": "fed_net_liquidity", "lag_days": 7, "max_stale_days": 14, "source": "FRED WALCL/WTREGEN/RRPONTSYD（周频，保守滞后 7 日）"},
+  "us_m2_yoy": {"series": "us_m2_yoy", "lag_days": 60, "max_stale_days": 75, "source": "FRED M2SL（月频，保守滞后 60 日）"}
+}

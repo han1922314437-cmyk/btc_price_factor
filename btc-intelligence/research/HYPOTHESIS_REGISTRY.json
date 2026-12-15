@@ -1,0 +1,129 @@
+{
+  "registry_version": "1.0",
+  "protocol": "RESEARCH_PROTOCOL.md v1.0",
+  "note_zh": "假设在运行任何回测之前登记。登记后字段不得修改；若需修改须新建编号并将旧假设标记为 superseded，旧结果保留。",
+  "registered_on": "2026-12-15",
+  "trial_budget": {
+    "primary_candidates_per_hypothesis": 1,
+    "hypotheses": 6,
+    "placebo_runs": 6,
+    "parameter_search": "不进行参数搜索。所有窗口长度在登记时固定。"
+  },
+  "common": {
+    "universe": "BTC 现货，无杠杆",
+    "price_series": "public/data/series/price.json（收盘价）",
+    "execution": "t 日收盘信号，t+1 日收盘成交（协议 §2）",
+    "position_mapping": "信号为 1 时目标仓位 100%，信号为 0 时目标仓位 0%（二值，无中间仓位）",
+    "missing_signal": "因子值缺失时目标仓位沿用上一日（协议 §1.4）",
+    "cost": "每边 0.10%",
+    "sample_splits": {
+      "开发集": "2015-07-20 至 2019-12-31",
+      "验证集": "2020-01-01 至 2022-12-31",
+      "测试集": "2023-01-01 至 2026-12-13（仅运行一次）"
+    },
+    "benchmark_for_pass": "B1 一次性买入（baselines，协议 §4）",
+    "primary_metric": "Calmar = CAGR / |最大回撤|，在测试集上计算",
+    "pass_rule": "同时满足：(a) 测试集 Calmar_H − Calmar_B1 的 95% 块自助法置信区间下界 > 0；(b) 验证集 Calmar_H > Calmar_B1（方向一致）。",
+    "inconclusive_rule": "(a) 不满足但 (b) 满足，或两者均不满足但置信区间跨零，标记为“证据不足”。",
+    "bootstrap": "块自助法，块长 30 个交易日，重复 2000 次，随机种子 20261215",
+    "reporting": "报告所有开发集、验证集、测试集结果与 placebo 结果，不因结果选择性报告"
+  },
+  "hypotheses": [
+    {
+      "id": "H01",
+      "title_zh": "实际利率下降期持有",
+      "economic_logic_zh": "10 年期实际利率下降，意味着持有无风险资产的机会成本降低，风险资产的相对吸引力提高。",
+      "counter_explanation_zh": "实际利率与 BTC 的同期关系可能由共同的宏观驱动（如全球流动性）产生，并非因果；关系也可能随周期变化而消失。",
+      "factor": "real_yield_10y",
+      "signal_def": "s_t = 1 若 x_t − x_(t−60 日) < 0，否则 s_t = 0；x 为协议 §1.3 滞后后的 as-of 值",
+      "fixed_parameters": {"window_days": 60},
+      "placebo": "反向定义：s_t = 1 若 x_t − x_(t−60 日) > 0",
+      "falsifiers_zh": [
+        "测试集 Calmar_H ≤ Calmar_B1",
+        "开发集与验证集均未优于 B1（方向不一致）",
+        "反向定义在三个样本划分中的 Calmar 均不低于正向定义（说明方向不稳定）"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "H02",
+      "title_zh": "美元走弱期持有",
+      "economic_logic_zh": "广义美元指数走弱通常伴随全球流动性扩张，非美资产与风险资产的资金环境改善。",
+      "counter_explanation_zh": "美元与风险资产的关系在不同周期方向不同；美元指数也受欧元区、中国等因素影响，与 BTC 的因果链不清楚。",
+      "factor": "usd_broad",
+      "signal_def": "s_t = 1 若 x_t − x_(t−60 日) < 0，否则 s_t = 0",
+      "fixed_parameters": {"window_days": 60},
+      "placebo": "反向定义：s_t = 1 若 x_t − x_(t−60 日) > 0",
+      "falsifiers_zh": [
+        "测试集 Calmar_H ≤ Calmar_B1",
+        "开发集与验证集均未优于 B1",
+        "反向定义在三个样本划分中的 Calmar 均不低于正向定义"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "H03",
+      "title_zh": "美联储净流动性扩张期持有",
+      "economic_logic_zh": "净流动性（美联储总资产减去 TGA 与逆回购）上升，意味着银行体系可用准备金增加，资金环境偏宽松。",
+      "counter_explanation_zh": "TGA 与逆回购的变化本身受财政与货币市场操作影响，净流动性的指标构造可能与 BTC 价格的驱动无关。",
+      "factor": "fed_net_liquidity",
+      "signal_def": "s_t = 1 若 x_t − x_(t−28 日) > 0，否则 s_t = 0",
+      "fixed_parameters": {"window_days": 28},
+      "placebo": "反向定义：s_t = 1 若 x_t − x_(t−28 日) < 0",
+      "falsifiers_zh": [
+        "测试集 Calmar_H ≤ Calmar_B1",
+        "开发集与验证集均未优于 B1",
+        "反向定义在三个样本划分中的 Calmar 均不低于正向定义"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "H04",
+      "title_zh": "M2 同比上升期持有",
+      "economic_logic_zh": "货币供应增速回升，通常意味着名义流动性增加，对风险资产的支撑增强。",
+      "counter_explanation_zh": "M2 为月频且发布滞后较长，信号的时效性低；M2 增速与 BTC 的关系在 2022 年前后出现明显断裂。",
+      "factor": "us_m2_yoy",
+      "signal_def": "s_t = 1 若 x_t − x_(t−90 日) > 0，否则 s_t = 0",
+      "fixed_parameters": {"window_days": 90},
+      "placebo": "反向定义：s_t = 1 若 x_t − x_(t−90 日) < 0",
+      "falsifiers_zh": [
+        "测试集 Calmar_H ≤ Calmar_B1",
+        "开发集与验证集均未优于 B1",
+        "反向定义在三个样本划分中的 Calmar 均不低于正向定义"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "H05",
+      "title_zh": "稳定币供应增长期持有",
+      "economic_logic_zh": "稳定币 30 日供应增长为正，意味着场外美元资金向加密市场流入，可能形成买盘。",
+      "counter_explanation_zh": "稳定币供应增长不等于 BTC 买盘（部分用于其他链与其他资产）；稳定币规模也受发行方策略影响。",
+      "factor": "stablecoin_growth",
+      "signal_def": "s_t = 1 若 x_t > 0，否则 s_t = 0（x 为 30 日增长率）",
+      "fixed_parameters": {"window_days": 30},
+      "placebo": "反向定义：s_t = 1 若 x_t < 0",
+      "falsifiers_zh": [
+        "测试集 Calmar_H ≤ Calmar_B1",
+        "开发集与验证集均未优于 B1",
+        "反向定义在三个样本划分中的 Calmar 均不低于正向定义"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "H06",
+      "title_zh": "价格位于 200 日均线之上时持有（趋势基准）",
+      "economic_logic_zh": "价格趋势具有惯性，长期均线以上的价格通常处于上升趋势；本假设作为仅使用价格的趋势基准，检验因子是否优于纯价格信号。",
+      "counter_explanation_zh": "趋势策略在震荡市中会频繁止损，且对均线长度敏感；200 日是常见取值，但其选择本身带有主观性。",
+      "factor": "price_ma200d",
+      "signal_def": "s_t = 1 若 P_t > SMA_200(P)_t，否则 s_t = 0；SMA 使用截至 t 日的收盘价（含 t 日）",
+      "fixed_parameters": {"window_days": 200},
+      "placebo": "反向定义：s_t = 1 若 P_t < SMA_200(P)_t",
+      "falsifiers_zh": [
+        "测试集 Calmar_H ≤ Calmar_B1",
+        "开发集与验证集均未优于 B1",
+        "反向定义在三个样本划分中的 Calmar 均不低于正向定义"
+      ],
+      "status": "registered"
+    }
+  ]
+}

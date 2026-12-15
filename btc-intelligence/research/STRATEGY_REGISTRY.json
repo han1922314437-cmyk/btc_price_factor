@@ -1,0 +1,23 @@
+{
+  "registry_version": "1.0",
+  "note_zh": "记录所有被运行过的策略定义（包括基准）。定义一经运行即不可修改；新版本使用新编号。结果见 results/ 与 EVIDENCE_REGISTER.md。",
+  "strategies": [
+    {"id": "B0", "type": "baseline", "name_zh": "现金持有", "definition": "全程 0% BTC", "registered_on": "2026-12-15", "run_evidence": ["E-001"]},
+    {"id": "B1", "type": "baseline", "name_zh": "无条件一次性买入", "definition": "回测起点后第一个 t+1 日以 100% 资金买入并持有", "registered_on": "2026-12-15", "run_evidence": ["E-001"]},
+    {"id": "B2", "type": "baseline", "name_zh": "36 个月定投", "definition": "从起点开始，每月第一个交易日等额买入，共 36 次，每次 1/36 资金", "registered_on": "2026-12-15", "run_evidence": ["E-001"]},
+    {"id": "B3", "type": "baseline", "name_zh": "12 个月分批买入", "definition": "起点后前 12 个月，每月第一个交易日等额买入，共 12 次", "registered_on": "2026-12-15", "run_evidence": ["E-001"]},
+    {"id": "H01_pos", "type": "hypothesis", "hypothesis_id": "H01", "name_zh": "实际利率下降期持有", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H01_neg", "type": "placebo", "hypothesis_id": "H01", "name_zh": "H01 反向对照", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H02_pos", "type": "hypothesis", "hypothesis_id": "H02", "name_zh": "美元走弱期持有", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H02_neg", "type": "placebo", "hypothesis_id": "H02", "name_zh": "H02 反向对照", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H03_pos", "type": "hypothesis", "hypothesis_id": "H03", "name_zh": "美联储净流动性扩张期持有", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H03_neg", "type": "placebo", "hypothesis_id": "H03", "name_zh": "H03 反向对照", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H04_pos", "type": "hypothesis", "hypothesis_id": "H04", "name_zh": "M2 同比上升期持有", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H04_neg", "type": "placebo", "hypothesis_id": "H04", "name_zh": "H04 反向对照", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H05_pos", "type": "hypothesis", "hypothesis_id": "H05", "name_zh": "稳定币供应增长期持有", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H05_neg", "type": "placebo", "hypothesis_id": "H05", "name_zh": "H05 反向对照", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H06_pos", "type": "hypothesis", "hypothesis_id": "H06", "name_zh": "价格高于 200 日均线时持有", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]},
+    {"id": "H06_neg", "type": "placebo", "hypothesis_id": "H06", "name_zh": "H06 反向对照", "definition": "见 HYPOTHESIS_REGISTRY.json", "run_evidence": ["E-002", "E-003"]}
+  ],
+  "approved_for_use": []
+}
