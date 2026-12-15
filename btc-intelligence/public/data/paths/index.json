@@ -1,0 +1,25 @@
+{
+  "generated_from": "drawdown_strategies_20261215T060839Z.json",
+  "registry_sha256": "b74e9e7a2b8fbc35c061084a6f81ec9ae1c40c01f3e57831a955bfed22df59e3",
+  "window": [
+    "2015-07-20",
+    "2022-12-31"
+  ],
+  "run_type": "真实回测导出（未重新定义规则）",
+  "files": {
+    "d30.json": 365840,
+    "d35.json": 364188,
+    "d40.json": 366327,
+    "d45.json": 365948,
+    "d50.json": 365903,
+    "d55.json": 365714,
+    "d60.json": 366835,
+    "d65.json": 367545,
+    "d70.json": 366732,
+    "d75.json": 368057,
+    "d80.json": 368022,
+    "d85.json": 369100,
+    "d90.json": 369137,
+    "d95.json": 369263
+  }
+}

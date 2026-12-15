@@ -393,3 +393,66 @@ body {
 .pct-table th, .pct-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .pct-table th { color: var(--muted); font-weight: 600; }
 .pct-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* BTC 资金策略研究（回撤容忍度对照） */
+.dd-page { --dd-ink: #1E293B; --dd-muted: #64748B; --dd-line: #E2E8F0; --dd-research: #3978D4; --dd-bench: #94A3B8; --dd-risk: #C65B5B; color: var(--dd-ink); font-variant-numeric: tabular-nums; }
+.dd-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; margin-bottom: 12px; }
+.dd-title { font-size: 20px; margin: 0 0 2px; color: var(--dd-ink); }
+.dd-h3 { font-size: 15px; margin: 0; color: var(--dd-ink); }
+.dd-badge { font-size: 12px; color: var(--dd-muted); border: 1px solid var(--dd-line); border-radius: 999px; padding: 3px 10px; background: #fff; }
+.dd-card { background: #FFFFFF; border: 1px solid var(--dd-line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.dd-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.dd-muted { color: var(--dd-muted); font-size: 12.5px; margin: 6px 0 0; line-height: 1.55; }
+.dd-lab { display: block; font-size: 13px; font-weight: 600; color: var(--dd-ink); margin-bottom: 6px; }
+.dd-val { float: right; font: 600 15px ui-monospace, Menlo, monospace; color: var(--dd-research); }
+.dd-prow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin-bottom: 14px; }
+.dd-field input[type=range] { width: 100%; accent-color: var(--dd-research); margin: 4px 0 2px; }
+.dd-seg { display: inline-flex; border: 1px solid var(--dd-line); border-radius: 8px; overflow: hidden; }
+.dd-seg button { font: inherit; font-size: 13px; background: #fff; color: var(--dd-muted); border: 0; padding: 6px 12px; cursor: pointer; }
+.dd-seg button + button { border-left: 1px solid var(--dd-line); }
+.dd-seg button[aria-pressed="true"] { background: #EEF4FD; color: var(--dd-research); font-weight: 600; }
+.dd-fold { font-size: 13px; color: var(--dd-muted); }
+.dd-fold summary { cursor: pointer; color: var(--dd-ink); font-weight: 600; font-size: 13px; padding: 2px 0; }
+.dd-fold p { margin: 8px 0 0; line-height: 1.6; }
+.dd-chart { width: 100%; height: 340px; min-width: 0; }
+.dd-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--dd-muted); margin-top: 6px; }
+.dd-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dd-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.dd-dash { display: inline-block; width: 18px; border-top: 2px dashed var(--dd-risk); }
+.dd-wrap { overflow-x: auto; }
+.dd-seg-wrap { flex-wrap: wrap; }
+.dd-subt { font-size: 12.5px; font-weight: 600; color: #1E293B; margin: 12px 0 2px; }
+.dd-pchart { width: 100%; height: 230px; min-width: 0; }
+.dd-pchart-s { height: 130px; }
+.dd-table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 13px; }
+.dd-table th, .dd-table td { padding: 7px 8px; border-bottom: 1px solid var(--dd-line); text-align: right; vertical-align: middle; }
+.dd-table th:first-child, .dd-table td:first-child { text-align: left; }
+.dd-table th { color: var(--dd-muted); font-size: 12px; font-weight: 600; }
+.dd-table tr.dd-row { cursor: pointer; }
+.dd-table tr.dd-row:hover, .dd-table tr.dd-row:focus { background: #F8FAFC; outline: none; }
+.dd-table tr.dd-row td:first-child .dd-name { color: var(--dd-research); }
+.dd-name { font-weight: 600; }
+.dd-bench td { color: var(--dd-muted); }
+.dd-pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--dd-line); white-space: nowrap; }
+.dd-ok { color: #2F7D4F; border-color: #2F7D4F; }
+.dd-bad { color: var(--dd-risk); border-color: var(--dd-risk); }
+.dd-status { display: inline-block; min-width: 64px; text-align: center; font-size: 12px; border: 1px solid; border-radius: 999px; padding: 1px 8px; margin-right: 8px; white-space: nowrap; }
+.dd-arc { list-style: none; margin: 0 0 8px; padding: 0; }
+.dd-arc-item { display: flex; gap: 6px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--dd-line); font-size: 13px; }
+.dd-notes { margin: 0; padding-left: 18px; color: var(--dd-muted); font-size: 13px; line-height: 1.6; }
+.dd-drawer { position: fixed; inset: 0; z-index: 50; }
+.dd-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.25); }
+.dd-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: #fff; border-left: 1px solid var(--dd-line); padding: 16px 18px; overflow-y: auto; color: var(--dd-ink); }
+.dd-close { font: inherit; font-size: 13px; float: right; background: #fff; border: 1px solid var(--dd-line); border-radius: 8px; padding: 4px 10px; cursor: pointer; color: var(--dd-ink); }
+.dd-dh { font-size: 16px; margin: 4px 0 10px; }
+.dd-sec { border-top: 1px solid var(--dd-line); padding: 10px 0; font-size: 13px; line-height: 1.6; }
+.dd-sec p { margin: 4px 0; }
+.dd-sec ul { margin: 4px 0 0; padding-left: 18px; }
+.dd-kv { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.dd-kv span { color: var(--dd-muted); }
+.dd-math { overflow-x: auto; font-size: 13px; }
+@media (max-width: 760px) {
+  .dd-prow { grid-template-columns: 1fr; }
+  .dd-chart { height: 300px; }
+  .dd-panel { width: 100%; }
+}

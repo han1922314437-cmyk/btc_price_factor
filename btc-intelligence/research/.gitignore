@@ -3,3 +3,6 @@ __pycache__/
 
 # 第三方许可（CC BY-NC-SA 4.0）：仅本机保存，不提交公开仓库
 data/bitstamp_btcusd_daily.*
+
+# 原始小时线：仅本机保存
+data/local_raw/

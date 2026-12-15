@@ -229,7 +229,7 @@
   }
 
   // 标签页式视图：地址栏 # 决定当前只显示一个视图（总览或某个维度）
-  const VIEWS = ["overview", "liquidity", "onchain", "cex", "technical"];
+  const VIEWS = ["overview", "liquidity", "onchain", "cex", "technical", "drawdown"];
 
   function currentView() {
     const h = window.location.hash.replace("#", "");
@@ -260,6 +260,19 @@
       return;
     }
     detail.hidden = true;
+    const ddView = $("#drawdown");
+    if (ddView) ddView.hidden = v !== "drawdown";
+    if (v === "drawdown") {
+      $("#dimensions").hidden = true;
+      const ovd = $("#overview");
+      if (ovd) ovd.hidden = true;
+      document.querySelectorAll(".sidebar a[data-nav]").forEach(function (a) {
+        a.classList.toggle("active", a.getAttribute("data-nav") === v);
+      });
+      if (window.Drawdown) Drawdown.show();
+      window.scrollTo(0, 0);
+      return;
+    }
     $("#dimensions").hidden = false;
     const ov = $("#overview");
     if (ov) ov.hidden = v !== "overview";
@@ -276,6 +289,11 @@
 
   function bindNav() {
     window.addEventListener("hashchange", showView);
+    // 价格图所在容器尺寸变化（例如从隐藏切回可见）时重新计算图表尺寸
+    const pc = document.getElementById("price-chart");
+    if (pc && window.ResizeObserver) {
+      new ResizeObserver(function () { Charts.resize(); }).observe(pc);
+    }
     showView();
   }
 

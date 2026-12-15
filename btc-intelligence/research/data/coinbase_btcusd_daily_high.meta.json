@@ -1,0 +1,17 @@
+{
+  "source": "Coinbase Exchange 公开小时 K 线（BTC-USD, granularity 3600），汇总为 UTC 日内高点",
+  "fetched_at_utc": "2026-12-15T06:05:31.595577+00:00",
+  "n_hours": 99991,
+  "n_days": 4167,
+  "first_day": "2015-07-20",
+  "last_day": "2026-12-15",
+  "incomplete_days": 1,
+  "raw_hourly_csv_local_only": "research/data/local_raw/coinbase_btcusd_hourly.csv",
+  "daily_high_csv_sha256": "951bbee2b20d2158fa9aa272adbc206261b2565e798c456a35232143d55a99de",
+  "crosscheck": {
+    "common_days_with_daily_candle": 4167,
+    "last_hour_close_vs_daily_close_median_rel_pct": 0.0,
+    "intraday_high_below_daily_open_or_close_days": 0
+  },
+  "note_zh": "Coinbase 单一交易所口径，不等于全市场日内高点；条款状态：待核对。原始小时线只保存在 local_raw/，不提交。"
+}

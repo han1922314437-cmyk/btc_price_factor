@@ -18,6 +18,10 @@
 
 | E-008 | 2026-12-15 | Q-01 参数与窗口敏感性（开发/验证版本，20 个网格点 × 正向/反向，仅用开发集与验证集，测试集未读取） | research/results/sensitivity_20261215T060308Z.json | 同 E-001；注册表 SENSITIVITY_REGISTRY.json（哈希 82c7e8a5…） | 未提交（engine/run_sensitivity.py） | 有效（描述性，不参与判定；开发/验证样本已在 E-002/E-003 中查看过） |
 
+| E-009 | 2026-12-15 | 用户自定义最大回撤 D 下的四条固定规则（开发/验证，描述性；页面展示用） | research/results/drawdown_strategies_20261215T060839Z.json | 同 E-001；注册表 DRAWDOWN_STRATEGY_REGISTRY.json | 未提交（engine/run_drawdown_strategies.py） | 有效（描述性，不参与判定；测试集未报告） |
+
+| E-010 | 2026-12-15 | Q-05 ath_drawdown 口径核对（日内高点 vs 收盘价，描述性） | 无结果文件（比较脚本为一次性核对，结果已记入 ANALYSIS_LOG） | Coinbase 日内高点 CSV（本机，未经 sha256 登记） | 未提交 | 有效（描述性）；2015-07 与 2017-03 的 14 天差异未解释 |
+
 ## 代码提交
 
 - 研究代码已提交：提交号 35fa1da（"research: 第一阶段基础设施与首批预注册实验"）。

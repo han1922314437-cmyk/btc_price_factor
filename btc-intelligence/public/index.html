@@ -22,6 +22,7 @@
       <a href="#onchain" data-nav="onchain">链上</a>
       <a href="#cex" data-nav="cex">CEX</a>
       <a href="#technical" data-nav="technical">技术面</a>
+      <a href="#drawdown" data-nav="drawdown">回撤容忍度</a>
     </nav>
 
     <main class="content">
@@ -73,6 +74,132 @@
         <h2 id="detail-title"></h2>
         <div id="detail-body"></div>
       </section>
+
+      <section id="drawdown" class="block dd-page" hidden aria-labelledby="dd-title">
+        <div class="dd-head">
+          <div>
+            <h2 id="dd-title" class="dd-title">BTC 资金策略研究</h2>
+            <p class="dd-muted">历史回测描述 · 开发集与验证集 · 非投资建议 · 结果不代表未来表现</p>
+          </div>
+          <span class="dd-badge">固定结果筛选 · 未重新回测</span>
+        </div>
+
+        <section class="dd-card dd-params" id="dd-root" aria-label="研究参数">
+          <div class="dd-prow">
+            <div class="dd-field">
+              <span class="dd-lab">账户资金规模</span>
+              <div class="dd-seg" role="group" aria-label="账户资金规模">
+                <button type="button" data-cap="100000" aria-pressed="true">$100K</button>
+                <button type="button" data-cap="500000" aria-pressed="false">$500K</button>
+                <button type="button" data-cap="1000000" aria-pressed="false">$1M</button>
+              </div>
+              <p class="dd-muted" id="dd-cap-note"></p>
+            </div>
+            <div class="dd-field">
+              <span class="dd-lab">数据集</span>
+              <div class="dd-seg" role="group" aria-label="数据集">
+                <button type="button" data-ds="dev" aria-pressed="true">开发集</button>
+                <button type="button" data-ds="val" aria-pressed="false">验证集</button>
+              </div>
+              <p class="dd-muted" id="dd-sample-note"></p>
+            </div>
+          </div>
+          <div class="dd-prow">
+            <div class="dd-field">
+              <label class="dd-lab" for="dd-ds">策略价格回撤触发阈值 D_s <b class="dd-val" id="dd-ds-val">50%</b></label>
+              <input id="dd-ds" type="range" min="0" max="13" step="1" value="4">
+              <p class="dd-muted">规则在价格从高点回撤达到此幅度时触发。只在已完成的回测中选取。</p>
+            </div>
+            <div class="dd-field">
+              <label class="dd-lab" for="dd-da">账户最大回撤容忍度 D_a <b class="dd-val" id="dd-da-val">50%</b></label>
+              <input id="dd-da" type="range" min="0" max="13" step="1" value="4">
+              <p class="dd-muted">你能接受的账户回撤上限，只用于风险线与达标判断，不改变回测。</p>
+            </div>
+          </div>
+          <details class="dd-fold">
+            <summary>关于资金规模与参数</summary>
+            <p>三档资金只是线性放大：金额 = 初始资金 × 区间倍数。它不代表不同规模下的差异化资金优化。收益率与回撤不随资金规模变化，本模型也不含大额交易的市场冲击。</p>
+            <p>D_s 与 D_a 是两个独立选择。D_s 决定策略何时离场，D_a 是你的风险底线；页面只在已有结果中筛选，不重新回测。</p>
+          </details>
+        </section>
+
+        <section class="dd-card" aria-labelledby="dd-sc-title">
+          <div class="dd-cardhead">
+            <h3 id="dd-sc-title" class="dd-h3">收益—风险散点</h3>
+            <span class="dd-muted">横轴：账户最大回撤　纵轴：年化收益 CAGR　点击策略查看详情</span>
+          </div>
+          <div id="dd-scatter" class="dd-chart" role="img" aria-label="收益—风险散点图，显示研究策略与基准策略"></div>
+          <div class="dd-legend">
+            <span><i class="dd-dot" style="background:#3978D4"></i>研究策略 R1–R4</span>
+            <span><i class="dd-dot" style="background:#94A3B8"></i>基准 B1、B2</span>
+            <span><i class="dd-dash"></i>账户风险限制 D_a</span>
+          </div>
+        </section>
+
+        <section class="dd-card" aria-labelledby="dd-tb-title">
+          <div class="dd-cardhead">
+            <h3 id="dd-tb-title" class="dd-h3">策略对照</h3>
+            <span class="dd-muted">点击行查看公式与研究局限</span>
+          </div>
+          <div class="dd-wrap">
+            <table class="dd-table">
+              <thead><tr>
+                <th>策略</th><th>开发 CAGR</th><th>开发 MDD</th><th>验证 CAGR</th><th>验证 MDD</th><th>双数据集风险检验</th>
+              </tr></thead>
+              <tbody id="dd-rows"></tbody>
+            </table>
+          </div>
+          <p class="dd-muted" id="dd-table-note"></p>
+        </section>
+
+        <section class="dd-card" id="dd-path-card" aria-labelledby="dd-path-title">
+          <div class="dd-cardhead">
+            <h3 id="dd-path-title" class="dd-h3">历史路径（真实回测导出）</h3>
+            <span class="dd-muted">三图共享日期轴与缩放；拖动下方滑块或滚轮缩放</span>
+          </div>
+          <div class="dd-seg dd-seg-wrap" role="group" aria-label="选择策略">
+            <button type="button" data-path="R1" aria-pressed="true">R1</button>
+            <button type="button" data-path="R2" aria-pressed="false">R2</button>
+            <button type="button" data-path="R3" aria-pressed="false">R3</button>
+            <button type="button" data-path="R4" aria-pressed="false">R4</button>
+            <button type="button" data-path="B1" aria-pressed="false">B1</button>
+            <button type="button" data-path="B2" aria-pressed="false">B2</button>
+          </div>
+          <p class="dd-muted" id="dd-path-note"></p>
+          <div class="dd-subt">账户净值（USD，随资金规模）</div>
+          <div id="dd-p-eq" class="dd-pchart"></div>
+          <div class="dd-subt">BTC 仓位（占账户比例）</div>
+          <div id="dd-p-pos" class="dd-pchart dd-pchart-s"></div>
+          <div class="dd-subt">账户回撤（相对历史高点），虚线为 D_a</div>
+          <div id="dd-p-dd" class="dd-pchart dd-pchart-s"></div>
+        </section>
+
+        <section class="dd-card" aria-labelledby="dd-arc-title">
+          <details class="dd-fold" open>
+            <summary id="dd-arc-title">研究档案</summary>
+            <div id="dd-archive"></div>
+          </details>
+        </section>
+
+        <section class="dd-card">
+          <details class="dd-fold">
+            <summary>研究说明</summary>
+            <ul class="dd-notes">
+              <li>R1–R4 为固定规则，只有阈值 D_s 可以在网格中选取；规则本身不做参数搜索。</li>
+              <li>测试集（2023 年至今）保持锁定，本页不显示任何测试集结果。</li>
+              <li>历史净值曲线、仓位曲线与回撤曲线尚未接入；需要在真实回测净值导出后再加入。</li>
+            </ul>
+          </details>
+        </section>
+
+        <div id="dd-drawer" class="dd-drawer" hidden>
+          <div id="dd-drawer-overlay" class="dd-overlay"></div>
+          <aside class="dd-panel" role="dialog" aria-modal="true" aria-label="策略详情">
+            <button type="button" id="dd-drawer-close" class="dd-close">关闭</button>
+            <div id="dd-drawer-body"></div>
+          </aside>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -87,6 +214,7 @@
   <script src="js/components.js?v=36"></script>
   <script src="js/charts.js?v=29"></script>
   <script src="js/framework.js?v=2"></script>
-  <script src="js/app.js?v=29"></script>
+  <script src="js/drawdown.js?v=4"></script>
+  <script src="js/app.js?v=31"></script>
 </body>
 </html>

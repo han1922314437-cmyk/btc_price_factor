@@ -1,0 +1,95 @@
+{
+  "generated_at_utc": "2026-12-15T06:20:08.740370+00:00",
+  "hypothesis_run": "hypotheses_20261215T052153Z",
+  "registry_version": "1.0",
+  "status_legend": [
+    "待研究",
+    "验证中",
+    "获得支持",
+    "已证伪",
+    "证据不足"
+  ],
+  "note_zh": "状态按预注册的证伪条件标注。本页只展示研究记录，不生成交易建议。",
+  "hypotheses": [
+    {
+      "id": "H01",
+      "title_zh": "实际利率下降期持有",
+      "status": "已证伪",
+      "basis_zh": "满足预注册证伪条件 1：测试集 Calmar_H ≤ Calmar_B1。",
+      "source": "research/results/hypotheses_20261215T052153Z.json"
+    },
+    {
+      "id": "H02",
+      "title_zh": "美元走弱期持有",
+      "status": "已证伪",
+      "basis_zh": "满足预注册证伪条件 1：测试集 Calmar_H ≤ Calmar_B1。",
+      "source": "research/results/hypotheses_20261215T052153Z.json"
+    },
+    {
+      "id": "H03",
+      "title_zh": "美联储净流动性扩张期持有",
+      "status": "已证伪",
+      "basis_zh": "满足预注册证伪条件 1：测试集 Calmar_H ≤ Calmar_B1。",
+      "source": "research/results/hypotheses_20261215T052153Z.json"
+    },
+    {
+      "id": "H04",
+      "title_zh": "M2 同比上升期持有",
+      "status": "已证伪",
+      "basis_zh": "满足预注册证伪条件 1：测试集 Calmar_H ≤ Calmar_B1。",
+      "source": "research/results/hypotheses_20261215T052153Z.json"
+    },
+    {
+      "id": "H05",
+      "title_zh": "稳定币供应增长期持有",
+      "status": "证据不足",
+      "basis_zh": "未触发证伪条件；测试集 95% 块自助 CI 下界不大于 0，方向条件未满足。",
+      "source": "research/results/hypotheses_20261215T052153Z.json"
+    },
+    {
+      "id": "H06",
+      "title_zh": "价格位于 200 日均线之上时持有（趋势基准）",
+      "status": "证据不足",
+      "basis_zh": "未触发证伪条件；测试集 95% 块自助 CI 下界不大于 0，方向条件未满足。",
+      "source": "research/results/hypotheses_20261215T052153Z.json"
+    }
+  ],
+  "queue": [
+    {
+      "id": "Q-01",
+      "title_zh": "参数与窗口敏感性",
+      "status": "证据不足",
+      "basis_zh": "开发/验证版本已完成（描述性），结论对窗口长度敏感；独立检验需要新的测试样本。"
+    },
+    {
+      "id": "Q-02",
+      "title_zh": "滚动前推",
+      "status": "证据不足",
+      "basis_zh": "样本外与测试集重叠，不是独立检验；独立检验需 2027 年后的新数据。"
+    },
+    {
+      "id": "Q-04",
+      "title_zh": "账户规模与流动性",
+      "status": "待研究",
+      "basis_zh": "描述性结果已完成；冲击模型仅使用单一交易所成交量，结论只作相对比较。"
+    },
+    {
+      "id": "Q-05",
+      "title_zh": "日内高点数据口径",
+      "status": "待研究",
+      "basis_zh": "等待本机抓取 Coinbase 小时线；条款仍待核对。"
+    },
+    {
+      "id": "Q-06",
+      "title_zh": "早期价格交叉核对",
+      "status": "证据不足",
+      "basis_zh": "与 Bitstamp 的描述性比较完成；两者都是交易所数据，非独立验证。"
+    },
+    {
+      "id": "Q-08",
+      "title_zh": "本机私有因子的研究可行性",
+      "status": "待研究",
+      "basis_zh": "需先确认本机使用条款。"
+    }
+  ]
+}
