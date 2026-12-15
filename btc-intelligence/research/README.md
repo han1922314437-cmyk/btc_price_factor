@@ -17,6 +17,12 @@
 | engine/ | 回测引擎与运行脚本 |
 | results/ | 运行输出（JSON，只追加；TEST_LOCK.json 锁定测试集） |
 
+## 研究进度
+
+- [E-013 至 E-022 · 建仓、退出与盈利目标](ENTRY_FINDINGS.md)
+- [E-023 至 E-029 · 持仓管理、回撤与跨周期比较](MANAGEMENT_FINDINGS.md)
+- [E-030 至 E-036 · 下一阶段组合研究计划](RESEARCH_QUEUE.md)（待登记，未运行）
+
 ## 运行
 
 在 `btc-intelligence/` 目录下：
