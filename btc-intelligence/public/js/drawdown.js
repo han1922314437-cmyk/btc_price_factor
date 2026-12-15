@@ -52,58 +52,95 @@
     void mult;
   }
 
-  /* ---------- 散点图 ---------- */
-  function scatterOption() {
-    const ds = st.ds;
-    const xs = grid();
-    const paths = ["R1", "R2", "R3", "R4"].map(function (id) {
-      const pts = data.grid_keys.map(function (k, i) {
-        const m = data.grid[k][id][SAMPLE_KEY[ds]];
-        return { value: [Math.abs(m.max_drawdown) * 100, m.cagr * 100], name: NAME[id], id: id, ds_k: k, cagr: m.cagr, mdd: m.max_drawdown, calmar: m.calmar, thr: xs[i] };
+  /* ---------- 收益—风险散点（候选集、Pareto 前沿、风险限制） ---------- */
+  // 注意：D_s（策略价格回撤触发阈值）与 D_a（账户净值最大回撤筛选上限）是两个参数，本图仅用 D_a 做风险判断。
+  const flags = { onlyRisk: false, frontier: true };
+  st.hl = null;
+
+  function candidatesNow() { return Pareto.buildCandidates(data, st.ds, Da()); }
+
+  function scatterOption(cands) {
+    const visible = flags.onlyRisk ? cands.filter(function (c) { return c.inRisk; }) : cands;
+    const front = flags.frontier ? Pareto.frontier(visible) : [];
+    const Dsv = Ds();
+    const series = [];
+    // 研究策略路径：遍历 data.strategies，新增策略自动接入；“仅显示符合风险限制”时不合规点断开
+    data.strategies.forEach(function (s) {
+      const pts = data.grid_keys.map(function (k) {
+        const c = cands.find(function (q) { return q.key === s.id + "@" + k; });
+        if (!c || (flags.onlyRisk && !c.inRisk)) return null;
+        return { value: [c.x * 100, c.y * 100], cand: c };
       });
-      return { name: NAME[id] + " 路径", type: "line", data: pts, symbol: "none", z: 2,
-        lineStyle: { color: C.research, width: 1, opacity: 0.35 }, tooltip: { show: false }, silent: true };
+      series.push({ name: s.id + " 路径", type: "line", data: pts, symbol: "none", connectNulls: false, z: 2,
+        lineStyle: { color: C.research, width: 1, opacity: 0.3 }, silent: true, tooltip: { show: false } });
     });
-    const selPts = ["R1", "R2", "R3", "R4"].map(function (id) {
-      const m = metric(id, ds);
-      return { value: [Math.abs(m.max_drawdown) * 100, m.cagr * 100], name: NAME[id], id: id, cagr: m.cagr, mdd: m.max_drawdown, calmar: m.calmar, thr: Ds() };
+    // 当前触发阈值下的研究策略点（蓝色）
+    const selPts = cands.filter(function (c) {
+      return !c.isBench && Math.abs(c.thresholdDs - Dsv) < 1e-9 && (!flags.onlyRisk || c.inRisk);
+    }).map(function (c) {
+      return { value: [c.x * 100, c.y * 100], name: c.label, cand: c,
+        symbolSize: c.id === st.hl ? 18 : 13, label: { show: true, formatter: c.id, position: "right", color: C.ink, fontSize: 11 } };
     });
-    const benchPts = ["B1", "B2"].map(function (id) {
-      const m = metric(id, ds);
-      return { value: [Math.abs(m.max_drawdown) * 100, m.cagr * 100], name: id === "B1" ? "B1 一次性买入" : "B2 36 个月定投", id: id, cagr: m.cagr, mdd: m.max_drawdown, calmar: m.calmar };
+    // 基准策略点（灰色），由 data.benchmarks 自动生成
+    const benchPts = cands.filter(function (c) { return c.isBench && (!flags.onlyRisk || c.inRisk); }).map(function (c) {
+      return { value: [c.x * 100, c.y * 100], name: c.label, cand: c, symbolSize: c.id === st.hl ? 16 : 11,
+        label: { show: true, formatter: c.id, position: "right", color: C.muted, fontSize: 11 } };
     });
+    series.push({ name: "研究策略（当前触发阈值）", type: "scatter", data: selPts, z: 5,
+      itemStyle: { color: C.research, borderColor: "#fff", borderWidth: 1 },
+      // 账户风险限制：红色虚线，只与 D_a 联动
+      markLine: { symbol: "none", silent: true, animation: false,
+        lineStyle: { color: C.risk, type: "dashed", width: 1.5 },
+        label: { formatter: "账户容忍 D_a " + Math.round(Da() * 100) + "%", color: C.risk, position: "end", fontSize: 11 },
+        data: [{ xAxis: Da() * 100 }] } });
+    series.push({ name: "基准策略", type: "scatter", data: benchPts, z: 4,
+      itemStyle: { color: C.bench, borderColor: "#fff", borderWidth: 1 } });
+    if (front.length) {
+      // 有效前沿：只连接真实的非支配点，不拟合、不插值
+      series.push({ name: "有效前沿（Pareto 非支配）", type: "line", data: front.map(function (p) { return { value: [p.x * 100, p.y * 100], cand: p }; }),
+        symbol: "circle", symbolSize: 5, z: 6,
+        lineStyle: { color: "#39917A", type: "dashed", width: 1.5 }, itemStyle: { color: "#39917A" } });
+    }
     return {
       animation: false,
       grid: { left: 52, right: 18, top: 28, bottom: 46 },
       tooltip: {
         trigger: "item", confine: true,
         formatter: function (p) {
-          const d = p.data;
-          if (!d || !d.name) return "";
-          const extra = d.thr != null ? "<br/>策略触发阈值 D_s：" + Math.round(d.thr * 100) + "%" : "";
-          return "<b>" + esc(d.name) + "</b><br/>年化收益 CAGR：" + pct(d.cagr) +
-            "<br/>最大回撤：" + pct(d.mdd) + "<br/>Calmar：" + (d.calmar == null || isNaN(d.calmar) ? "—" : d.calmar.toFixed(2)) + extra;
+          const c = p.data && p.data.cand;
+          if (!c) return "";
+          const ds = c.dataset === "val" ? "验证集" : "开发集";
+          const lines = ["<b>" + esc(c.label) + "</b>",
+            "编号：" + esc(c.id) + (c.isBench ? "（基准）" : "，D_s " + Math.round(c.thresholdDs * 100) + "%"),
+            "数据集：" + ds,
+            "年化收益 CAGR：" + pct(c.cagr),
+            "最大回撤 MDD：" + pct(c.mddAbs),
+            "Calmar：" + (c.calmar == null || isNaN(c.calmar) ? "—" : c.calmar.toFixed(2)),
+            "风险检验（D_a " + Math.round(Da() * 100) + "%）：开发 " + (c.riskDev ? "通过" : "未通过") + "，验证 " + (c.riskVal ? "通过" : "未通过"),
+            "参数版本：注册表 " + String(data.registry_sha256 || "").slice(0, 8) + "，结果 " + String(data.generated_from || "").replace("drawdown_strategies_", ""),
+          ];
+          return lines.join("<br/>");
         },
       },
-      xAxis: { type: "value", name: "账户最大回撤幅度（%）", nameLocation: "middle", nameGap: 28, min: 0, max: 100,
+      xAxis: { type: "value", name: "账户最大回撤幅度（%）", nameLocation: "middle", nameGap: 28, min: 0,
         nameTextStyle: { color: C.muted, fontSize: 12 }, axisLabel: { color: C.muted, formatter: "{value}%" },
         splitLine: { lineStyle: { color: C.border } } },
       yAxis: { type: "value", name: "年化收益率 CAGR（%）", nameLocation: "middle", nameGap: 38,
         nameTextStyle: { color: C.muted, fontSize: 12 }, axisLabel: { color: C.muted, formatter: "{value}%" },
         splitLine: { lineStyle: { color: C.border } } },
-      series: paths.concat([
-        { name: "研究策略（当前触发阈值）", type: "scatter", data: selPts, symbolSize: 13, z: 5,
-          itemStyle: { color: C.research, borderColor: "#fff", borderWidth: 1 },
-          label: { show: true, formatter: function (p) { return p.data.id; }, position: "right", color: C.ink, fontSize: 11 },
-          markLine: { symbol: "none", silent: true, animation: false,
-            lineStyle: { color: C.risk, type: "dashed", width: 1.5 },
-            label: { formatter: "账户容忍 D_a " + Math.round(Da() * 100) + "%", color: C.risk, position: "end", fontSize: 11 },
-            data: [{ xAxis: Da() * 100 }] } },
-        { name: "基准策略", type: "scatter", data: benchPts, symbolSize: 11, z: 4,
-          itemStyle: { color: C.bench, borderColor: "#fff", borderWidth: 1 },
-          label: { show: true, formatter: function (p) { return p.data.id; }, position: "right", color: C.muted, fontSize: 11 } },
-      ]),
+      series: series,
     };
+  }
+
+  // 顶部摘要：候选数量、符合风险限制的数量、其中历史 CAGR 最高者（只描述历史回测）
+  function renderSummary(cands) {
+    const ok = cands.filter(function (c) { return c.inRisk; });
+    const best = ok.slice().sort(function (a, b) { return b.y - a.y; })[0];
+    const ds = st.ds === "val" ? "验证集" : "开发集";
+    let text = "候选 " + cands.length + " 个（" + ds + "）· 符合风险限制（MDD ≤ D_a " + Math.round(Da() * 100) + "%）" + ok.length + " 个";
+    text += best ? "，其中历史 CAGR 最高为 " + pct(best.cagr) + "（" + best.label + (best.isBench ? "" : "，D_s " + Math.round(best.thresholdDs * 100) + "%") + "）。" : "。";
+    text += "这些是历史回测结果，不代表未来最优，也不构成投资建议。";
+    $("#dd-sum").textContent = text;
   }
 
   function ensureChart() {
@@ -112,7 +149,12 @@
     if (!chart || chart.isDisposed()) {
       chart = window.echarts.init(el, null, { renderer: "svg" });
       chart.on("click", function (p) {
-        if (p.data && p.data.id && ["R1", "R2", "R3", "R4"].indexOf(p.data.id) >= 0) openDrawer(p.data.id);
+        const c = p.data && p.data.cand;
+        if (!c) return;
+        st.hl = c.id;
+        renderScatter();
+        highlightRow(c.id);
+        if (!c.isBench) openDrawer(c.id);
       });
     }
     return chart;
@@ -121,7 +163,15 @@
   // 图表只在容器可见后初始化（见 show）；隐藏时不初始化，避免宽度为 0
   function renderScatter() {
     if (!chart || chart.isDisposed()) return;
-    chart.setOption(scatterOption(), true);
+    const cands = candidatesNow();
+    chart.setOption(scatterOption(cands), true);
+    renderSummary(cands);
+  }
+
+  function highlightRow(id) {
+    document.querySelectorAll("#dd-rows tr").forEach(function (tr) {
+      tr.classList.toggle("dd-hl", tr.dataset.id === id);
+    });
   }
 
   /* ---------- 对照表 ---------- */
@@ -144,7 +194,7 @@
         const ok = Math.abs(d.max_drawdown) <= da + 1e-9 && Math.abs(v.max_drawdown) <= da + 1e-9;
         check = ok ? '<span class="dd-pill dd-ok">双集达标</span>' : '<span class="dd-pill dd-bad">超出 D_a</span>';
       }
-      return '<tr class="' + (r.bench ? "dd-bench" : "dd-row") + '" data-id="' + r.id + '" tabindex="0">' +
+      return '<tr class="' + (r.bench ? "dd-bench" : "dd-row") + (r.id === st.hl ? " dd-hl" : "") + '" data-id="' + r.id + '" tabindex="0">' +
         '<td><div class="dd-name">' + esc(r.label) + '</div></td>' +
         '<td>' + pct(d.cagr) + '</td><td>' + pct(d.max_drawdown) + '</td>' +
         '<td>' + pct(v.cagr) + '</td><td>' + pct(v.max_drawdown) + '</td>' +
@@ -329,6 +379,8 @@
       const tr = e.target.closest && e.target.closest("tr.dd-row");
       if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDrawer(tr.dataset.id); }
     });
+    $("#dd-onlyrisk").addEventListener("change", function (e) { flags.onlyRisk = e.target.checked; renderScatter(); });
+    $("#dd-frontier").addEventListener("change", function (e) { flags.frontier = e.target.checked; renderScatter(); });
     $("#dd-drawer-close").addEventListener("click", closeDrawer);
     $("#dd-drawer-overlay").addEventListener("click", closeDrawer);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#dd-drawer").hidden) closeDrawer(); });

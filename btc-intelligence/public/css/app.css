@@ -424,6 +424,10 @@ body {
 .dd-subt { font-size: 12.5px; font-weight: 600; color: #1E293B; margin: 12px 0 2px; }
 .dd-pchart { width: 100%; height: 230px; min-width: 0; }
 .dd-pchart-s { height: 130px; }
+.dd-sum { font-size: 13px; color: #1E293B; margin: 0 0 8px; line-height: 1.6; }
+.dd-switches { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #1E293B; margin-bottom: 6px; }
+.dd-switches label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.dd-table tr.dd-hl td { background: #EEF4FD; }
 .dd-table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 13px; }
 .dd-table th, .dd-table td { padding: 7px 8px; border-bottom: 1px solid var(--dd-line); text-align: right; vertical-align: middle; }
 .dd-table th:first-child, .dd-table td:first-child { text-align: left; }

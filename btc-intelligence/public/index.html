@@ -128,6 +128,11 @@
             <h3 id="dd-sc-title" class="dd-h3">收益—风险散点</h3>
             <span class="dd-muted">横轴：账户最大回撤　纵轴：年化收益 CAGR　点击策略查看详情</span>
           </div>
+          <p class="dd-sum" id="dd-sum"></p>
+          <div class="dd-switches">
+            <label><input type="checkbox" id="dd-onlyrisk"> 仅显示符合风险限制的策略</label>
+            <label><input type="checkbox" id="dd-frontier" checked> 显示有效前沿</label>
+          </div>
           <div id="dd-scatter" class="dd-chart" role="img" aria-label="收益—风险散点图，显示研究策略与基准策略"></div>
           <div class="dd-legend">
             <span><i class="dd-dot" style="background:#3978D4"></i>研究策略 R1–R4</span>
@@ -214,7 +219,8 @@
   <script src="js/components.js?v=36"></script>
   <script src="js/charts.js?v=29"></script>
   <script src="js/framework.js?v=2"></script>
-  <script src="js/drawdown.js?v=4"></script>
+  <script src="js/pareto.js?v=1"></script>
+  <script src="js/drawdown.js?v=6"></script>
   <script src="js/app.js?v=31"></script>
 </body>
 </html>
