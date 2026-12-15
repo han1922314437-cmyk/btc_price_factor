@@ -14,6 +14,8 @@
 
 | E-006 | 2026-12-15 | Q-04 账户规模与流动性（修正 A2 后的正式运行；取代 A1 的两次运行，A1 结果保留但 B1 冲击无效） | research/results/liquidity_20261215T055146Z.json | 同 E-001；注册表 LIQUIDITY_REGISTRY.json（A1、A2） | 未提交（engine/run_liquidity.py、backtest.py extra_cost_fn） | 有效（描述性，不参与判定） |
 
+| E-007 | 2026-12-15 | Q-06 早期价格交叉核对（Bitstamp via CryptoDataDownload，2015-07-20 至 2016-12-31，531 个共同日；仅描述性，未运行策略） | 无结果文件（比较脚本为一次性核对，结果已记入 ANALYSIS_LOG） | Bitstamp 文件 sha256 b15cc4db…（仅本机保存，不提交） | 未提交 | 有效（描述性）；注意数据许可 CC BY-NC-SA 4.0 |
+
 ## 代码提交
 
 - 研究代码已提交：提交号 35fa1da（"research: 第一阶段基础设施与首批预注册实验"）。
