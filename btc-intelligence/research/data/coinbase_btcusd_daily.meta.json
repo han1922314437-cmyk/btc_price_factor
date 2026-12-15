@@ -1,0 +1,14 @@
+{
+  "source": "Coinbase Exchange 公开日线 K 线（BTC-USD, granularity 86400）",
+  "fetched_at_utc": "2026-12-15T05:49:32.697879+00:00",
+  "n_days": 4167,
+  "first_day": "2015-07-20",
+  "last_day": "2026-12-15",
+  "csv_sha256": "ae753c4b98b615a2643192030aa4649afaa0e8f521f7fe7ab492ceaa53c44b73",
+  "crosscheck_vs_price_json": {
+    "common_days": 4165,
+    "close_mismatch_days_gt_0.01": 0,
+    "max_abs_diff_usd": 0.0
+  },
+  "note_zh": "成交量为 Coinbase 单一交易所的 BTC 成交量，不等于全市场。条款状态：待核对。"
+}

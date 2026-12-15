@@ -16,7 +16,7 @@ DEFAULT_COST = 0.001
 DEFAULT_BAND = 0.01
 
 
-def run_target(price, target, capital, cost_rate=DEFAULT_COST, min_trade_band=DEFAULT_BAND):
+def run_target(price, target, capital, cost_rate=DEFAULT_COST, min_trade_band=DEFAULT_BAND, extra_cost_fn=None):
     """按目标仓位序列回测。
 
     price: pandas.Series，日线收盘价（索引为日期，已排序，连续交易日）。
@@ -49,7 +49,8 @@ def run_target(price, target, capital, cost_rate=DEFAULT_COST, min_trade_band=DE
             if abs(tgt_prev - cur_frac) >= min_trade_band:
                 desired_btc_value = tgt_prev * equity_before
                 delta_value = desired_btc_value - btc * p  # >0 买入，<0 卖出
-                cost = abs(delta_value) * cost_rate
+                rate = cost_rate + (extra_cost_fn(i, abs(delta_value)) if extra_cost_fn else 0.0)
+                cost = abs(delta_value) * rate
                 # 成本从现金中扣除；买入时用剩余现金买 BTC
                 if delta_value > 0:
                     spend = delta_value + cost
@@ -78,7 +79,7 @@ def run_target(price, target, capital, cost_rate=DEFAULT_COST, min_trade_band=DE
     }
 
 
-def run_schedule(price, buys, capital, cost_rate=DEFAULT_COST):
+def run_schedule(price, buys, capital, cost_rate=DEFAULT_COST, extra_cost_fn=None):
     """按现金买入计划回测（用于定投、分批建仓等）。
 
     buys: pandas.Series，索引为日期，值为当日计划投入的 USD 现金。
@@ -98,7 +99,7 @@ def run_schedule(price, buys, capital, cost_rate=DEFAULT_COST):
         amt = float(buys.get(d, 0.0)) if buys is not None else 0.0
         if amt > 0 and cash > 0:
             spend = min(amt, cash)
-            cost = spend * cost_rate
+            cost = spend * (cost_rate + (extra_cost_fn(i, spend) if extra_cost_fn else 0.0))
             buy_value = spend - cost
             btc += buy_value / p
             cash -= spend

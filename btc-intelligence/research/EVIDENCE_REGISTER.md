@@ -12,6 +12,8 @@
 
 | E-005 | 2026-12-15 | Q-02 滚动前推（描述性；样本外与 E-003 测试集重叠，见 WALKFORWARD_REGISTRY） | research/results/walkforward_20261215T053847Z.json | 同 E-001；WALKFORWARD 注册表哈希 349efcab… | 35fa1da（walkforward.py 随本次提交） | 有效（描述性，非独立检验） |
 
+| E-006 | 2026-12-15 | Q-04 账户规模与流动性（修正 A2 后的正式运行；取代 A1 的两次运行，A1 结果保留但 B1 冲击无效） | research/results/liquidity_20261215T055146Z.json | 同 E-001；注册表 LIQUIDITY_REGISTRY.json（A1、A2） | 未提交（engine/run_liquidity.py、backtest.py extra_cost_fn） | 有效（描述性，不参与判定） |
+
 ## 代码提交
 
 - 研究代码已提交：提交号 35fa1da（"research: 第一阶段基础设施与首批预注册实验"）。
