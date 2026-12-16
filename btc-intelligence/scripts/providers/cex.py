@@ -154,9 +154,22 @@ def parse_okx_oi_history(payload: dict) -> List[Tuple[str, float]]:
 
 
 def fetch_okx_oi_history(instId: str = "BTC-USDT-SWAP", limit: int = 100) -> List[Tuple[str, float]]:
-    payload = _get(f"{OKX}/api/v5/rubik/stat/contracts/open-interest-history",
-                   {"instId": instId, "period": "1D", "limit": limit})
-    return parse_okx_oi_history(payload)
+    out = {}
+    params = {"instId": instId, "period": "1D", "limit": min(limit, 100)}
+    now_ms = dt.datetime.now(dt.timezone.utc).timestamp() * 1000
+    while len(out) < limit:
+        payload = _get(f"{OKX}/api/v5/rubik/stat/contracts/open-interest-history", params)
+        if str(payload.get("code")) == "0" and payload.get("data") == [] and out:
+            break
+        page = parse_okx_oi_history(payload)
+        timestamps = [int(row[0]) for row in payload["data"]]
+        earliest = min(timestamps)
+        if "end" in params and earliest > params["end"]:
+            break
+        completed = {_utc_date(ts) for ts in timestamps if ts + 86400000 <= now_ms}
+        out.update((day, value) for day, value in page if day in completed)
+        params["end"] = earliest - 1
+    return sorted(out.items())[-limit:]
 
 
 # ---------- OKX 强平订单（近期窗口，BTC-USDT 永续） ----------

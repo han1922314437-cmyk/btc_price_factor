@@ -7,6 +7,7 @@
   const pct = x => (100*x).toFixed(1) + "%";
   let view = "goals", report, pending = false, strict = false;
   function open(key) {
+    if (!buttons.some(button => button.dataset.lab === key)) return;
     view = key;
     const legacy = document.getElementById("legacy");
     legacy.hidden = key !== "risk";

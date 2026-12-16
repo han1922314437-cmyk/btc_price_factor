@@ -7,16 +7,6 @@
     $("#dimensions").innerHTML = '<div class="card empty-state">' + message + "</div>";
   }
 
-  // 已接入数量：有真实数值（含本机私有）即计为已接入
-  function countConnected(factors) {
-    const list = factors.filter(function (x) { return !x.merged_into; });
-    const done = list.filter(function (x) {
-      const e = state.latest && state.latest.factors ? state.latest.factors[x.id] : null;
-      return e && e.value != null;
-    }).length;
-    return { done: done, total: list.length };
-  }
-
   // 侧栏每个维度旁显示"已接入 x/y"
   function renderNavCounts(factors) {
     document.querySelectorAll(".sidebar a[data-nav]").forEach(function (a) {
@@ -37,12 +27,10 @@
     const f = state.factors;
     if (!f || !Array.isArray(f.factors)) {
       renderNotice("无法读取因子档案。请通过 HTTP 服务访问本页面（不要直接打开文件）。");
-      $("#update-status").textContent = "数据更新状态：读取失败";
       return;
     }
 
     $("#price-stats").innerHTML = Components.priceStats(state.latest, state.manifest);
-    $("#update-status").textContent = "已接入 " + countConnected(f.factors).done + " / " + countConnected(f.factors).total + " 项";
 
     $("#dimensions").innerHTML = Components.dimensions
       .map(function (dim) { return Components.dimensionBlock(dim, f.factors, state.latest); })
@@ -59,6 +47,18 @@
   // 本机私有数据的序列走 local 目录，其余走公开的 series 目录
   function seriesFor(id) {
     const entry = state.latest && state.latest.factors ? state.latest.factors[id] : null;
+    if (entry && entry.history) {
+      const points = [];
+      let prev;
+      for (const r of entry.history) {
+        if (prev && (r.end_ms - prev.end_ms > 86400000 || r.coverage !== prev.coverage)) {
+          points.push([new Date(prev.end_ms + 1).toISOString(), null]);
+        }
+        points.push([r.observation_at.slice(0,10), r.value]);
+        prev = r;
+      }
+      return Promise.resolve({points});
+    }
     return entry && entry.status === "local"
       ? window.DataStore.loadLocalSeries(id)
       : window.DataStore.loadSeries(id);
@@ -180,11 +180,45 @@
       }
       const price = res[1];
       // 有价格对照时只显示对照图；没有对照数据时回退到单独的历史走势图
-      const hasOverlay = !!(s && price && price.points && price.points.length);
+      const hasOverlay = !factor.leverage && !!(s && price && price.points && price.points.length);
       const histSec = $("#section-history");
       const ovSec = $("#section-overlay");
       if (histSec) histSec.hidden = hasOverlay;
       if (ovSec) ovSec.hidden = !hasOverlay;
+      if (factor.id === "long_liquidation_intensity" && entry.history?.length) {
+        const day = 86400000;
+        const history = entry.history;
+        const controls = document.createElement("div");
+        controls.innerHTML = '<div class="overlay-mode" role="group" aria-label="强平强度历史范围"><button data-days="90">近 90 天</button><button data-days="365">近 1 年</button><button data-days="all">全部历史</button></div><p aria-live="polite"></p>';
+        histSec.querySelector("h3").after(controls);
+        const buttons = controls.querySelectorAll("button");
+        function selectRange(mode) {
+          const latest = history[history.length-1];
+          const byEnd = new Map(history.map(r => [r.end_ms,r.value]));
+          const earliest = history[0].end_ms;
+          const span = mode === "all" ? Infinity : Number(mode);
+          const first = Math.max(earliest, latest.end_ms - (span-1)*day);
+          const points = [];
+          for (let t=first; t<=latest.end_ms; t+=day) {
+            points.push([new Date(t-day).toISOString().slice(0,10), byEnd.get(t) ?? null]);
+          }
+          const prior = history.filter(r => r.end_ms < latest.end_ms && r.end_ms >= latest.end_ms-span*day);
+          const rank = prior.length === 1 && span === Infinity ? "仅有 1 个历史对照日" : prior.length && (span === Infinity || prior.length === span)
+            ? "第 " + (100*prior.filter(r => r.value <= latest.value).length/prior.length).toFixed(1) + " 百分位"
+            : "分位历史不足";
+          controls.querySelector("p").textContent = "UTC 统计日 · "+points.filter(p=>p[1]!=null).length+
+            " 个有效日 · "+rank+"（此前 "+prior.length+(Number.isFinite(span)?"/"+span:"")+" 个可比日）";
+          buttons.forEach(b => {
+            const active = b.dataset.days === mode;
+            b.classList.toggle("active",active);
+            b.setAttribute("aria-pressed",String(active));
+          });
+          Charts.renderFactor($("#drawer-chart"), points, factor, factor.dimension);
+        }
+        buttons.forEach(b => b.onclick = () => selectRange(b.dataset.days));
+        selectRange("365");
+        return;
+      }
       if (hasOverlay) {
         overlayCtx = { factor: factor, price: price.points, points: s.points, mode: "both" };
         bindOverlayModes();
@@ -324,6 +358,22 @@
   window.DataStore.loadAll().then(function (data) {
     state = data;
     mergeLocal(data.local);
+    const daily = (data.daily || []).filter(r => r.coverage === "OKX:BTC-USDT-SWAP" &&
+      r.source === "Coinalyze daily" && Number.isFinite(r.value)).sort((a,b)=>a.end_ms-b.end_ms);
+    if (daily.length) {
+      const last = daily[daily.length-1];
+      const prior = daily.filter(r => r.end_ms < last.end_ms && r.end_ms >= last.end_ms-365*86400000);
+      last.samples = prior.length;
+      last.percentile = prior.length === 365 ? 100*prior.filter(r=>r.value<=last.value).length/365 : null;
+    }
+    for (const [id, rows] of Object.entries({...data.leverage, long_liquidation_intensity:daily})) {
+      if (!rows.length) continue;
+      const latest = rows[rows.length - 1];
+      const entry = latest.value == null ? rows.slice().reverse().find(r => r.value != null) || latest : latest;
+      const delayed = entry !== latest || Date.now() - entry.end_ms >= 86400000;
+      state.latest ||= {factors: {}};
+      state.latest.factors[id] = {...entry, status: delayed ? "stale" : "local", history: rows};
+    }
     render();
     loadPrice();
   });

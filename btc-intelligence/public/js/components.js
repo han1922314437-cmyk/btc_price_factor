@@ -30,6 +30,7 @@
   function factorStatus(factor, latest) {
     const entry = latest && latest.factors ? latest.factors[factor.id] : null;
     if (entry && entry.value != null) return { value: entry.value, entry: entry };
+    if (factor.leverage) return {value: null, reason: entry?.reason || factor.status_zh, entry};
     const reason = factor.status_zh || (entry && entry.reason) || "等待首次真实数据抓取";
     return { value: null, reason: reason };
   }
@@ -110,6 +111,21 @@
     }).join("");
   }
 
+  function leverageInfo(factor, st, detail) {
+    const r = st.entry || {}, long = factor.id === "long_liquidation_intensity";
+    const usd = n => n == null ? "—" : Number(n).toLocaleString("en-US", {maximumFractionDigits: 8}) + " USD";
+    const fields = detail ? [["覆盖", "OKX · BTC-USDT 永续"], ["截止", r.observation_at || "—"],
+      ["状态", st.value == null ? "缺数 · " + st.reason : r.status === "stale" ? "数据延迟" : "本机私有"]] : [];
+    if (long || detail) fields.push([long ? "24 小时多头强平金额" : "合约持仓", (!detail && r.numerator != null ? (r.numerator / 10000).toLocaleString("zh-CN",{maximumFractionDigits:2})+" 万美元" : usd(r.numerator))]);
+    if (detail) {
+      fields.push([long ? "期初持仓" : "BTC 市值", usd(r.denominator)]);
+      if (long && r.end_ms) fields.push(["窗口开始（不含）", new Date(r.end_ms - 86400000).toISOString()]);
+    }
+    if (long) fields.push(["过去一年分位", r.percentile == null ? "历史不足" : "第 " + r.percentile.toFixed(1) + " 百分位"]);
+    if (long && detail) fields.push(["可比历史", (r.samples || 0) + "/365 个前序 UTC 日；按小于或等于当前值的占比计算"]);
+    return fields.map(([k,v]) => '<div class="factor-meta">' + esc(k) + '　' + esc(v) + '</div>').join("");
+  }
+
   function factorCard(factor, latest) {
     const st = factorStatus(factor, latest);
     let valueHtml;
@@ -131,10 +147,10 @@
       '<button type="button" class="factor-card' + (st.value == null ? " is-empty" : "") + '" data-factor="' + esc(factor.id) + '">'
       + '<div class="factor-name" title="' + esc(factor.name_en) + '">' + esc(factor.name_zh) + "</div>"
       + valueHtml
-      + sub
+      + (factor.leverage ? leverageInfo(factor, st, false) : sub)
       + (factor.percentile && st.value != null ? '<span class="factor-pct"></span>' : "")
       + spark
-      + '<span class="factor-meta">' + esc(observation(st.entry)) + "</span>"
+      + (factor.leverage ? "" : '<span class="factor-meta">' + esc(observation(st.entry)) + "</span>")
       + "</button>"
     );
   }
@@ -143,8 +159,8 @@
   function dimensionBlock(dim, factors, latest) {
     const list = factors.filter(function (f) { return f.dimension === dim.id && !f.merged_into; });
     const connected = list.filter(function (f) { return factorStatus(f, latest).value != null; });
-    const missing = list.filter(f => !factorStatus(f, latest).entry);
-    const pendingHtml = missing.length
+    const missing = list.filter(f => !f.leverage && !factorStatus(f, latest).entry);
+    const pendingHtml = dim.id !== "cex" && missing.length
       ? '<details class="pending-group card"' + (connected.length ? '' : ' open') +
         '><summary>暂无数据 · ' + missing.length + ' 项</summary>' +
         missing.map(f => '<p><strong>' + esc(f.name_zh) + '</strong>　' +
@@ -154,7 +170,7 @@
       '<section id="' + esc(dim.id) + '" class="dimension">'
       + '<h2><span class="dim-dot" style="background:' + DIM_COLOR[dim.id] + '"></span>'
       + esc(dim.name_zh) + "</h2>"
-      + '<div class="cards">' + connected.map(function (f) { return factorCard(f, latest); }).join("") + "</div>"
+      + '<div class="cards">' + list.filter(f => f.leverage || connected.includes(f)).map(function (f) { return factorCard(f, latest); }).join("") + "</div>"
       + pendingHtml
       + "</section>"
     );
@@ -246,6 +262,14 @@
       const win = years ? valid.filter(p => p[0] > cutoff) : valid;
       const xs = win.map(p => p[1]).sort((a,b) => a-b);
       const n = xs.length, mid = Math.floor(n/2);
+      const counts = new Map();
+      let peakCount = 0;
+      for (const x of xs) {
+        const count = (counts.get(x) || 0) + 1;
+        counts.set(x, count);
+        peakCount = Math.max(peakCount, count);
+      }
+      const modes = peakCount > 1 ? [...counts.keys()].filter(x => counts.get(x) === peakCount) : [];
       const days = (Date.parse(end)-start)/86400000;
       // ETF 只在交易日观测，允许窗口起点遇休市，直接列出实际样本数。
       const monthly = factor.frequency === "monthly";
@@ -256,7 +280,7 @@
         : Date.parse(valid[0][0]) > start + (trading ? 7 : 1)*86400000);
       const status = short ? "历史不足" : years && !trading && n < expected ? "有缺测" : "";
       return {
-        label: years ? years+" 年" : "全部", n, status, start: win[0][0], end,
+        label: years ? years+" 年" : "全部", n, expected, status, modes, peakCount, start: win[0][0], end,
         min: xs[0], median: n%2 ? xs[mid] : (xs[mid-1]+xs[mid])/2, max: xs[n-1],
         pct: Math.round(100*xs.filter(x => x <= value).length/n),
       };
@@ -275,14 +299,22 @@
     const rows = percentileStats(factor, points, value, asOf);
     if (!rows.length) return "<h3>历史分位</h3><p>缺少与当前观测日对应的历史数据。</p>";
     const body = rows.map(function (r) {
+      const gap = factor.id === "open_interest" && r.status && r.expected > r.n
+        ? "还差 " + (r.expected - r.n) + " 天" : r.status;
+      const values = r.modes.map(x => esc(formatValue(x, factor.unit))).join("、");
+      const mode = r.modes.length > 2
+        ? '<details><summary>' + r.modes.length + ' 个并列（各 ' + r.peakCount + ' 次）</summary>' + values + '</details>'
+        : values ? values + '（' + (r.modes.length === 2 ? '各 ' : '') + r.peakCount + ' 次）' : '无重复值';
       return "<tr><td>" + r.label + "</td>"
         + "<td>" + esc(r.start) + " 至 " + esc(r.end) + "</td>"
-        + "<td>" + r.n + " 条" + (r.status ? ' <span class="pct-gap">'+r.status+'</span>' : '') + "</td>"
-        + [r.min,r.median,r.max,value].map(x => "<td>"+esc(formatValue(x,factor.unit))+"</td>").join("")
+        + "<td>" + r.n + " 条" + (r.status ? ' <span class="pct-gap">'+gap+'</span>' : '') + "</td>"
+        + [r.min,r.median].map(x => "<td>"+esc(formatValue(x,factor.unit))+"</td>").join("")
+        + "<td>" + mode + "</td>"
+        + [r.max,value].map(x => "<td>"+esc(formatValue(x,factor.unit))+"</td>").join("")
         + "<td>" + (r.status === "历史不足" ? "—" : "第 " + r.pct + " 百分位") + "</td></tr>";
     }).join("");
     return "<h3>历史分位</h3>"
-      + '<div class="pct-scroll"><table class="pct-table"><thead><tr><th>窗口</th><th>起止</th><th>样本</th><th>最小</th><th>中位数</th><th>最大</th><th>当前</th><th>百分位</th></tr></thead>'
+      + '<div class="pct-scroll"><table class="pct-table"><thead><tr><th>窗口</th><th>起止</th><th>样本</th><th>最小</th><th>中位数</th><th title="窗口内出现次数最多的原始读数">众数</th><th>最大</th><th>当前</th><th>百分位</th></tr></thead>'
       + "<tbody>" + body + "</tbody></table></div>";
   }
 
@@ -306,9 +338,11 @@
       + '<div class="detail-heading"><h2 id="detail-title">' + esc(factor.name_zh) + '</h2>'
       + (frequency ? '<span>' + frequency + '</span>' : '') + '</div>'
       + '<div class="detail-alias">' + esc(subtitle) + '</div>'
-      + '<p>' + esc(factor.definition_zh) + '</p></div>'
+      + (factor.reader_guide ? '' : '<p>' + esc(factor.definition_zh) + '</p>') + '</div>'
       + '<div class="detail-quote"><strong>' + esc(formatValue(st.value, factor.unit)) + '</strong>'
-      + '<span>' + esc(observation(st.entry) || "暂无观测日期") + '</span></div></header>'
+      + '<span>' + esc(factor.id === "long_liquidation_intensity" && st.entry?.end_ms ? new Date(st.entry.end_ms-86400000).toISOString().slice(0,10)+" · UTC 全天" : observation(st.entry) || "暂无观测日期") + '</span></div></header>'
+      + (factor.reader_guide ? '<section class="drawer-section"><h3>这个数怎么算？</h3><p>' + esc(factor.reader_guide.calculation)
+        + '</p><h3>它能帮我看什么？</h3><p>' + esc(factor.reader_guide.use) + '</p></section>' : '')
       + (factor.percentile ? '<div class="drawer-section pct-section" id="section-percentile" hidden></div>' : "")
       + '<div class="drawer-section" id="section-history"><h3>历史走势</h3>'
       + '<div id="drawer-chart" class="chart-box"><div class="empty-state">'
@@ -321,17 +355,12 @@
       + '<div id="drawer-overlay" class="chart-box"><div class="empty-state">'
       + esc(st.value == null ? st.reason : "加载对照序列…") + "</div></div>"
       + '</div>'
-      + formulaSection(factor)
+      + '<details class="drawer-section"><summary>查看公式与变量</summary>' + formulaSection(factor) + '</details>'
       + analysisSection(factor)
-      + '<div class="drawer-section"><h3>参考阈值</h3>'
-      + '<div class="legend">' + legendHtml() + "</div>"
-      + (thresholds
-        ? '<ul class="threshold-list">' + thresholds + "</ul>"
-        : '<div class="factor-meta">无固定阈值，不强行设定。</div>')
-      + "</div>"
-      + '<div class="drawer-section"><h3>参考来源与接口测试</h3>'
-      + '<dl class="kv"><dt>候选来源</dt><dd>' + sources + "</dd></dl>"
-      + '<div style="margin-top:8px">' + testsHtml(factor.connection_tests) + "</div></div>"
+      + (thresholds ? '<div class="drawer-section"><h3>参考阈值</h3><div class="legend">' + legendHtml()
+        + '</div><ul class="threshold-list">' + thresholds + '</ul></div>' : '')
+      + '<div class="drawer-section"><h3>' + (st.value != null && factor.leverage ? '数据来源' : '候选来源') + '</h3><p>' + sources + '</p>'
+      + (factor.connection_tests?.length ? '<details><summary>接口测试记录</summary>' + testsHtml(factor.connection_tests) + '</details>' : '') + '</div>'
       + '<div class="drawer-section"><h3>局限性</h3><p style="margin:0;font-size:13px">' + esc(factor.limitations_zh) + "</p>"
       + '<dl class="kv" style="margin-top:8px"><dt>关联因子</dt><dd>' + esc(related) + "</dd></dl></div>"
       + '<div class="drawer-section"><h3>数据信息</h3><dl class="kv">'
@@ -341,6 +370,7 @@
       + "<dt>状态</dt><dd>" + esc(st.value == null ? st.reason
         : (stale ? "沿用上次成功值（本次抓取失败）" : st.entry.status === "local" ? "本机私有" : "已接入")) + "</dd>"
       + "</dl></div>"
+      + (factor.leverage ? '<section class="drawer-section"><h3>原始读数</h3>' + leverageInfo(factor, st, true) + "</section>" : "")
     );
   }
 
@@ -353,7 +383,7 @@
     dimensions: [
       { id: "liquidity", name_zh: "流动性" },
       { id: "onchain", name_zh: "链上" },
-      { id: "cex", name_zh: "CEX" },
+      { id: "cex", name_zh: "市场结构" },
       { id: "technical", name_zh: "技术面" },
     ],
   };

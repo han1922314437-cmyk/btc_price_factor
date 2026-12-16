@@ -143,7 +143,10 @@ def main():
 
     # 未平仓合约（OKX 永续 BTC-USDT-SWAP，日线，BTC 计价）
     try:
-        oi = cex.fetch_okx_oi_history("BTC-USDT-SWAP", 100)
+        history_path = os.path.join(OUT, "series", "open_interest.json")
+        saved = dict((load_json(history_path) or {}).get("points", []))
+        saved.update(cex.fetch_okx_oi_history("BTC-USDT-SWAP", 1100))
+        oi = sorted(saved.items())
         if oi:
             d, v = oi[-1]
             latest["open_interest"] = {"value": round(v, 2), "observation_at": d, "fetched_at": now, "source": "okx"}
@@ -193,6 +196,12 @@ def main():
             print("  ! liquidations: 尚无已完成日期的强平记录（需多次运行累积）")
     except ProviderError as e:
         print(f"  ! liquidations: {e}（保留旧的本机值）")
+
+    try:
+        import local_leverage
+        local_leverage.main()
+    except (OSError, ValueError, KeyError) as e:
+        print(f"  ! 市场结构比例更新失败：{e}（保留上次文件）")
 
     # 合并（放在所有指标计算之后）：本次失败的指标保留上次成功的值
     prev = load_json(os.path.join(OUT, "bgeometrics.json")) or {}

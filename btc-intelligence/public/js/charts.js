@@ -162,11 +162,17 @@
         return { value: t.value, label: String(t.value) };
       });
       if (priceChart) { /* 价格图独立，不受影响 */ }
-      detailChart = draw(el, baseOption(points, {
+      const option = baseOption(points, {
         color: COLOR[dimension] || COLOR.price,
         log: false,
         thresholds: thresholds,
-      }));
+      });
+      if (factor.id === "long_liquidation_intensity") {
+        Object.assign(option.series[0], {type:"bar", name:"多头强平强度", barMaxWidth:36,
+          tooltip:{valueFormatter:v => v == null ? "缺数" : v.toFixed(4)+"%"}});
+        Object.assign(option.yAxis, {min:0, max:undefined, axisLabel:{formatter:"{value}%"}});
+      }
+      detailChart = draw(el, option);
     },
     // 价格对照：以因子的观测日为横轴，价格只取同一天的值（精确对齐，缺失断开，不插值）
     renderOverlay: function (el, pricePts, factorPts, factor, dimension, mode) {
@@ -178,28 +184,34 @@
       const dates = factorPts.map(function (p) { return p[0]; });
       const priceVals = dates.map(function (d) { return priceMap[d] === undefined ? null : priceMap[d]; });
       const factorVals = factorPts.map(function (p) { return p[1]; });
-      const matched = priceVals.filter(function (v) { return v !== null; }).length;
+      const positive = priceVals.filter(v => Number.isFinite(v) && v > 0);
+      const logarithmic = positive.length > 0 && Math.max(...positive) / Math.min(...positive) >= 10;
+      const sameYear = dates[0].slice(0, 4) === dates[dates.length - 1].slice(0, 4);
+      const priceLabel = "BTC 价格（USD）";
       const option = {
         animation: false,
-        grid: { left: 14, right: 14, top: 36, bottom: 10, containLabel: true },
-        legend: { top: 0, textStyle: { color: "#64748B" } },
-        tooltip: { trigger: "axis" },
+        grid: { left: 12, right: 18, top: 48, bottom: 12, containLabel: true },
+        legend: { top: 0, textStyle: { color: "#475569" } },
+        tooltip: { trigger: "axis", confine: true },
         xAxis: {
-          type: "category",
+          type: "category", boundaryGap: false,
           data: dates,
-          axisLabel: { color: "#64748B", hideOverlap: true },
-          axisLine: { lineStyle: { color: "#E2E8F0" } },
+          axisLabel: { color: "#64748B", hideOverlap: true,
+            formatter: d => sameYear ? d.slice(5) : d },
+          axisTick: { show: false },
+          axisLine: { lineStyle: { color: "#CBD5E1" } },
         },
         yAxis: [
-          // BTC 价格跨度大，默认对数轴，避免早期价格被压在底部
-          { type: "log", name: "BTC", nameTextStyle: { color: "#64748B" },
-            axisLabel: { color: "#64748B" }, splitLine: { lineStyle: { color: "#E2E8F0" } } },
+          { type: logarithmic ? "log" : "value", scale: true, splitNumber: 4,
+            name: logarithmic ? "USD · 对数" : "USD", nameTextStyle: { color: "#64748B" },
+            axisLabel: { color: "#64748B", formatter: v => v.toLocaleString("en-US") },
+            splitLine: { lineStyle: { color: "#E2E8F0", type: "dashed" } } },
           { type: "value", name: factor.name_zh, min: "dataMin", max: "dataMax",
             nameTextStyle: { color: "#64748B" }, axisLabel: { color: "#64748B" }, splitLine: { show: false } },
         ],
         series: [
-          { name: "BTC 价格", type: "line", yAxisIndex: 0, showSymbol: false, connectNulls: false,
-            data: priceVals, lineStyle: { color: COLOR.price, width: 1.5 }, itemStyle: { color: COLOR.price } },
+          { name: priceLabel, tooltip: { valueFormatter: v => v == null ? "缺数" : v.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " USD" }, type: "line", yAxisIndex: 0, showSymbol: false, connectNulls: false,
+            data: priceVals, lineStyle: { color: COLOR.price, width: 2.3 }, itemStyle: { color: COLOR.price } },
           { name: factor.name_zh, type: "line", yAxisIndex: 1, showSymbol: false, connectNulls: false,
             data: factorVals, lineStyle: { color: COLOR[dimension] || COLOR.price, width: 1.5 },
             itemStyle: { color: COLOR[dimension] || COLOR.price },

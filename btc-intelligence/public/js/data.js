@@ -15,13 +15,15 @@
 
   window.DataStore = {
     loadAll: async function () {
-      const [factors, latest, manifest, local] = await Promise.all([
+      const [factors, latest, manifest, local, leverage, daily] = await Promise.all([
         loadJson("factors.json"),
         loadJson("latest.json"),
         loadJson("manifest.json"),
         loadJson("local/bgeometrics.json"),
+        loadJson("local/leverage.json"),
+        loadJson("local/leverage-daily.json"),
       ]);
-      return { factors, latest, manifest, local };
+      return { factors, latest, manifest, local, leverage, daily };
     },
     // 返回 { id, unit, points } 或 null（文件不存在或读取失败）
     loadSeries: async function (id) {
