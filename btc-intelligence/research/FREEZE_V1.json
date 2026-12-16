@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-16",
+  "algorithm": "SHA256",
+  "files": {
+    "engine/check_stress.py": "bc7a0c5c57574ad54e22881df89c4c2d2b9729bf975cd97659b5edf4bb13ede6",
+    "results/stress_v1.json": "5701dc5d72e84921e577a8d098b5a9f820bd48ab7e7f8d0bcdb9bb2a4d959006",
+    "STRESS_FINDINGS.md": "c3d9f44bfb730e33f63d0d41fc111164b3e6674179016cf236972db199c0f7d5",
+    "FORWARD_V1.md": "4893bdbd70bd50bbd71c9bc296a6df917a516503767f3a4595f21e220b172f7c",
+    "ENTRY_REGISTRY.json": "6e12ae7a7708366e3cd094df1e48f70043809457baba960ab81fa4b967d47f72",
+    "MANAGEMENT_REGISTRY.json": "4dab6bbc0e8c455e8ae0a151507936b588de18be888a15e937068ac2dd55c6ba",
+    "HYPOTHESIS_REGISTRY_E051_E053.json": "0b319d59b402f94600cc49a7f1b30f29e5af358d39ff122966ffdfc7d846fede",
+    "engine/backtest.py": "2201de6a36d9f38e2a5a30beeb89790c12bd4b73c980546a0bc1189ade3ddcf9",
+    "HYPOTHESIS_REGISTRY_E055_E060.json": "2f8e464de88399473b5226a07a37863db4ec55d56bcafeb2729d0a8c2b41a844",
+    "results/signals_E051_E053.csv.gz": "812254e7f75a70ffa0ba958c5a3c6de6c3761fa42599f2ee3b7a6790e6110ef2",
+    "engine/run_stress.py": "31c9d3b3f4c3e4a98f86ea83204cdc8bf39ade67ccc11afc2e60ecdb52246c74",
+    "../public/data/series/price.json": "eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36",
+    "../public/data/series/rv_30d.json": "07f466d9b45d6412e2605110052fdca7691bf19126d18c7b67b9b1bae6eeb4d6",
+    "data/coinbase_btcusd_daily.csv": "ae753c4b98b615a2643192030aa4649afaa0e8f521f7fe7ab492ceaa53c44b73",
+    "engine/run_entry.py": "44b77c078bfd167d7eab8cee6ccf0075e204a204d4dfaf0700706433e8a4bd56",
+    "engine/run_management.py": "c2411cc478aeca565faa26fb7f1740473ebf224deca8ead5e6bceca7ff6501f2",
+    "engine/run_liquidity.py": "687cd49f9fc58cf532c1871bed8700392b719145bf5fc662353018f03fd8f1d0",
+    "engine/data.py": "9ead0b2425098192726e44e0f54a751c6b219c5e04f810a103b1f136608dcd0d"
+  }
+}

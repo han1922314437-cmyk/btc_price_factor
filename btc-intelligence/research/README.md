@@ -2,6 +2,16 @@
 
 本目录只用于历史回测研究，不接入自动交易，不改变 BTC Intelligence 的页面展示。
 
+**[第一阶段研究总结 · E-001 至 E-060](RESEARCH_SUMMARY_V1.md)**
+
+[E-040 至 E-046 研究结论](CALENDAR_FINDINGS.md) · [下载后离线查看交互报告](results/calendar_20261216T030452412963Z.html)
+
+[执行与稳健性报告](EXECUTION_FINDINGS.md) · E-047 至 E-050
+
+[止盈再入、波段仓与宏观信号](SIGNAL_FINDINGS.md) · E-051 至 E-053
+
+[压力测试与综合结论](STRESS_FINDINGS.md) · [前推登记](FORWARD_V1.md) · [v1 校验清单](FREEZE_V1.json)
+
 ## 文件
 
 | 文件 | 用途 |
@@ -19,9 +29,12 @@
 
 ## 研究进度
 
+[后续研究路线图 E-040 至 E-060](ROADMAP.md)
+
 - [E-013 至 E-022 · 建仓、退出与盈利目标](ENTRY_FINDINGS.md)
 - [E-023 至 E-029 · 持仓管理、回撤与跨周期比较](MANAGEMENT_FINDINGS.md)
-- [E-030 至 E-036 · 下一阶段组合研究计划](RESEARCH_QUEUE.md)（待登记，未运行）
+- [E-030 至 E-036 · 建仓与持仓管理组合研究](COMBINATION_FINDINGS.md) · [交互报告](results/combinations_20261216T024651080910Z.html)
+- [E-037 至 E-039 · 风险预算与调仓月份](TIMING_FINDINGS.md)
 
 ## 运行
 

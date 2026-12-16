@@ -4,6 +4,14 @@
 
 | 证据编号 | 日期 | 内容 | 结果文件 | 数据快照（sha256，price.json） | 代码版本（git） | 状态 |
 |---|---|---|---|---|---|---|
+| E-055–059 | 2026-12-16 | 压力、模拟、目的分类与年度滚动 | results/stress_v1.json | eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36 | d6fabe58ae51c577b31783328ca848615c82fb16 + run_stress.py SHA256 31c9d3b3f4c3e4a98f86ea83204cdc8bf39ade67ccc11afc2e60ecdb52246c74 | 历史描述与假设模拟 |
+| E-060 | 2026-12-16 | v1 前推登记 | FORWARD_V1.md | 未来待采 | FREEZE_V1.json | 等待起算 |
+| E-051–053 | 2026-12-16 | 退出再入、趋势仓及宏观门槛 | results/signals_E051_E053.json | eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36 | d6fabe58ae51c577b31783328ca848615c82fb16 + run_signals.py SHA256 661573fc46baa9b1d6f089048f186b1e87ddc11a0c8d6fb2f8b072308c30f0cd | 描述性，风险匹配未通过，宏观为代理 |
+| E-054 | 2026-12-16 | 私有信号覆盖审计与试算 | 仅本机隔离 | eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36 | 同上 | 部分，待补数据和时点 |
+| E-047–050 | 2026-12-16 | 跨所覆盖、小时触发、成本与分块检验 | results/execution_E047_E050.json | eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36 | d6fabe58ae51c577b31783328ca848615c82fb16 + run_execution.py SHA256 f2e5f66f03be540ea11a9ef38e3a845754fbf5ecee4e390eafd942b3a4572029 | E-047 仅覆盖审计，其余描述性 |
+| E-040–046 | 2026-12-16 | 日期、现金与配置边界 | results/calendar_20261216T030452412963Z.json | eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36 | d6fabe58ae51c577b31783328ca848615c82fb16 + run_calendar.py SHA256 502931eaa7be228d6e872635dc7066850895b16ce80b6cb67bdd1ba89c5d4801 | 已见样本描述性 |
+| E-037–039 | 2026-12-16 | 风险预算与调仓日期敏感性 | results/timing_20261216T025507076975Z.json | eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36 | d6fabe58ae51c577b31783328ca848615c82fb16 + run_timing.py SHA256 cf2df359e84e5a47f23caa551bcf5bd2eaf936150fc459acc1fce76e5d127dd1 | 描述性，工作区依赖哈希见清单 |
+| E-030–036 | 2026-12-16 | Coinbase 建仓与持仓组合 | results/combinations_20261216T024651080910Z.json | eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36 | d6fabe58ae51c577b31783328ca848615c82fb16 + run_combinations.py SHA256 a6da3d97c76dac7d0ddfe1ccfe56bf93170de55cf1babe745b52cec293daf34e | 描述性，正式版本 024651080910Z |
 | E-023–029 | 2026-12-15 | 资金管理与分段稳健性 | results/management_20261215T112038838249Z.json | eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36 | cde928870ca9a3b4771c8bc87405cc7e01361601 + 未提交脚本 SHA256 c2411cc478aeca565faa26fb7f1740473ebf224deca8ead5e6bceca7ff6501f2 | 已见历史描述性，登记与其他数据哈希见 JSON |
 | E-001 | 2026-12-15 | 基准策略 B0–B3，三档账户（100k/500k/1M），开发/验证/测试与周期分段 | research/results/baselines_20261215T052014Z.json | eb99de42c2b6ecd15d2aa6702ea5644a5ff406c25e531de847ce86ba311e3e36 | 81291f5（研究代码尚未提交，见 ANALYSIS_LOG） | 有效 |
 | E-002 | 2026-12-15 | 六个假设的开发/验证集探索运行（仅调试，未锁定测试集） | research/results/hypotheses_20261215T052145Z.json | 同 E-001 | 81291f5（未提交） | 仅作探索，不作为判定依据 |

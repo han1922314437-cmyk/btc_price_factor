@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <link rel="icon" href="data:,">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BTC Intelligence 比特币四维研究终端</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
   <link rel="stylesheet" href="css/app.css?v=33">
-  <link rel="stylesheet" href="css/lab.css?v=4">
+  <link rel="stylesheet" href="css/lab.css?v=7">
 </head>
 <body>
   <header class="topbar">
@@ -67,9 +68,13 @@
 
         <div class="lab-nav" role="group" aria-label="投资策略研究视图">
           <button data-lab="goals" aria-pressed="true">资产配置</button>
-          <button data-lab="risk" aria-pressed="false">策略与风险分析</button>
+          <button data-lab="risk" aria-pressed="false">策略对比</button>
+          <button data-lab="stress" aria-pressed="false">压力测试</button>
           <button data-lab="archive" aria-pressed="false">研究档案</button>
         </div>
+        <div id="lab-stress" hidden></div>
+        <div id="strategy"></div>
+        <details id="legacy"><summary>独立实验 · 风险热力图与回撤策略</summary>
         <div id="lab-context" class="dd-card" hidden><span id="lab-scenario"></span><button id="lab-edit" aria-controls="lab-controls" aria-expanded="false">修改参数</button></div>
         <div id="lab-controls" class="dd-card" role="group" aria-label="历史情景参数">正在读取 E-012…</div>
         <div id="lab-goals"></div>
@@ -173,6 +178,7 @@
         </section>
 
         </div>
+        </details>
         <div id="lab-archive" hidden>
         <section class="dd-card">
           <h3 class="dd-h3">E-012 · 月度滚动收益与风险目标</h3>
@@ -223,7 +229,9 @@
   <script src="js/framework.js?v=2"></script>
   <script src="js/pareto.js?v=1"></script>
   <script src="js/drawdown.js?v=8"></script>
-  <script src="js/lab.js?v=4"></script>
+  <script src="js/replay.js?v=2"></script>
+  <script src="js/strategy.js?v=10"></script>
+  <script src="js/lab.js?v=8"></script>
   <script src="js/app.js?v=35"></script>
 </body>
 </html>

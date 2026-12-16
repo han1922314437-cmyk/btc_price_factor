@@ -3,11 +3,14 @@
   const el = id => document.getElementById("lab-" + id);
   const buttons = [...document.querySelectorAll("[data-lab]")];
   const names = {B1:"一次买入", B2:"36 月定投", B3:"12 月定投", R1:"回撤减仓", R2:"条件定投", R3:"均线过滤", R4:"退出再入"};
-  const money = x => (x / 10000).toFixed(2) + " 万 U";
+  const money = x => Math.round(x).toLocaleString("en-US");
   const pct = x => (100*x).toFixed(1) + "%";
   let view = "goals", report, pending = false, strict = false;
   function open(key) {
     view = key;
+    const legacy = document.getElementById("legacy");
+    legacy.hidden = key !== "risk";
+    window.strategyView(key);
     for (const b of buttons) {
       const on = b.dataset.lab === key;
       b.setAttribute("aria-pressed", String(on));
@@ -19,7 +22,7 @@
     el("edit").setAttribute("aria-expanded","false");
     el("edit").textContent = "修改参数";
     if (key === "risk") window.Drawdown.show();
-    if (key !== "archive") load();
+    if (!legacy.hidden) load();
   }
   buttons.forEach(b => b.onclick = () => open(b.dataset.lab));
   el("edit").onclick = () => {
@@ -57,7 +60,7 @@
     <span class="lab-ticks">${values.map(v=>`<span>${v}%</span>`).join("")}</span></label>`;
   function initControls(c) {
     const box = el("controls");
-    box.innerHTML = choice("capital","初始本金（U）",c.capital.map(v=>v/10000+" 万"))+
+    box.innerHTML = choice("capital","初始本金",c.capital.map(v=>money(v)))+
       choice("years","持有期限",c.years.map(v=>v+" 年"))+
       slider("targets","目标年化",c.targets)+slider("budgets","风险上限",c.budgets)+
       choice("mode","风险口径",["峰值回撤","本金亏损"])+choice("cash","闲置资金",["零息","短债近似"])+
@@ -89,7 +92,7 @@
     el("strict-label").hidden = !!state.mode;
     el("strict").checked = strict;
     const filters = [names[state.rule], state.weight && "划拨 "+state.weight+"%", strict && "回撤未超限"].filter(Boolean);
-    el("scenario").textContent = [c.capital[state.capital]/10000+" 万 U", c.years[state.years]+" 年",
+    el("scenario").textContent = [money(c.capital[state.capital]), c.years[state.years]+" 年",
       "年化 "+c.targets[state.targets]+"%", (state.mode?"本金亏损 ":"峰值回撤 ")+c.budgets[state.budgets]+"%",
       state.cash?"短债近似":"零息",...filters].join(" · ");
     el("controls").querySelectorAll("[data-range]").forEach(input=>{
@@ -156,8 +159,8 @@
       el("risk").querySelectorAll("[data-cell]").forEach(btn=>btn.onclick=()=>{
         [state.targets,state.budgets]=btn.dataset.cell.split(",").map(Number);
         selected="";
-        open("goals");
-        buttons[0].focus();
+        render();
+        el("risk").querySelector('[data-cell][aria-pressed="true"]')?.focus();
       });
       return;
     }
