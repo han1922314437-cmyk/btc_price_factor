@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { source } from "./adapter";
 import dynamic from "next/dynamic";
 import {
   type Snapshot,
@@ -27,7 +28,19 @@ export default function Dashboard({ detail }: { detail: boolean }) {
   useEffect(() => {
     const ac = new AbortController();
     load(ac.signal)
-      .then(set)
+      .then((snapshot) => {
+        set(snapshot);
+        if (
+          !detail &&
+          ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+        ) {
+          source()
+            .then(({ latest }) => {
+              if (!ac.signal.aborted) set({ ...snapshot, latest });
+            })
+            .catch(() => {});
+        }
+      })
       .catch(() => {
         if (!ac.signal.aborted) fail(true);
       });
@@ -183,7 +196,7 @@ export default function Dashboard({ detail }: { detail: boolean }) {
                       ? "/v2/mayer/"
                       : k === "btc_price"
                         ? "#chart"
-                        : "/#factor/" + k
+                        : "/v2/factor/" + k + "/"
                   }
                 >
                   {label} ↗
@@ -205,7 +218,8 @@ export default function Dashboard({ detail }: { detail: boolean }) {
             <p>
               无有效读数的指标不展示。价格与倍数按日期对齐，分位使用全部可用倍数样本。
             </p>
-            <a href="/#onchain">链上与估值 ↗</a>　<a href="/#cex">市场结构 ↗</a>
+            <a href="/v2/onchain/">链上与估值 ↗</a>　
+            <a href="/v2/cex/">市场结构 ↗</a>
           </details>
         </>
       )}

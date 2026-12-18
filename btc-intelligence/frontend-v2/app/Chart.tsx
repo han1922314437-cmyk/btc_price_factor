@@ -19,13 +19,15 @@ ec.use([
   MarkLineComponent,
   CanvasRenderer,
 ]);
+import { printValue } from "./catalog";
 type Props = {
+  metric?: { name: string; unit: string };
   rows: Point[];
   mayer: Point[];
   detail: boolean;
   select: (p?: Point) => void;
 };
-export default function Chart({ rows, mayer, detail, select }: Props) {
+export default function Chart({ rows, mayer, detail, select, metric }: Props) {
   const ref = useRef<HTMLDivElement>(null),
     chart = useRef<ec.EChartsType | null>(null);
   const [range, setRange] = useState(0),
@@ -67,19 +69,24 @@ export default function Chart({ rows, mayer, detail, select }: Props) {
         splitLine: { lineStyle: { color: "#e9ebef" } },
         axisLabel: {
           formatter: (v: number) =>
-            detail ? v.toFixed(2) : "$" + v.toLocaleString("en-US"),
+            metric
+              ? v.toLocaleString("zh-CN")
+              : detail
+                ? v.toFixed(2)
+                : "$" + v.toLocaleString("en-US"),
         },
       },
       tooltip: {
         trigger: "axis",
         showContent: detail,
         axisPointer: { type: detail ? "cross" : "line" },
-        valueFormatter: (n: number) => format(n, detail),
+        valueFormatter: (n: number) =>
+          metric ? printValue(n, metric.unit) : format(n, detail),
       },
       dataZoom: [
         {
           type: "inside",
-          minValueSpan: 7,
+          minValueSpan: 1,
           filterMode: "filter",
           zoomOnMouseWheel: navigator.platform.includes("Mac")
             ? "meta"
@@ -89,15 +96,16 @@ export default function Chart({ rows, mayer, detail, select }: Props) {
       series: [
         {
           type: "line",
-          name: detail ? "梅耶倍数" : "美元",
+          name: metric ? metric.name : detail ? "梅耶倍数" : "美元",
           data: rows.map((x) => x[1]),
           showSymbol: false,
           lineStyle: { width: 1.7 },
           color: "#f68b18",
           markArea: { silent: true, data: bands },
-          markLine: detail
-            ? { silent: true, symbol: "none", data: [{ yAxis: 1 }] }
-            : undefined,
+          markLine:
+            !metric && detail
+              ? { silent: true, symbol: "none", data: [{ yAxis: 1 }] }
+              : undefined,
         },
       ],
     });
@@ -135,7 +143,16 @@ export default function Chart({ rows, mayer, detail, select }: Props) {
     select();
     chart.current?.dispatchAction({
       type: "dataZoom",
-      startValue: n ? Math.max(0, rows.length - 1 - n) : 0,
+      startValue: n
+        ? Math.max(
+            0,
+            rows.findIndex(
+              ([d]) =>
+                Date.parse(d) >=
+                Date.parse(rows[rows.length - 1][0]) - n * 86400000,
+            ),
+          )
+        : 0,
       endValue: rows.length - 1,
     });
   }
@@ -147,7 +164,13 @@ export default function Chart({ rows, mayer, detail, select }: Props) {
   return (
     <div id="chart" className="scroll-mt-28">
       <div className="row bar">
-        <b>{detail ? "梅耶倍数走势" : "历史价格 · 对数坐标"}</b>
+        <b>
+          {metric
+            ? metric.name
+            : detail
+              ? "梅耶倍数走势"
+              : "历史价格 · 对数坐标"}
+        </b>
         <div>
           {[30, 90, 365, 1460, 0].map((n, i) => (
             <button key={n} aria-pressed={range === n} onClick={() => zoom(n)}>
@@ -184,8 +207,12 @@ export default function Chart({ rows, mayer, detail, select }: Props) {
                     " 至 " +
                     b[0] +
                     "　区间变化 " +
-                    ((b[1] / a[1] - 1) * 100).toFixed(2) +
-                    "%",
+                    (metric
+                      ? printValue(
+                          b[1] - a[1],
+                          metric.unit === "percent" ? "" : metric.unit,
+                        ) + (metric.unit === "percent" ? " 个百分点" : "")
+                      : ((b[1] / a[1] - 1) * 100).toFixed(2) + "%"),
                 );
             }}
             onPointerUp={() => (start.current = null)}
@@ -194,7 +221,11 @@ export default function Chart({ rows, mayer, detail, select }: Props) {
         )}
       </div>
       <div className="row">
-        <small>200 日均线　🟢 低于　🟠 等于或高于</small>
+        <small>
+          {metric
+            ? rows[0][0] + " 至 " + rows[rows.length - 1][0]
+            : "200 日均线　🟢 低于　🟠 等于或高于"}
+        </small>
         <small>
           {result ||
             (measure ? "拖动选择区间" : "按住 ⌘ 或 Ctrl 滚轮缩放 · 双击复位")}

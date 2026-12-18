@@ -15,7 +15,8 @@
   "name": "btc-frontend-v2",
   "scripts": {
     "build": "next build --webpack",
-    "test": "node --experimental-strip-types --test tests/*.mjs"
+    "test": "node --experimental-strip-types --test tests/*.mjs",
+    "prebuild": "node prepare.mjs"
   },
   "private": true
 }

@@ -21,13 +21,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   {[
                     [
                       ["梅耶倍数", "/v2/mayer/"],
-                      ["链上与估值", "/#onchain"],
-                      ["市场结构", "/#cex"],
+                      ["链上与估值", "/v2/onchain/"],
+                      ["市场结构", "/v2/cex/"],
+                      ["流动性", "/v2/liquidity/"],
+                      ["技术面", "/v2/technical/"],
                     ],
-                    [["投资策略研究", "/#drawdown"]],
+                    [["投资策略研究", "/v2/strategy/"]],
                     [
-                      ["机构报告", "/#studies"],
-                      ["研究框架", "/#bottom-research"],
+                      ["机构报告", "/v2/reports/"],
+                      ["研究框架", "/v2/framework/"],
                     ],
                   ][i].map(([label, url]) => (
                     <a href={url} key={url}>
