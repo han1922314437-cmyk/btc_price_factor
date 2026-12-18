@@ -26,7 +26,7 @@ def matches(path, expected):
     return path.is_file() and path.read_text() == expected
 
 
-def prepare():
+def prepare(build=True):
     if not shutil.which("node") or not shutil.which("npm"):
         sys.exit("缺少 Node.js 或 npm，请安装 Node.js 24 后重新打开终端。")
     version = subprocess.check_output(["node", "-p",
@@ -40,6 +40,8 @@ def prepare():
         print("正在安装锁定版本的依赖…", flush=True)
         subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=APP, check=True)
         stamp.write_text(deps)
+    if not build:
+        return
 
     inputs = [*APP.glob("*.mjs"), APP / "tsconfig.json", *(APP / "app").rglob("*"),
               PUBLIC / "index.html", PUBLIC / "data/factors.json",
