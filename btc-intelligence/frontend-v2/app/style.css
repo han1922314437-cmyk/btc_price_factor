@@ -21,7 +21,7 @@ nav,
 nav {
   position: sticky;
   top: 16px;
-  margin: 20px auto 65px;
+  margin: 20px auto 32px;
   padding: 5px 25px;
   z-index: 10;
   background: #ffffffdf;
