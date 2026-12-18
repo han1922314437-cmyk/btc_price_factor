@@ -2,6 +2,8 @@
 
 输入是供应商序列（内存中使用），输出是派生数值或分类。缺数据时返回 None，不补 0。
 """
+import datetime as dt
+import math
 from typing import List, Optional, Sequence, Tuple
 
 
@@ -141,3 +143,80 @@ def spot_cvd_series(rows, today: str):
         cum += buy - sell
         out.append((d, round(cum, 4)))
     return out
+
+def supply_in_loss_percent(loss_series, supply_series):
+    """同日亏损 BTC 占流通 BTC 的百分比；缺数或越界的日期留空。"""
+    supply = dict(supply_series)
+    points = []
+    for day, lost in loss_series:
+        total = supply.get(day)
+        if total is not None and math.isfinite(total) and total > 0 and 0 <= lost <= total:
+            points.append((day, 100 * lost / total))
+    return points
+
+def seller_exhaustion_series(profit_series, supply_series, close_series):
+    """盈利 BTC 占比乘以连续 30 个 UTC 日对数收益的样本标准差（不年化）。"""
+    from .calc import realized_vol_annual_percent
+
+    supply = dict(supply_series)
+    closes = dict(close_series)
+    points = []
+    for day, profitable in profit_series:
+        total = supply.get(day)
+        if total is None or not math.isfinite(total) or total <= 0 or not 0 <= profitable <= total:
+            continue
+        end = dt.date.fromisoformat(day)
+        window = [closes.get((end - dt.timedelta(days=n)).isoformat()) for n in range(30, -1, -1)]
+        annual_pct = realized_vol_annual_percent(window, 30)
+        if annual_pct is not None:
+            points.append((day, profitable / total * annual_pct / (100 * math.sqrt(365))))
+    return points
+
+
+def hash_ribbons_series(hashrate, before):
+    """日均算力（EH/s），仅保留已结束且连续有 60 个 UTC 日读数的窗口。"""
+    from collections import deque
+
+    window = deque(maxlen=60)
+    previous = None
+    points = []
+    for day, value in hashrate:
+        if day >= before:
+            break
+        date = dt.date.fromisoformat(day)
+        if previous is not None and date - previous != dt.timedelta(days=1):
+            window.clear()
+        previous = date
+        if value is None or not math.isfinite(value) or value <= 0:
+            window.clear()
+            continue
+        window.append(value)
+        if len(window) == 60:
+            fast = sum(list(window)[-30:]) / 30
+            slow = sum(window) / 60
+            points.append([day, (fast / slow - 1) * 100, fast, slow])
+    return points
+
+
+def duration_below_rp_series(mvrv):
+    """Count below-RP closes per episode. Require 30 above-RP closes to reset."""
+    points = []
+    total = previous = None
+    above = 0
+    for day, value in mvrv:
+        date = dt.date.fromisoformat(day)
+        if previous is None or date - previous != dt.timedelta(days=1):
+            total, above = None, 0
+        previous = date
+        if value is None or not math.isfinite(value) or value <= 0:
+            total, above = None, 0
+        elif value > 1:
+            above += 1
+            if above >= 30:
+                total = 0
+        else:
+            above = 0
+            if value < 1 and total is not None:
+                total += 1
+        points.append((day, total))
+    return points

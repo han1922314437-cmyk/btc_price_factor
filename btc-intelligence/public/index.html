@@ -4,11 +4,11 @@
   <link rel="icon" href="data:,">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BTC Intelligence 比特币四维研究终端</title>
+  <title>BTC Intelligence 比特币研究终端</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="css/app.css?v=33">
-  <link rel="stylesheet" href="css/lab.css?v=18">
-</head>
+  <link rel="stylesheet" href="css/app.css?v=44">
+  <link rel="stylesheet" href="css/lab.css?v=20">
+<link rel="stylesheet" href="css/studies.css?v=2"></head>
 <body>
   <header class="topbar">
     <div class="brand">
@@ -19,39 +19,39 @@
   <div class="layout">
     <nav class="sidebar" aria-label="维度导航">
       <a href="#overview" data-nav="overview">总览</a>
-      <a href="#liquidity" data-nav="liquidity">流动性</a>
-      <a href="#onchain" data-nav="onchain">链上</a>
+      <a href="#onchain" data-nav="onchain">链上与估值</a>
       <a href="#cex" data-nav="cex">市场结构</a>
-      <a href="#technical" data-nav="technical">技术面</a>
       <a href="#drawdown" data-nav="drawdown">投资策略研究</a>
+      <a href="#studies" data-nav="studies">机构报告</a>
+      <a href="#bottom-research" data-nav="bottom-research">研究框架</a>
     </nav>
 
     <main class="content">
       <section id="overview" class="block">
-        <div class="price-stats" id="price-stats"></div>
+        <div class="page-head"><h1>总览</h1></div>
+        <section id="market-brief" class="card market-brief" aria-labelledby="market-brief-title">
+          <h2 id="market-brief-title">市场情况</h2>
+          <p>正在对齐同一天的数据…</p>
+        </section>
+        <h2 class="snapshot-heading">各指标最新读数</h2>
+        <div class="metrics" id="price-stats" aria-label="核心指标"></div>
         <div class="price-chart card">
-          <div class="range-buttons" aria-label="价格图工具">
+          <div class="range-buttons">
             <strong class="price-heading">BTC / USD 日线</strong>
-            <label class="range-select">
-              <span>周期</span>
-              <select id="range-select" disabled aria-label="选择观测周期">
-                <option value="1m">1个月</option>
-                <option value="3m">3个月</option>
-                <option value="6m">6个月</option>
-                <option value="1y">1年</option>
-                <option value="3y">3年</option>
-                <option value="all" selected>全部</option>
-              </select>
-            </label>
-            <button type="button" id="log-toggle" aria-pressed="false" disabled>对数轴：关</button>
           </div>
           <div id="price-chart" class="chart-box"><div class="empty-state">正在加载价格数据…</div></div>
           <div class="chart-info" id="price-info"></div>
         </div>
-        <div id="market-summary" class="market-summary"></div>
       </section>
 
       <div id="dimensions"></div>
+
+      <section id="cryptoquant-report" class="block" hidden></section>
+      <section id="studies" class="block" hidden><div class="page-head"><h1>机构报告</h1></div><div id="study-list"></div></section>
+      <section id="bottom-research" class="block" hidden aria-label="BTC 底部研究">
+        <iframe title="BTC 价格底部研究框架" src="research/btc_price_factor_1924.html" loading="lazy"
+          style="display:block;width:100%;height:calc(100dvh - var(--fixed-h) - 3rem);min-height:340px;border:0"></iframe>
+      </section>
 
       <section id="detail" class="detail-view" hidden aria-labelledby="detail-title">
         <button type="button" class="detail-back" id="detail-back">← 返回</button>
@@ -131,8 +131,8 @@
           </div>
           <div id="dd-scatter" class="dd-chart" role="img" aria-label="收益—风险散点图，显示研究策略与基准策略"></div>
           <div class="dd-legend">
-            <span><i class="dd-dot" style="background:#3978D4"></i>研究策略 R1–R4</span>
-            <span><i class="dd-dot" style="background:#94A3B8"></i>基准 B1、B2</span>
+            <span><i class="dd-dot" style="background:#18181B"></i>研究策略 R1–R4</span>
+            <span><i class="dd-dot" style="background:#A1A1AA"></i>基准 B1、B2</span>
             <span><i class="dd-dash"></i>账户风险限制 D_a</span>
           </div>
         </section>
@@ -220,16 +220,19 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
-  <script src="js/data.js?v=20"></script>
+  <script src="js/data.js?v=22"></script>
+  <script src="js/cost-history.js?v=1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-  <script src="js/components.js?v=48"></script>
-  <script src="js/charts.js?v=32"></script>
+  <script src="js/components.js?v=74"></script>
+  <script src="js/axes.js?v=2"></script>
+  <script src="js/charts.js?v=77"></script>
   <script src="js/framework.js?v=2"></script>
+  <script src="js/structure.js?v=12"></script>
   <script src="js/pareto.js?v=1"></script>
-  <script src="js/drawdown.js?v=8"></script>
+  <script src="js/drawdown.js?v=10"></script>
   <script src="js/replay.js?v=3"></script>
-  <script src="js/strategy.js?v=29"></script>
+  <script src="js/strategy.js?v=45"></script>
   <script src="js/lab.js?v=9"></script>
-  <script src="js/app.js?v=46"></script>
+  <script src="js/studies.js?v=5"></script><script src="js/app.js?v=76"></script>
 </body>
 </html>

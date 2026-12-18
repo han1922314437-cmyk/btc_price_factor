@@ -5,8 +5,8 @@
 (function () {
   "use strict";
 
-  const C = { ink: "#1E293B", muted: "#64748B", research: "#3978D4", bench: "#94A3B8", risk: "#C65B5B", border: "#E2E8F0" };
-  const STATUS_COLOR = { "待研究": "#64748B", "验证中": "#3978D4", "获得支持": "#2F7D4F", "已证伪": "#C65B5B", "证据不足": "#B45309" };
+  const C = { ink: "#1E293B", muted: "#64748B", research: "#18181B", bench: "#A1A1AA", risk: "#B91C1C", border: "#E2E8F0" };
+  const STATUS_COLOR = { "待研究": "#71717A", "验证中": "#18181B", "获得支持": "#15803D", "已证伪": "#B91C1C", "证据不足": "#B45309" };
   const ACCOUNT_LABEL = { "100000": "$100K", "500000": "$500K", "1000000": "$1M" };
   const SAMPLE_KEY = { dev: "开发集", val: "验证集" };
   const SAMPLE_LABEL = { dev: "开发集 2015–2019", val: "验证集 2020–2022" };
@@ -99,7 +99,7 @@
       // 有效前沿：只连接真实的非支配点，不拟合、不插值
       series.push({ name: "有效前沿（Pareto 非支配）", type: "line", data: front.map(function (p) { return { value: [p.x * 100, p.y * 100], cand: p }; }),
         symbol: "circle", symbolSize: 5, z: 6,
-        lineStyle: { color: "#39917A", type: "dashed", width: 1.5 }, itemStyle: { color: "#39917A" } });
+        lineStyle: { color: "#71717A", type: "dashed", width: 1.5 }, itemStyle: { color: "#71717A" } });
     }
     return {
       animation: false,
@@ -301,24 +301,27 @@
       const color = isBench ? C.bench : C.research;
       const usd = function (arr) { return arr.map(function (v) { return v == null ? null : Math.round(v * cap); }); };
       const pctArr = function (arr, neg) { return arr.map(function (v) { return v == null ? null : +((neg ? -v : v) * 100).toFixed(2); }); };
-      const axis = { type: "category", data: pj.dates, boundaryGap: false, axisLabel: { color: C.muted, hideOverlap: true },
+      const axis = { type: "time", min: pj.dates[0], max: pj.dates.at(-1), minInterval: ChartAxes.day, axisLabel: { formatter: ChartAxes.timeLabels, color: C.muted, hideOverlap: true },
         axisLine: { lineStyle: { color: C.border } }, axisPointer: { snap: true } };
-      const grid = { left: 64, right: 16, top: 14, bottom: 8 };
+      const grid = { left: 78, right: 16, top: 14, bottom: 8 };
       const tipAxis = { trigger: "axis", confine: true, axisPointer: { type: "line" } };
       const dz = [{ type: "inside", xAxisIndex: 0, filterMode: "none" }];
       const zr = zoomRange(st.ds);
       const dzWithSlider = dz.concat([{ type: "slider", xAxisIndex: 0, height: 18, bottom: 0, filterMode: "none", borderColor: C.border, textStyle: { color: C.muted } }]);
       const base = function (extraSeries, yfmt, yname, extra) {
         return Object.assign({
-          animation: false, grid: grid, tooltip: tipAxis, xAxis: axis,
+          animation: false, useUTC: true, grid: grid, tooltip: tipAxis, xAxis: axis,
           yAxis: { type: "value", axisLabel: { color: C.muted, formatter: yfmt }, splitLine: { lineStyle: { color: C.border } }, name: yname, nameTextStyle: { color: C.muted, fontSize: 11 } },
-          dataZoom: dz, series: extraSeries,
+          dataZoom: dz, series: extraSeries.map(series => ({ ...series,
+            data: series.data.map((value, i) => [Date.parse(pj.dates[i]), value]),
+            encode: { x: 0, y: 1, tooltip: [1] }
+          })),
         }, extra || {});
       };
       // 1. 账户净值
       const eqSeries = [{ name: PATH_LABEL[pathSel], type: "line", showSymbol: false, data: usd(s.eq), lineStyle: { color: color, width: 1.6 }, itemStyle: { color: color } }];
       if (pathSel !== "B1") eqSeries.push({ name: PATH_LABEL.B1, type: "line", showSymbol: false, data: usd(b1.eq), lineStyle: { color: C.bench, width: 1.2, type: "dashed" }, itemStyle: { color: C.bench } });
-      charts[0].setOption(base(eqSeries, function (v) { return "$" + (v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : (v / 1e3).toFixed(0) + "K"); }, "USD"), true);
+      charts[0].setOption(base(eqSeries, ChartAxes.money, "美元"), true);
       // 2. BTC 仓位
       charts[1].setOption(base([{ name: PATH_LABEL[pathSel] + " BTC 仓位", type: "line", step: "end", showSymbol: false, data: pctArr(s.frac, false),
         lineStyle: { color: color, width: 1.2 }, areaStyle: { color: color, opacity: 0.12 }, itemStyle: { color: color } }],
@@ -331,7 +334,7 @@
           label: { formatter: "D_a −" + Math.round(da) + "%", color: C.risk, fontSize: 11 }, data: [{ yAxis: -da }] } }],
         function (v) { return v + "%"; }, "回撤", { yAxis: { type: "value", max: 0, axisLabel: { color: C.muted, formatter: "{value}%" }, splitLine: { lineStyle: { color: C.border } } } }), true);
       // 底部图加滑块，其余图通过 connect 同步缩放
-      charts[2].setOption({ dataZoom: dzWithSlider, grid: { left: 64, right: 16, top: 14, bottom: 34 } });
+      charts[2].setOption({ dataZoom: dzWithSlider, grid: { left: 78, right: 16, top: 14, bottom: 34 } });
       // 只在切换数据集时重置缩放，调整参数时保留用户当前的缩放位置
       if (lastZoomDs !== st.ds) {
         charts[0].dispatchAction({ type: "dataZoom", startValue: pj.dates[zr.start], endValue: pj.dates[zr.end] });

@@ -3,24 +3,46 @@
 (function () {
   const RANGE_MONTHS = { "1m": 1, "3m": 3, "6m": 6, "1y": 12, "3y": 36 };
   const COLOR = {
-    price: "#D3912F",
-    liquidity: "#3978D4",
-    onchain: "#39917A",
-    cex: "#B84A6B",
-    technical: "#8D7BB8",
+    price: "#E8780A",
+    liquidity: "#52525B",
+    onchain: "#52525B",
+    cex: "#52525B",
+    technical: "#52525B",
   };
+
+  // 全站 ECharts 提示框统一为白底、细边框、小圆角（shadcn 风格）；各图表自带的 tooltip 配置只补缺省，不覆盖。
+  if (window.echarts && !window.echarts.__nova) {
+    const init = window.echarts.init;
+    window.echarts.init = function () {
+      const chart = init.apply(this, arguments);
+      const set = chart.setOption;
+      chart.setOption = function (opt) {
+        for (const key of ["xAxis", "yAxis"]) {
+          const axis = opt?.[key];
+          for (const item of (Array.isArray(axis) ? axis : axis ? [axis] : [])) {
+            item.axisTick = { ...item.axisTick, show: false };
+            item.axisLabel = { ...item.axisLabel, color: ChartAxes.ink, fontSize: 11, hideOverlap: true };
+            if (item.splitLine) item.splitLine.lineStyle = { ...item.splitLine.lineStyle, color: ChartAxes.grid, type: "dashed" };
+          }
+        }
+        const t = opt && opt.tooltip;
+        if (t && !Array.isArray(t)) {
+          opt.tooltip = Object.assign({
+            backgroundColor: "#FFFFFF", borderColor: "#E4E4E7", borderWidth: 1, padding: 10,
+            textStyle: { color: "#18181B", fontSize: 12 },
+            extraCssText: "box-shadow:0 4px 12px rgba(24,24,27,.12);border-radius:8px;",
+          }, t);
+        }
+        return set.apply(this, arguments);
+      };
+      return chart;
+    };
+    window.echarts.__nova = true;
+  }
 
   let priceChart = null;
   let detailChart = null;
-  // log：当前是否对数轴；logTouched：用户是否手动切换过（手动后不再随区间自动改变）
-  let priceState = { points: [], range: "all", log: false, logTouched: false };
-
-  function syncLogButton() {
-    const b = document.querySelector("#log-toggle");
-    if (!b) return;
-    b.setAttribute("aria-pressed", priceState.log ? "true" : "false");
-    b.textContent = "对数轴：" + (priceState.log ? "开" : "关");
-  }
+  let pricePoints = [];
 
   function hasEcharts() {
     return typeof window.echarts !== "undefined";
@@ -58,16 +80,8 @@
         axisLabel: { color: "#64748B", hideOverlap: true },
         axisLine: { lineStyle: { color: "#E2E8F0" } },
       },
-      yAxis: opts.log
-        ? { type: "log", axisLabel: { color: "#64748B" }, splitLine: { lineStyle: { color: "#E2E8F0" } } }
-        : {
-          type: "value",
-          // 线性模式贴合真实数据范围，不从 0 开始，避免大量空白
-          min: "dataMin",
-          max: "dataMax",
-          axisLabel: { color: "#64748B" },
-          splitLine: { lineStyle: { color: "#E2E8F0" } },
-        },
+      yAxis: { type: "value", scale: true, axisLabel: { formatter: ChartAxes.money },
+        splitLine: { show: true } },
       series: [{
         type: "line",
         showSymbol: false,
@@ -105,134 +119,95 @@
     return chart;
   }
 
-  function renderPriceChart() {
-    const el = document.querySelector("#price-chart");
+  function showPriceWindow(start, end) {
+    const first = pricePoints[start], last = pricePoints[end];
+    if (!first || !last) return;
+    const days = pricePoints.slice(start, end + 1).map(p => p[0]);
+    const labels = new Set(ChartAxes.dateTicks(days, priceChart.getWidth() < 600 ? 4 : 7));
+    priceChart.setOption({ xAxis: { axisLabel: { interval: (_, d) => labels.has(d), formatter: d => ChartAxes.dateLabel(d, days.length) } } });
     const info = document.querySelector("#price-info");
-    if (!el) return;
-    const pts = filterRange(priceState.points, priceState.range);
-    if (!pts.length) {
-      message(el, "等待价格数据");
-      if (info) info.textContent = "";
-      return;
-    }
-    if (priceChart) { priceChart.dispose(); priceChart = null; }
-    priceChart = draw(el, baseOption(pts, { color: COLOR.price, log: priceState.log }));
-    if (info) {
-      const first = pts[0][1];
-      const last = pts[pts.length - 1][1];
-      info.textContent = coverageText(pts);
-      if (first > 0 && last != null) {
-        const change = (last / first - 1) * 100;
-        info.textContent += "　区间涨跌 " + (change > 0 ? "+" : "") + change.toFixed(2) + "%";
-      }
+    info.textContent = coverageText([first, last]);
+    if (first[1] > 0 && Number.isFinite(last[1])) {
+      const change = (last[1] / first[1] - 1) * 100;
+      info.textContent += "　区间涨跌 " + (change > 0 ? "+" : "") + change.toFixed(2) + "%";
     }
   }
 
-  function setActiveRange(range) {
-    const sel = document.querySelector("#range-select");
-    if (sel && sel.value !== range) sel.value = range;
+  function setPriceRange(range) {
+    if (!priceChart || !pricePoints.length) return;
+    const start = pricePoints.length - filterRange(pricePoints, range).length;
+    const end = pricePoints.length - 1;
+    priceChart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, startValue: start, endValue: end }, { silent: true });
+    showPriceWindow(start, end);
+  }
+
+  let detailRequest = 0;
+  let detailElement = null;
+
+  async function renderDetailChart(el, points, factor, dimension, price, mode) {
+    const request = ++detailRequest;
+    if (!el) return;
+    if (detailElement !== el || !points?.length) {
+      detailChart?.dispose();
+      detailChart = null;
+      detailElement = null;
+    }
+    if (!points?.length) {
+      message(el, "等待历史数据");
+      return;
+    }
+    try {
+      const { mount } = await import("./detail-chart.bundle.js?v=47");
+      if (request !== detailRequest || !el.isConnected) return;
+      if (!detailChart) {
+        detailChart = mount(el);
+        detailElement = el;
+      }
+      detailChart.render({ points, price, factor, mode, color: COLOR[dimension] || COLOR.price,
+        format: window.Components.formatValue });
+    } catch (error) {
+      if (request === detailRequest && el.isConnected) {
+        console.error("指标历史图加载失败", error);
+        message(el, "历史图加载失败，请刷新重试");
+      }
+    }
   }
 
   window.Charts = {
     initPrice: function (points) {
-      priceState.points = points || [];
-      renderPriceChart();
-    },
-    setPriceRange: function (range) {
-      priceState.range = range;
-      // 跨度长的"全部"默认对数轴；用户手动切换过则保持其选择
-      if (!priceState.logTouched) priceState.log = range === "all";
-      syncLogButton();
-      setActiveRange(range);
-      renderPriceChart();
-    },
-    setPriceLog: function (flag) {
-      priceState.log = !!flag;
-      priceState.logTouched = true;
-      syncLogButton();
-      renderPriceChart();
-    },
-    renderFactor: function (el, points, factor, dimension) {
-      if (!el) return;
-      if (!points || !points.length) {
-        message(el, "等待历史数据");
+      const el = document.querySelector("#price-chart");
+      const rows = new Map(points || []);
+      const dates = [...rows.keys()].sort();
+      pricePoints = ChartAxes.calendar(dates[0], dates.at(-1)).map(date => [date, rows.get(date) ?? null]);
+      if (priceChart) { priceChart.dispose(); priceChart = null; }
+      if (!pricePoints.length) {
+        message(el, "等待价格数据");
+        document.querySelector("#price-info").textContent = "";
         return;
       }
-      const thresholds = (factor.thresholds || []).map(function (t) {
-        return { value: t.value, label: String(t.value) };
+      const option = baseOption(pricePoints, { color: COLOR.price });
+      option.grid.bottom = 48;
+      option.dataZoom = [
+        { type: "inside", xAxisIndex: 0, zoomOnMouseWheel: true, moveOnMouseMove: true, minValueSpan: 1 },
+        { type: "slider", xAxisIndex: 0, bottom: 5, height: 22, brushSelect: false, minValueSpan: 1 },
+      ];
+      priceChart = draw(el, option);
+      if (!priceChart) return;
+      setPriceRange("1y");
+      priceChart.on("datazoom", function () {
+        const zoom = priceChart.getOption().dataZoom[0];
+        const max = pricePoints.length - 1;
+        const start = Math.round(zoom.start * max / 100);
+        const end = Math.round(zoom.end * max / 100);
+        showPriceWindow(start, end);
       });
-      if (priceChart) { /* 价格图独立，不受影响 */ }
-      const option = baseOption(points, {
-        color: COLOR[dimension] || COLOR.price,
-        log: false,
-        thresholds: thresholds,
-      });
-      if (factor.id === "long_liquidation_intensity") {
-        Object.assign(option.series[0], {type:"bar", name:"多头强平强度", barMaxWidth:36,
-          tooltip:{valueFormatter:v => v == null ? "缺数" : v.toFixed(4)+"%"}});
-        Object.assign(option.yAxis, {min:0, max:undefined, axisLabel:{formatter:"{value}%"}});
-      }
-      detailChart = draw(el, option);
     },
-    // 价格对照：以因子的观测日为横轴，价格只取同一天的值（精确对齐，缺失断开，不插值）
-    renderOverlay: function (el, pricePts, factorPts, factor, dimension, mode) {
-      if (!el) return;
-      if (!factorPts || !factorPts.length) { message(el, "等待历史数据"); return; }
-      if (!pricePts || !pricePts.length) { message(el, "价格序列暂不可用"); return; }
-      const priceMap = {};
-      pricePts.forEach(function (p) { priceMap[p[0]] = p[1]; });
-      const dates = factorPts.map(function (p) { return p[0]; });
-      const priceVals = dates.map(function (d) { return priceMap[d] === undefined ? null : priceMap[d]; });
-      const factorVals = factorPts.map(function (p) { return p[1]; });
-      const positive = priceVals.filter(v => Number.isFinite(v) && v > 0);
-      const logarithmic = positive.length > 0 && Math.max(...positive) / Math.min(...positive) >= 10;
-      const sameYear = dates[0].slice(0, 4) === dates[dates.length - 1].slice(0, 4);
-      const priceLabel = "BTC 价格（USD）";
-      const option = {
-        animation: false,
-        grid: { left: 12, right: 18, top: 48, bottom: 12, containLabel: true },
-        legend: { top: 0, textStyle: { color: "#475569" } },
-        tooltip: { trigger: "axis", confine: true },
-        xAxis: {
-          type: "category", boundaryGap: false,
-          data: dates,
-          axisLabel: { color: "#64748B", hideOverlap: true,
-            formatter: d => sameYear ? d.slice(5) : d },
-          axisTick: { show: false },
-          axisLine: { lineStyle: { color: "#CBD5E1" } },
-        },
-        yAxis: [
-          { type: logarithmic ? "log" : "value", scale: true, splitNumber: 4,
-            name: logarithmic ? "USD · 对数" : "USD", nameTextStyle: { color: "#64748B" },
-            axisLabel: { color: "#64748B", formatter: v => v.toLocaleString("en-US") },
-            splitLine: { lineStyle: { color: "#E2E8F0", type: "dashed" } } },
-          { type: "value", name: factor.name_zh, min: "dataMin", max: "dataMax",
-            nameTextStyle: { color: "#64748B" }, axisLabel: { color: "#64748B" }, splitLine: { show: false } },
-        ],
-        series: [
-          { name: priceLabel, tooltip: { valueFormatter: v => v == null ? "缺数" : v.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " USD" }, type: "line", yAxisIndex: 0, showSymbol: false, connectNulls: false,
-            data: priceVals, lineStyle: { color: COLOR.price, width: 2.3 }, itemStyle: { color: COLOR.price } },
-          { name: factor.name_zh, type: "line", yAxisIndex: 1, showSymbol: false, connectNulls: false,
-            data: factorVals, lineStyle: { color: COLOR[dimension] || COLOR.price, width: 1.5 },
-            itemStyle: { color: COLOR[dimension] || COLOR.price },
-            // 与上方历史走势一致：同样标出 factors.json 中的参考阈值
-            markLine: (factor.thresholds && factor.thresholds.length) ? {
-              symbol: "none", silent: true,
-              lineStyle: { color: "#94A3B8", type: "dashed" },
-              label: { color: "#64748B", fontSize: 11 },
-              data: factor.thresholds.map(function (t) { return { yAxis: t.value, name: String(t.value) }; }),
-            } : undefined },
-        ],
-      };
-      // 显示方式：两者都看（默认）/ 仅 BTC / 仅指标（指标单独使用自己的纵轴，读数更清楚）
-      if (mode === "btc") {
-        option.yAxis = [option.yAxis[0]];
-        option.series = [option.series[0]];
-      } else if (mode === "factor") {
-        option.yAxis = [option.yAxis[1]];
-        option.series = [Object.assign({}, option.series[1], { yAxisIndex: 0 })];
-      }
-      detailChart = draw(el, option);
+    setPriceRange: setPriceRange,
+    renderFactor(el, points, factor, dimension) {
+      renderDetailChart(el, points, factor, dimension, [], "factor");
+    },
+    renderOverlay(el, price, points, factor, dimension, mode) {
+      renderDetailChart(el, points, factor, dimension, price, mode);
     },
     // 卡片迷你图：近1年真实序列的 SVG 折线；缺失点断开，不插值，不模拟
     spark: function (el, points, color) {
@@ -245,12 +220,13 @@
       const min = Math.min.apply(null, vals);
       const max = Math.max.apply(null, vals);
       const span = max - min || 1;
-      const n = raw.length;
+      const firstDay = Date.parse(raw[0][0]);
+      const duration = Math.max(1, Date.parse(raw.at(-1)[0]) - firstDay);
       let d = "";
       let pen = false;
-      raw.forEach(function (p, i) {
+      raw.forEach(function (p) {
         if (p[1] == null) { pen = false; return; }
-        const x = (i / Math.max(n - 1, 1)) * w;
+        const x = (Date.parse(p[0]) - firstDay) / duration * w;
         const y = h - 2 - ((p[1] - min) / span) * (h - 4);
         d += (pen ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
         pen = true;
@@ -259,11 +235,12 @@
         + '<path d="' + d + '" fill="none" stroke="' + (COLOR[color] || COLOR.price) + '" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
     },
     disposeDetail: function () {
+      ++detailRequest;
+      detailElement = null;
       if (detailChart) detailChart.dispose();
       detailChart = null;
     },
     resize: function () {
-      if (detailChart) detailChart.resize();
       if (priceChart) priceChart.resize();
     },
   };

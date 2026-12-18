@@ -1,0 +1,19 @@
+.study-chart{margin-top:12px;font-variant-numeric:tabular-nums}
+.study-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.study-axis b{color:var(--text)}
+.study-lane{display:grid;grid-template-columns:1fr auto;align-items:center;padding:6px 0;font-size:12px}
+.study-lane svg{grid-column:1/-1;width:100%;height:58px;background:linear-gradient(#f6f8fb,#fff);cursor:crosshair}
+
+.study-card{padding:18px 22px;margin:12px 0}
+.study-card summary{cursor:pointer}
+.study-card h2{font-size:19px;margin:8px 0}
+.study-card small,.study-card summary span,.study-status{color:var(--muted)}
+.study-card summary strong{display:block;color:#285ea8;font-size:13px;margin-top:8px}
+.study-card[open] summary strong{display:none}
+.study-card section{border-top:1px solid var(--border);margin-top:14px}
+.study-card a{overflow-wrap:anywhere}
+
+.study-report-link{display:block;text-decoration:none;color:inherit}
+.study-report-link strong{color:#285ea8}
+#cryptoquant-report .chart-box{height:auto}
+#cryptoquant-report .chart-reading{margin-top:18px}

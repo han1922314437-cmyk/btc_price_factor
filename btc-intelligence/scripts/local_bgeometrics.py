@@ -4,7 +4,7 @@
 - Key 必须从环境变量 BGEOMETRICS_TOKEN 读取，只在本机使用。
 - 输出目录已在 .gitignore 中，不会进入仓库、数据分支或 GitHub Pages。
 - 在 GitHub Actions（GITHUB_ACTIONS 存在）中直接拒绝运行，防止同一 Key 跨系统使用。
-- 每次运行约 7 次请求（免费层每天 15 次），每天只运行一次。
+- 每次运行约 10 次 BGeometrics 请求（免费层每天 15 次），每天只运行一次。
 - 全网算力来自 mempool.space，单位换算为 EH/s（H/s ÷ 1e18）。
 - mempool.space 数据条款待确认，因此本脚本只写入本机私有目录。
 
@@ -36,8 +36,8 @@ NOTICE = "仅本机私有数据：第三方原始数值，未获授权，禁止�
 
 # 页面上的因子 id -> (单位, 是否保存历史序列)
 RAW_FACTORS = {
-    "mvrv": "ratio", "sopr": "ratio", "puell": "ratio", "sth_mvrv": "ratio",
-    "lth_supply": "btc",
+    "realized_price": "usd", "mvrv": "ratio", "sopr": "ratio", "puell": "ratio", "sth_mvrv": "ratio",
+    "lth_supply": "btc", "supply_in_loss": "percent", "seller_exhaustion": "coefficient",
 }
 
 
@@ -68,13 +68,22 @@ def main():
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     latest, series_out = {}, {}
 
+    circulating = None
     rate_limited = False
     for fid, unit in RAW_FACTORS.items():
         if rate_limited:
             print(f"  ! {fid}: 已限流，本次不再请求（保留旧的本机值）")
             continue
         try:
-            pts = fetch_series(fid)
+            if fid in ("supply_in_loss", "seller_exhaustion") and circulating is None:
+                circulating = fetch_series("circulating_btc")
+            if fid == "supply_in_loss":
+                pts = derived.supply_in_loss_percent(fetch_series("loss_btc"), circulating)
+            elif fid == "seller_exhaustion":
+                price = load_json(os.path.join(PUBLIC, "data", "series", "price.json")) or {}
+                pts = derived.seller_exhaustion_series(fetch_series("profit_btc"), circulating, price.get("points", []))
+            else:
+                pts = fetch_series(fid)
         except ProviderError as e:
             print(f"  ! {fid}: {e}（保留旧的本机值）")
             rate_limited = rate_limited or "429" in str(e)
@@ -85,6 +94,10 @@ def main():
         d, v = pts[-1]
         latest[fid] = {"value": round(v, 6), "observation_at": d, "fetched_at": now}
         series_out[fid] = {"unit": unit, "points": pts}
+        if fid == "mvrv":
+            duration = derived.duration_below_rp_series(pts)
+            latest["duration_below_rp"] = {"value": duration[-1][1], "observation_at": d, "fetched_at": now}
+            series_out["duration_below_rp"] = {"unit": "days", "points": duration}
         print(f"  {fid:12} {v:.4f}  ({d}, {len(pts)} 条)")
 
     # 全网算力（mempool.space，本机私有，条款待确认）：当前值，单位 EH/s（H/s ÷ 1e18）
@@ -95,6 +108,11 @@ def main():
             ehs = hs / 1e18
             latest["hashrate"] = {"value": round(ehs, 2), "observation_at": d, "fetched_at": now}
             series_out["hashrate"] = {"unit": "eh_s", "points": [(day, round(v / 1e18, 2)) for day, v in hr]}
+            ribbons = derived.hash_ribbons_series(series_out["hashrate"]["points"], now[:10])
+            if ribbons:
+                day, spread, _, _ = ribbons[-1]
+                latest["hash_ribbons"] = {"value": spread, "observation_at": day, "fetched_at": now, "source_id": "mempool-local"}
+                series_out["hash_ribbons"] = {"unit": "percent", "points": ribbons}
             print(f"  {'hashrate':12} {ehs:.1f} EH/s  ({d}, {len(hr)} 条)")
     except ProviderError as e:
         print(f"  ! mempool 算力: {e}（保留旧的本机值）")

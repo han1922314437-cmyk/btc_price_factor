@@ -4,6 +4,7 @@
   "threshold_version": "1.0",
   "reference_checked_at": null,
   "note_zh": "唯一来源。前端卡片、图表与解释文案均从本文件读取，禁止在 JS 中硬编码阈值。阈值只读，不提供用户设置。thresholds 为空数组表示无固定阈值，不填 0 占位。source_candidates 为候选来源，未经阶段0实测确认前，不得显示为已接入。",
+  "dashboard_factor_ids": ["supply_in_loss", "sopr", "seller_exhaustion", "hash_ribbons", "oi_market_cap_ratio", "long_liquidation_intensity", "spot_cvd", "mvrv", "realized_price", "duration_below_rp", "mayer_multiple"],
   "dimensions": [
     {
       "id": "liquidity",
@@ -17,10 +18,10 @@
     },
     {
       "id": "onchain",
-      "name_zh": "链上",
+      "name_zh": "链上与估值",
       "order": 2,
-      "name_en": "On-chain",
-      "framework_title_zh": "链上",
+      "name_en": "On-chain & Valuation",
+      "framework_title_zh": "链上与估值",
       "core_zh": "内部经济状态",
       "question_zh": "持有者的盈亏、筹码结构与出清程度如何？",
       "limitation_zh": "链上数据反映账本上的行为，无法识别持有者身份，也无法直接判断买卖意图。"
@@ -163,13 +164,13 @@
     },
     {
       "id": "real_yield_10y",
-      "name_zh": "美国10年期实际利率",
+      "name_zh": "美国10年期国债实际收益率",
       "name_en": "US 10Y Real Yield",
       "dimension": "liquidity",
       "priority": "P0",
       "unit": "percent",
       "frequency": "daily",
-      "definition_zh": "美国10年期通胀保值国债收益率。",
+      "definition_zh": "今天买入美国通胀保值国债并持有约 10 年，扣除通胀后，每年大约能获得多少回报？",
       "formula": "FRED DFII10",
       "thresholds": [],
       "related_factors": [
@@ -194,11 +195,11 @@
             "frequency": "日"
           }
         ],
-        "plain_zh": "扣除通胀后的长期无风险利率。实际利率上升，通常对不产生利息的资产不利。"
+        "plain_zh": "数值高于零，表示报价对应正的实际回报。低于零，表示回报赶不上通胀。"
       },
       "reader_guide": {
-        "calculation": "读取美国 10 年期通胀保值国债的市场收益率。这个报价衡量扣除通胀影响后的收益水平。",
-        "use": "看持有其他资产的机会成本。实际利率升高时，投资者持有这类国债能获得更高的实际收益。"
+        "calculation": "美国财政部根据通胀保值国债的市场报价，估算统一的 10 年期限收益率。例如，读数为 2%，表示市场报价对应的年化实际回报约为 2%。",
+        "use": "当这条线上升，新买入国债能获得的实际收益也随之提高。持有 BTC 时放弃的这份利息回报就更高了。"
       }
     },
     {
@@ -237,7 +238,7 @@
         "plain_zh": "美元对一篮子主要贸易伙伴货币的相对强弱。美元走强，通常对风险资产构成压力。"
       },
       "reader_guide": {
-        "calculation": "把美元对多个贸易伙伴货币的汇率合在一起，贸易往来越多的伙伴权重越大。页面读取这个指数。",
+        "calculation": "美联储把美元对多个贸易伙伴货币的汇率变化加权平均。美国与某个伙伴的贸易越多，该伙伴货币的权重通常就越大。按美联储 2026 年 2 月 2 日公布的权重，欧元区（欧元）占 21.01%，墨西哥（比索）占 14.80%，加拿大（加元）占 12.77%，中国大陆（人民币）占 10.89%。这四项合计约占 59.47%。",
         "use": "指数上升，表示美元对这组货币整体走强。判断强弱要比较两个日期，指数点数本身并非涨幅。"
       }
     },
@@ -352,14 +353,14 @@
     {
       "id": "mvrv",
       "percentile": true,
-      "name_zh": "市值与实现市值比率",
+      "name_zh": "MVRV — 成本倍数",
       "name_en": "MVRV",
       "dimension": "onchain",
       "priority": "P0",
       "unit": "ratio",
       "frequency": "daily",
-      "definition_zh": "市场市值与实现市值的比率。",
-      "formula": "market_cap_usd / realized_cap_usd",
+      "definition_zh": "当前价格是市场历史成本的多少倍。",
+      "formula": "MVRV = BTC 当前价格 ÷ BTC 实现价格",
       "thresholds": [
         {
           "value": 1.0,
@@ -403,26 +404,138 @@
       ],
       "status_zh": "BGeometrics 已测试可达（HTTP 200），最新数据日 2026-12-07，较今日滞后约 7 天；授权与 D2 决策待定，未接入。",
       "formula_display": {
-        "latex": "\\mathrm{MVRV}_t=\\frac{\\mathrm{MC}_t}{\\mathrm{RC}_t}",
+        "latex": "\\mathit{MVRV}=\\frac{BTC\\,\\text{当前价格}}{BTC\\,\\text{实现价格}}",
         "variables": [
           {
-            "symbol": "MC_t",
-            "meaning": "第 t 日的市值（流通量 × 价格）",
+            "symbol": "BTC\\,\\text{当前价格}",
+            "meaning": "该观测日的 BTC 市场价格（美元/枚）",
             "source": "供应商（BGeometrics，本机私有）",
             "frequency": "日"
           },
           {
-            "symbol": "RC_t",
-            "meaning": "实现市值：每枚币按最后一次移动时的价格计价后加总",
+            "symbol": "BTC\\,\\text{实现价格}",
+            "meaning": "该观测日的实现市值除以流通 BTC 数量（美元/枚）",
             "source": "供应商（BGeometrics，本机私有）",
             "frequency": "日"
           }
         ],
-        "plain_zh": "当前市值是已实现成本的多少倍。明显高于 1 表示多数持有者处于浮盈状态。"
+        "plain_zh": "把实现价格看作每枚 BTC 的估算成本。MVRV 等于 1，表示现价刚好等于这份成本。等于 1.5，表示高出 50%。等于 0.8，表示低了 20%。"
       },
       "reader_guide": {
-        "calculation": "先把每枚币按今天的价格估值，再把同一批币按各自上次在链上移动时的价格估值，用前一个总额除以后一个。",
-        "use": "例如 1.5 倍，表示当前总估值比这份链上成本估算高 50%。它衡量整体浮盈空间，单个钱包的买入价可能不同。"
+        "calculation": "用看板同一天的 BTC 日收盘价除以实现价格。实现价格由各枚币上次链上转账时的价格估算。",
+        "use": "当前价格是市场历史成本的多少倍。例如 1.5 倍，表示当前总估值比这份链上成本估算高 50%。它衡量整体浮盈空间，单个钱包的买入价可能不同。"
+      }
+    },
+    {
+      "id": "realized_price",
+      "name_zh": "Realized Price — 全网链上平均成本价",
+      "name_en": "Realized Price",
+      "dimension": "onchain",
+      "priority": "P0",
+      "unit": "usd",
+      "frequency": "daily",
+      "definition_zh": "按每笔 BTC 上次链上移动时的价格估算的全网平均成本。",
+      "formula": "实现市值（美元）÷ 流通供应量（BTC）",
+      "thresholds": [],
+      "related_factors": [
+        "mvrv",
+        "duration_below_rp"
+      ],
+      "redundancy_group": "holder_profitability",
+      "source_candidates": [
+        {
+          "source_id": "bgeometrics",
+          "series": "realized-price · realizedPrice"
+        }
+      ],
+      "limitations_zh": "钱包之间的转账也会更新估值，因此实现价格只能近似反映持币成本。",
+      "reader_guide": {
+        "calculation": "每笔 BTC 按上次链上移动时的价格估值，将这些估值加起来，再除以流通 BTC 总数。\n举个例子：两枚 BTC 上次移动时分别值 3 万和 5 万美元，它们的实现价格就是每枚 4 万美元。",
+        "use": "把 BTC 现价和这条成本线对照，可以看全网筹码整体处于浮盈还是浮亏。要看这一轮有多少天低于这条线，可查看「低于实现价格的累计天数」。"
+      }
+    },
+    {
+      "id": "duration_below_rp",
+      "name_zh": "低于实现价格的累计天数",
+      "name_en": "Duration Below RP",
+      "dimension": "onchain",
+      "priority": "P1",
+      "unit": "days",
+      "frequency": "daily",
+      "definition_zh": "本轮 BTC 日收盘价低于实现价格的累计天数。",
+      "formula": "同日 BTC 收盘价低于实现价格时加 1。连续第 30 天收在实现价格之上时，当天归零。",
+      "thresholds": [],
+      "related_factors": [
+        "mvrv",
+        "supply_in_loss"
+      ],
+      "redundancy_group": "holder_profitability",
+      "source_candidates": [
+        {
+          "source_id": "bgeometrics",
+          "series": "mvrv"
+        }
+      ],
+      "limitations_zh": "样本开始或数据中断后，须先观察到连续 30 天高于实现价格，才能确认下一轮起点。",
+      "reader_guide": {
+        "calculation": "从 BTC 首次收盘跌破实现价格开始，只累计收盘价低于实现价格的日子。连续 30 天收在实现价格上方，这一轮才结束，计数归零。刚好相等的日子不计入任何一边，也会打断连续站上的天数。",
+        "use": "比如先跌破 10 天，回到线上 5 天，又跌破 3 天，这一轮就累计了 13 天。用它可以比较不同轮次中，BTC 在市场平均成本线下待了多久。"
+      }
+    },
+    {
+      "id": "mayer_multiple",
+      "name_zh": "梅耶倍数",
+      "name_en": "Mayer Multiple",
+      "dimension": "onchain",
+      "priority": "P0",
+      "unit": "ratio",
+      "frequency": "daily",
+      "definition_zh": "现价与200日移动均线的比率。卡片同时展示 200 日均线价格。",
+      "formula": "close_t / MA200D",
+      "thresholds": [
+        {
+          "value": 1.0,
+          "unit": "ratio",
+          "type": "math_direction",
+          "operator": "reference",
+          "rationale_zh": "价格与200日均线相等。",
+          "reference": "公式定义",
+          "validation": "与 MA200D 直接冗余"
+        }
+      ],
+      "related_factors": [
+        "ma_200d",
+        "ma_200w"
+      ],
+      "redundancy_group": "price_derived",
+      "source_candidates": [
+        {
+          "source_id": "coinbase",
+          "series": "BTC-USD daily candles"
+        }
+      ],
+      "limitations_zh": "依赖 MA200D（P1 指标，但需内部计算）。",
+      "formula_display": {
+        "latex": "M_t=\\frac{P_t}{\\mathrm{MA}_{200D,t}}",
+        "variables": [
+          {
+            "symbol": "P_t",
+            "meaning": "第 t 日收盘价",
+            "source": "Coinbase BTC-USD",
+            "frequency": "日"
+          },
+          {
+            "symbol": "\\mathrm{MA}_{200D,t}",
+            "meaning": "最近 200 个交易日的收盘价算术均值",
+            "source": "本机计算",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "现价是 200 日均线的多少倍。数值越高，说明短期涨幅相对于中期平均水平越大。"
+      },
+      "reader_guide": {
+        "calculation": "用 BTC 当日收盘价除以最近 200 天的平均收盘价，就得到梅耶倍数。把每天算出的这个平均价连起来，就是 200 日均线。\n200 日均线是股票等金融市场广泛使用的长期趋势指标。",
+        "use": "判断 BTC 当前价格相对于长期趋势是偏高还是偏低。1 倍代表处于正常均线水平，1.2 倍代表高出 20%，0.8 倍代表低于 20%。倍数越高，市场越可能过热；倍数越低，市场越可能低迷。"
       }
     },
     {
@@ -508,8 +621,72 @@
       },
       "percentile": true,
       "reader_guide": {
-        "calculation": "只选币龄较短的 BTC，比较它们按现价计算的总价值和按上次链上移动价格估算的成本。币龄分组沿用数据商定义。",
+        "calculation": "距上次链上移动不足 155 天的 BTC 归入短期组。把这组币按现价计算的总价值，除以按各自上次移动价格估算的总成本，就得到短期持有者 MVRV。\n为什么选 155 天？Glassnode 研究发现，刚移动过的币更容易再次移动。随着币龄增加，这个概率先降得快，后来逐渐趋稳；在当时研究的六个观察窗口中，分界都落在 155 天。",
         "use": "例如 0.9 倍，表示这组币的总价值低于估算成本约 10%。可用来观察近期持币群体承受的浮亏。"
+      }
+    },
+    {
+      "id": "supply_in_loss",
+      "name_zh": "亏损供应占比",
+      "name_en": "Percent Supply in Loss",
+      "dimension": "onchain",
+      "priority": "P0",
+      "unit": "percent",
+      "frequency": "daily",
+      "definition_zh": "按 BTC 数量统计，当前价格低于上次链上移动价格的供应占比。",
+      "formula": "同日亏损供应量（BTC）÷ 流通供应量（BTC）× 100%",
+      "thresholds": [],
+      "related_factors": [
+        "sopr",
+        "mvrv"
+      ],
+      "redundancy_group": "holder_profitability",
+      "source_candidates": [
+        {
+          "source_id": "bgeometrics",
+          "series": "supply-loss / supply-current"
+        }
+      ],
+      "limitations_zh": "链上移动价格是成本估计。自转账也会改变这个参考价。",
+      "percentile": true,
+      "reader_guide": {
+        "calculation": "把现价低于上次链上移动价格的 BTC 数量加起来，除以当天的流通 BTC 总量。\n举个例子：每 100 枚流通 BTC 中有 60 枚符合这个条件，亏损供应占比就是 60%。",
+        "use": "目前市场上有多少比例的 BTC 处于被套状态。"
+      }
+    },
+    {
+      "id": "seller_exhaustion",
+      "name_zh": "卖方衰竭指标",
+      "name_en": "Seller Exhaustion Constant",
+      "dimension": "onchain",
+      "priority": "P1",
+      "unit": "coefficient",
+      "frequency": "daily",
+      "definition_zh": "盈利供应占比与 BTC 近 30 天日波动率的乘积。",
+      "formula": "（盈利 BTC 数量 ÷ 同日流通量）× 最近 30 个日对数收益率的样本标准差（不年化）",
+      "thresholds": [],
+      "related_factors": [
+        "supply_in_loss",
+        "rv_30d",
+        "sopr"
+      ],
+      "redundancy_group": "holder_profitability",
+      "source_candidates": [
+        {
+          "source_id": "bgeometrics",
+          "series": "supply-profit / supply-current"
+        },
+        {
+          "source_id": "coinbase",
+          "series": "BTC-USD 日收盘"
+        }
+      ],
+      "limitations_zh": "本机按 ARK 指标定义计算。价格源和波动率算法可能与其他平台不同。",
+      "percentile": true,
+      "reader_guide": {
+        "title": "卖方衰竭指标｜还有多少币在赚钱？最近币价波动大吗？",
+        "calculation": "先数每 100 枚 BTC 中有多少枚账面赚钱，再把这个比例乘以最近 30 天的日波动率。比如 100 枚里有 40 枚在赚钱，日波动率是 2%，读数就是 0.40 × 0.02 = 0.008。这个小数把两个变化揉在一起，所以图下会把它们分开说。",
+        "use": "想象 BTC 已经跌了一阵。很多币现在比上次转账时便宜，这里把它叫作“被套”。如果币价每天的涨跌也在缩小，就值得观察急着卖的人是不是少了。\n\n看图时先问两句：每 100 枚币里有几枚被套？跟这段时间开始时比，币价稳下来了吗？图下会直接用当前区间的数字回答。"
       }
     },
     {
@@ -581,8 +758,9 @@
         "plain_zh": "当日被花费的币平均是赚是亏。大于 1 表示卖出者整体盈利，小于 1 表示整体亏损。"
       },
       "reader_guide": {
+        "title": "今天转账的 BTC，比上次更值钱了吗？",
         "calculation": "只看当天在链上移动的币，用它们移动时的总价值除以上一次移动时的总价值。",
-        "use": "大于 1 表示这批币合计在更高的价格上移动，小于 1 则相反。钱包之间的转账也会被统计，不能据此认定每一笔都卖出了。"
+        "use": "**当天转账的那批 BTC，跟它们各自上次转账时相比，合起来更值钱了，还是更便宜了？**\n\nSOPR 大于 1，表示它们今天的总价值高于各自上次转账时的总价值；等于 1 表示持平，小于 1 表示更低。\n举个例子：假设今天只有你转了 1 BTC。上次收到它时，1 BTC 值 5 万美元；今天你把它转到自己的另一个钱包时，1 BTC 值 6 万美元。SOPR 就是 6 万 ÷ 5 万 = 1.2。币仍在你手里，你没有卖出，也没有收到这 1 万美元差价。"
       }
     },
     {
@@ -654,8 +832,36 @@
         "plain_zh": "长期持有者在一个月内是在吸筹还是在卖出。"
       },
       "reader_guide": {
-        "calculation": "按数据商的币龄规则，把属于长期持有组的 BTC 数量加起来。与 30 天前的数量相减，可看月度变化。",
+        "calculation": "把距上次链上移动已满 155 天的 BTC 加起来，就是长期持有者供应量。用今天的数量减去 30 天前的数量，就得到 30 日净变化。\n为什么选 155 天？Glassnode 用一年以上没动的币作参照，发现币龄达到约 155 天后，再多放一天，对再次移动概率的影响已经很小。因此，一笔币即使没有发生新交易，也可以随币龄增长进入长期组。",
         "use": "看有多少币长时间没有移动。数量增加既可能来自币龄自然跨过门槛，也可能与持币行为有关，不能直接当成当天买入量。"
+      }
+    },
+    {
+      "id": "hash_ribbons",
+      "name_zh": "算力带",
+      "name_en": "Hash Ribbons",
+      "dimension": "onchain",
+      "priority": "P1",
+      "unit": "percent",
+      "frequency": "daily",
+      "definition_zh": "比较全网算力的 30 日均线和 60 日均线。",
+      "formula": "均线差幅 =（30 日平均算力 ÷ 60 日平均算力 − 1）× 100%",
+      "thresholds": [],
+      "related_factors": [
+        "hashrate",
+        "puell"
+      ],
+      "redundancy_group": "mining",
+      "source_candidates": [
+        {
+          "source_id": "mempool",
+          "series": "全网日均算力（EH/s）"
+        }
+      ],
+      "limitations_zh": "全网算力由出块情况估算，会受随机波动影响。",
+      "reader_guide": {
+        "calculation": "把最近 30 天和最近 60 天的全网日均算力分别取平均。卡片显示短均线比长均线高或低多少。\n举个例子：30 日均线为 950 EH/s，60 日均线为 1,000 EH/s，卡片显示 −5%。",
+        "use": "30 日线低于 60 日线，说明近期算力偏弱。从下方向上穿过 60 日线，表示近期算力恢复。单凭交叉无法确认矿工已经卖完或 BTC 已经见底。"
       }
     },
     {
@@ -857,17 +1063,18 @@
     },
     {
       "id": "long_liquidation_intensity",
-      "name_zh": "24 小时多头强平强度",
+      "name_zh": "多头爆仓强度（%）",
       "name_en": "24h Long Liquidation Intensity",
       "dimension": "cex",
       "priority": "P0",
       "unit": "percent",
       "frequency": "daily",
-      "definition_zh": "例如期初持仓 100 亿美元，一天内多头被强平 2 亿美元，强度就是 2%。它衡量被迫平仓的规模，单看这个数无法判断是否见底。",
-      "formula": "Coinalyze 当日多头强平金额 ÷ 同一合约前一日收盘持仓（均为美元） × 100%。",
+      "definition_zh": "它衡量当天多头被强制平仓的金额，相对于这份合约日初总持仓有多大。比如强度为 2%，表示日初每有 100 美元的总持仓，当天就有相当于 2 美元的多头仓位被强制平掉。\n\n**读数越高**，当天多头被迫平仓的相对规模越大。",
+      "formula": "当日多头爆仓金额 ÷ 日初总持仓金额 × 100%。",
       "reader_guide": {
-        "calculation": "Coinalyze 当日多头强平金额 ÷ 同一合约前一日收盘持仓（均为美元） × 100%。",
-        "use": "例如期初持仓 100 亿美元，一天内多头被强平 2 亿美元，强度就是 2%。它衡量被迫平仓的规模，单看这个数无法判断是否见底。"
+        "title": "多头爆仓强度（%）｜当天多头爆仓有多严重？",
+        "calculation": "当日多头爆仓金额 ÷ 日初总持仓金额 × 100%。\n\n**为什么按天看？**\n我们想比较哪一天多头爆仓更严重，所以每天从 UTC 零点开始，统计接下来 24 小时的多头爆仓金额。再除以当天开始时的合约总持仓金额，这样即使两天的市场规模不同，也能比较。CoinGlass 等数据平台也会展示 24 小时爆仓数据。这里的百分比是我们为了方便跨日比较选用的算法。",
+        "use": "它衡量当天多头被强制平仓的金额，相对于这份合约日初总持仓有多大。比如强度为 2%，表示日初每有 100 美元的总持仓，当天就有相当于 2 美元的多头仓位被强制平掉。\n\n**读数越高**，当天多头被迫平仓的相对规模越大。"
       },
       "thresholds": [],
       "leverage": true,
@@ -888,6 +1095,7 @@
       "definition_zh": "读数为 3%，表示每 100 美元 BTC 市值对应 3 美元尚未平仓的合约。持仓和市值都会改变比率，无法据此推断多空方向或账户杠杆。",
       "formula": "同一 UTC 时点的合约美元持仓 ÷ BTC 美元市值 × 100%。",
       "reader_guide": {
+        "title": "BTC 合约持仓占市值比 ｜ 统计市场上还有多大规模的合约开着",
         "calculation": "同一 UTC 时点的合约美元持仓 ÷ BTC 美元市值 × 100%。",
         "use": "读数为 3%，表示每 100 美元 BTC 市值对应 3 美元尚未平仓的合约。持仓和市值都会改变比率，无法据此推断多空方向或账户杠杆。"
       },
@@ -1050,7 +1258,7 @@
           "series": "rubik/stat/taker-volume（SPOT，BTC，日线）"
         }
       ],
-      "limitations_zh": "仅 OKX 现货成交，不代表全市场。CVD 为累计值，起点取决于接口返回的历史长度；列顺序（卖在前、买在后）需在本机核对。当日未完成的日期不计入。仅本机私有展示。",
+      "limitations_zh": "近 180 天使用 OKX 的 BTC 现货汇总。全部历史只统计 OKX BTC-USDT 现货，按 UTC 日汇总逐笔成交。两种数据的覆盖范围和累计起点不同。历史缺档处断线，下一段重新累计。仅在本机展示。",
       "connection_tests": [
         {
           "source": "OKX",
@@ -1080,8 +1288,9 @@
         "plain_zh": "现货市场主动买入与主动卖出的累计差额。上升说明主动买盘占优，下降说明卖盘占优。仅代表 OKX 现货。"
       },
       "reader_guide": {
+        "title": "现货累计成交量差｜在现货市场里，主动买入 BTC 的力量更强，还是主动卖出 BTC 的力量更强？",
         "calculation": "每天用 OKX 现货主动买入量减去主动卖出量，再把每天的差额累加。主动指一方接受对手挂出的价格立即成交。",
-        "use": "曲线向上，说明这段时间主动买入量更多；即使累计值还在零以下，买盘也可能正在增强。比较两个日期比单看绝对值更直观。"
+        "use": "在 BTC 现货市场里，一段时间内，是买家主动成交得更多，还是卖家主动成交得更多。曲线向上，说明这段时间主动买入量更多；即使累计值还在零以下，买盘也可能正在增强。比较两个日期比单看绝对值更直观。"
       }
     },
     {
@@ -1312,127 +1521,6 @@
       }
     },
     {
-      "id": "mayer_multiple",
-      "name_zh": "梅耶倍数",
-      "name_en": "Mayer Multiple",
-      "dimension": "technical",
-      "priority": "P0",
-      "unit": "ratio",
-      "frequency": "daily",
-      "definition_zh": "现价与200日移动均线的比率。卡片同时展示 200 日均线价格。",
-      "formula": "close_t / MA200D",
-      "thresholds": [
-        {
-          "value": 1.0,
-          "unit": "ratio",
-          "type": "math_direction",
-          "operator": "reference",
-          "rationale_zh": "价格与200日均线相等。",
-          "reference": "公式定义",
-          "validation": "与 MA200D 直接冗余"
-        }
-      ],
-      "related_factors": [
-        "ma_200d",
-        "ma_200w"
-      ],
-      "redundancy_group": "price_derived",
-      "source_candidates": [
-        {
-          "source_id": "coinbase",
-          "series": "BTC-USD daily candles"
-        }
-      ],
-      "limitations_zh": "依赖 MA200D（P1 指标，但需内部计算）。",
-      "formula_display": {
-        "latex": "M_t=\\frac{P_t}{\\mathrm{MA}_{200D,t}}",
-        "variables": [
-          {
-            "symbol": "P_t",
-            "meaning": "第 t 日收盘价",
-            "source": "Coinbase BTC-USD",
-            "frequency": "日"
-          },
-          {
-            "symbol": "\\mathrm{MA}_{200D,t}",
-            "meaning": "最近 200 个交易日的收盘价算术均值",
-            "source": "本机计算",
-            "frequency": "日"
-          }
-        ],
-        "plain_zh": "现价是 200 日均线的多少倍。数值越高，说明短期涨幅相对于中期平均水平越大。"
-      },
-      "reader_guide": {
-        "calculation": "用 BTC 当日收盘价除以最近 200 个日收盘价的平均值。",
-        "use": "看 BTC 现价比过去 200 天的均价高或低多少。倍数等于 1，说明现价正好在均线上；1.2 倍表示高出 20%，0.8 倍表示低了 20%。倍数离 1 越远，价格偏离均线的幅度就越大。即使不同时期的 BTC 价格相差很大，也可以用这个倍数比较各自偏离均线的程度。"
-      }
-    },
-    {
-      "id": "rsi_14",
-      "percentile": true,
-      "name_zh": "14日RSI",
-      "name_en": "RSI(14)",
-      "dimension": "technical",
-      "priority": "P0",
-      "unit": "index",
-      "frequency": "daily",
-      "definition_zh": "Wilder 平滑的14日相对强弱指数。",
-      "formula": "RSI = 100 - 100 / (1 + avg_gain / avg_loss)",
-      "thresholds": [
-        {
-          "value": 30,
-          "unit": "index",
-          "type": "empirical_reference",
-          "operator": "reference",
-          "rationale_zh": "传统超卖参考值（低于 30）。",
-          "reference": "Wilder, J. W. (1978) New Concepts in Technical Trading Systems（RSI 提出者的原始著作，30/70 为其后业界惯例）",
-          "validation": "经验惯例，未经统计检验，不保证反转"
-        },
-        {
-          "value": 70,
-          "unit": "index",
-          "type": "empirical_reference",
-          "operator": "reference",
-          "rationale_zh": "传统超买参考值（高于 70）。",
-          "reference": "Wilder, J. W. (1978) New Concepts in Technical Trading Systems（RSI 提出者的原始著作，30/70 为其后业界惯例）",
-          "validation": "经验惯例，未经统计检验，不保证反转"
-        }
-      ],
-      "related_factors": [
-        "rv_30d"
-      ],
-      "redundancy_group": "momentum",
-      "source_candidates": [
-        {
-          "source_id": "coinbase",
-          "series": "BTC-USD daily candles"
-        }
-      ],
-      "limitations_zh": "传统参考值，不代表买卖信号；强趋势中可长期处于超买或超卖区。",
-      "formula_display": {
-        "latex": "\\mathrm{RSI}_t=100-\\frac{100}{1+\\mathrm{RS}_t},\\qquad \\mathrm{RS}_t=\\frac{\\overline{G}_t}{\\overline{L}_t}",
-        "variables": [
-          {
-            "symbol": "\\overline{G}_t",
-            "meaning": "14 日上涨幅度的 Wilder 平滑均值",
-            "source": "Coinbase BTC-USD",
-            "frequency": "日"
-          },
-          {
-            "symbol": "\\overline{L}_t",
-            "meaning": "14 日下跌幅度的 Wilder 平滑均值",
-            "source": "Coinbase BTC-USD",
-            "frequency": "日"
-          }
-        ],
-        "plain_zh": "近 14 日涨跌的相对强弱，取值 0 到 100。超过 70 通常视为偏强，低于 30 视为偏弱（参考，不构成信号）。"
-      },
-      "reader_guide": {
-        "calculation": "分别追踪每天上涨和下跌的幅度，按 14 天参数平滑后，换算成 0 到 100 的分数。",
-        "use": "50 附近表示近期涨跌力度接近；高于 50 表示上涨力度较强。读数 70 表示涨势偏强，不能读成上涨概率 70%。"
-      }
-    },
-    {
       "id": "rv_30d",
       "name_zh": "30日已实现波动率",
       "name_en": "30D Realized Volatility",
@@ -1443,9 +1531,7 @@
       "definition_zh": "30日对数收益率样本标准差年化后的波动率。",
       "formula": "stdev(log_returns, last 30) * sqrt(365) * 100",
       "thresholds": [],
-      "related_factors": [
-        "rsi_14"
-      ],
+      "related_factors": [],
       "redundancy_group": "volatility",
       "source_candidates": [
         {

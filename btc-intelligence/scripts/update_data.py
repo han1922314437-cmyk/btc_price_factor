@@ -38,7 +38,7 @@ DEFILLAMA_URL = "https://stablecoins.llama.fi/stablecoincharts/all"
 FRED_IDS = ["M2SL", "WALCL", "WTREGEN", "RRPONTSYD", "DFII10", "DTWEXBGS"]
 UNAVAILABLE_REASON = "尚未接入：数据源未通过条款或实测确认"
 PENDING = [
-    "mvrv", "sth_mvrv", "sopr", "lth_supply", "hashrate", "puell",
+    "mvrv", "realized_price", "duration_below_rp", "sth_mvrv", "supply_in_loss", "seller_exhaustion", "sopr", "lth_supply", "hash_ribbons", "hashrate", "puell",
     "funding_7d", "open_interest", "coinbase_premium", "spot_cvd",
     "exchange_netflow", "liquidations", "etf_flow_20d",
 ]

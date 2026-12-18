@@ -21,6 +21,10 @@ UA = {"User-Agent": "btc-intelligence/1.0 (research dashboard)"}
 # 端点 -> 字段名（已于 2026-12-14 本机探测确认：HTTP 200，1455 条）
 ENDPOINTS = {
     "mvrv": ("mvrv", "mvrv"),
+    "realized_price": ("realized-price", "realizedPrice"),
+    "profit_btc": ("supply-profit", "supplyProfitBtc"),
+    "loss_btc": ("supply-loss", "supplyLossBtc"),
+    "circulating_btc": ("supply-current", "supplyCurrent"),
     "sopr": ("sopr", "sopr"),
     "puell": ("puell-multiple", "puellMultiple"),
     "sth_mvrv": ("sth-mvrv", "sthMvrv"),
@@ -78,7 +82,7 @@ def fetch_series(name: str) -> List[Tuple[str, float]]:
     try:
         r = requests.get(BASE + path, headers=UA, params=params, timeout=TIMEOUT)
     except requests.RequestException as e:
-        raise ProviderError(f"BGeometrics 请求失败：{e}")
+        raise ProviderError(f"BGeometrics 请求失败：{type(e).__name__}") from None
     if r.status_code == 429:
         raise ProviderError("BGeometrics 限流（HTTP 429），本次跳过")
     if r.status_code != 200:

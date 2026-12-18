@@ -1,12 +1,14 @@
 (() => {
  const root=document.querySelector('#strategy')
  const names={M20:'固定 20% 月调',Swing:'底仓＋趋势仓',M50:'固定 50% 月调',Vol:'动态波动率'}
- const colors={M20:'#2563eb',Swing:'#8054cd',M50:'#c47922',Vol:'#138578'}
+ const colors={M20:'#52525b',Swing:'#7c3aed',M50:'#059669',Vol:'#db2777'}
  const desc={M20:'月初恢复至 20% BTC，余款留作现金。',M50:'月初恢复至 50% BTC，承受更高的价格波动。',Vol:'以 20% 除以前日 30 天年化波动率，最高配置 50%。',Swing:'按动态波动率预算保留一半底仓，前收盘高于 200 日均线时启用另一半。平稳上涨后突然暴跌可能突破风险上限。'}
  const keys=Object.keys(names), pct=n=>(100*n).toFixed(2)+'%', money=x=>Math.round(x).toLocaleString('en-US')
  const median=a=>{a.sort((x,y)=>x-y);return (a[Math.floor(a.length/2)]+a[Math.floor((a.length-1)/2)])/2}
  const s={cap:1000000,years:5,purpose:'收益风险平衡',unit:'净利润',profit:500000,rate:8.45,budget:30,mode:'峰值回撤',pick:'Swing',date:'2020-01-01',metric:'资产净值',scene:'先涨再跌',drop:85,cost:5,interest:0}
- let data,view,loading
+ let data,view,loading,mountResearch
+ let mounted=[]
+ function mount(id,kind,props){mounted.push(mountResearch(root.querySelector(id),kind,props))}
  const active=new Set(['B1','W30','D12','M20'])
  const families={
   '一次性买入':'B1 W10 W20 W30 W40 W50 W60 W70',
@@ -33,20 +35,21 @@
  let cache,cacheKey,expanded=false
  const groupButtons=()=>'<div class="row groups">'+groups.map(g=>`<button data-group="${g}" aria-pressed="${g===s.group}">${g}</button>`).join('')+'</div>'
  const visible=()=>families[s.group]?.split(' ')||all
- const select=(id,label,values,suffix='')=>`<label>${label}<select data-field="${id}">${values.map(x=>`<option value="${x}" ${x===s[id]?'selected':''}>${id==='cap'?money(x):x}${suffix}</option>`).join('')}</select></label>`
+ const select=(id,label,values,suffix='')=>`<label>${label}<select data-field="${id}">${values.map(x=>`<option value="${x}" ${x===s[id]?'selected':''}>${id==='cap'?money(x):id==='cost'?'平时的 '+x:x}${suffix}</option>`).join('')}</select></label>`
  const box=(title,body)=>`<section class="dd-card"><h3>${title}</h3>${body}</section>`
  const table=(head,rows)=>`<div class="lab-scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map((x,i)=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')+'</tr>').join('')}</tbody></table></div>`
  const cap=()=>select('cap','本金',[100000,500000,1000000])
  const budget=()=>`<label>风险上限　<b>${s.budget}%</b><input aria-label="风险上限" type="range" min="5" max="90" step="5" value="${s.budget}" data-field="budget"></label>`
  const limits=()=>select('mode','风险口径',['峰值回撤','本金亏损'])+budget()
  const note='Coinbase BTC-USD · 截至 2026-12-13 · 零息现金 · 单边 0.1% 加模拟冲击 · 日收盘计算风险'
- const methods=list=>list.map(k=>`<details><summary style="color:${colors[k]}">${names[k]}</summary>${desc[k]}</details>`).join('')
+ const methods=list=>list.map(k=>`<details><summary>${names[k]}</summary>${desc[k]}</details>`).join('')
  function windowTerm(id){
   const tip='window-tip-'+id
   return `<span class="window-term"><button class="window-word" type="button" aria-describedby="${tip}">窗口</button><span role="tooltip" id="${tip}">每月 1 日模拟一次入场，完整观察 ${s.years} 年，算一个窗口。例如 2016 年 3 月入场，观察到 ${2016+s.years} 年 3 月；下一个窗口从 2016 年 4 月开始。相邻窗口共享 ${12*s.years-1} 个月的行情。</span></span>`
  }
  function render(){
   if(!data)return
+  mounted.forEach(dispose=>dispose());mounted=[]
   const five=s.years===5
   const risk=s.mode==='峰值回撤'?'mdd':'loss'
   const annual=s.unit==='年化收益（%）'
@@ -60,15 +63,6 @@
   const rows=cache, first=s.study==='固定盈利目标'
   const preferences=['收益风险平衡','本金安全优先',...(first?['资金效率优先']:['收益最大化','积累更多 BTC'])]
   if(!preferences.includes(s.purpose))s.purpose=preferences[0]
-  const toggle=(field,label,values)=>`<div class="scenario-toggle" role="group" aria-label="${label}">${values.map(v=>`<button type="button" data-choice="${field}" value="${v}" aria-pressed="${s[field]===v}">${v==='年化收益（%）'?'年化收益':v}</button>`).join('')}</div>`
-  const params=toggle('study','评估方式',['固定持有期限','固定盈利目标'])+
-   `<div class="scenario-basics">${cap()}${select('years',first?'最长等待期限':'持有期限',[1,2,3,5,8],' 年')}${select('purpose','投资偏好',preferences)}</div>
-   <div class="scenario-targets"><fieldset><legend>盈利目标</legend>${toggle('unit','盈利目标口径',['净利润','年化收益（%）'])}
-   <div class="scenario-number"><input aria-label="${s.unit}" type="text" inputmode="decimal" data-field="${annual?'rate':'profit'}" value="${annual?Number(s.rate.toFixed(6)):s.profit.toLocaleString('en-US',{maximumFractionDigits:8})}">${annual?'%':''}</div></fieldset>
-   <fieldset><legend>风险上限</legend>${toggle('mode','风险口径',['峰值回撤','本金亏损'])}
-   <div class="scenario-number"><input aria-label="风险百分比" type="number" min="5" max="90" step="5" data-budget-number value="${s.budget}">%</div>
-   <input aria-label="风险上限" type="range" min="5" max="90" step="5" value="${s.budget}" data-field="budget"><div class="scenario-scale"><span>5%</span><span>90%</span></div>
-   ${risk==='loss'?`<small>本金亏损上限　${money(s.cap*s.budget/100)}</small>`:''}</fieldset></div>`
   const stats=visible().map(k=>{
     const a=rows.filter(r=>r.rule===k),worst=Math.max(...a.map(r=>r[risk]))
     const touched=a.filter(r=>r.hit), bought=a.filter(r=>r.first>=0)
@@ -90,7 +84,7 @@
    const shown=expanded?stats:stats.slice(0,limit)
    if(view==='stress')return stress(risk,shown.map(row=>row.k),goal,first)
   if(view==='goals'){
-   root.innerHTML=box('历史回测',params+`<p class="scenario-total">目标资产 <b>${money(goal*s.cap)}</b>　 ${annual?'对应净利润':'所需年化'} <b>${annual?money((goal-1)*s.cap):pct(goal**(1/s.years)-1)}</b>${s.purpose==="收益风险平衡" && shown.length ? `<span class="scenario-feedback">${names[shown[0].k]} · ${shown[0].n} 个起点中 ${shown[0].hit} 个达标（${pct(shown[0].hit/shown[0].n)}）</span>` : ""}</p>`)+
+   root.innerHTML='<div id="research-scenario"></div>'+
    groupButtons()+(first?`<p>从开户日起按每日扣费后可清仓金额判断，风险统计至首次触达，未触达计至期末。年化目标先按所选期限折算为固定金额。　${stats.length} 种策略 · ${caption}</p>`:'')+`<h3>历史配置 · ${stats[0].n} 个重叠月初${windowTerm("heading")}</h3>
    <div class="cards">${shown.map(({k,n,principal,days,hit,med,worst,btc,fees,profitHits,riskHits,touched,bought,a})=>{
     const pair=(label,value,cls='')=>`<span class="pair">${label}<b class="${cls}">${value}</b></span>`
@@ -106,8 +100,8 @@
     const primary=headline||[first?'首次触达且风险合规':'历史联合达标率',pct(hit/n)]
     return `<article class="pick" style="--tone:${colors[k]}">
      <b class="pick-name">${names[k]}</b>
-     <small>${headline?primary[0]:n+" 个历史起点中"}</small><strong>${headline?primary[1]:hit+" 个达标"}</strong>
-     ${headline?'':`<small>${primary[0]} · ${primary[1]}</small>`}
+     <small>${primary[0]}</small><strong>${primary[1]}</strong>
+     ${headline?'':`<small>${n} 个历史起点中 ${hit} 个达标</small>`}
      <div class="pick-group">${first
        ?(s.purpose==='资金效率优先'?pair('目标触达次数',profitHits+' / '+n)+pair('触达且风险合规',pct(hit/n)):pair('目标触达率',pct(profitHits/n))+pair('触达用时中位数',duration))
        :pair('期末资产中位数',money(med*s.cap))+pair(risk==='mdd'?'历史最深回撤':'最大本金亏损',pct(worst)+(excess?' · 超限':''),excess?'bad':'')}</div>
@@ -145,13 +139,22 @@
    }).join('')}</div>
    ${stats.length>limit?`<button data-expand>${expanded?'收起':'查看全部 '+stats.length+' 种策略'}</button>`:''}
    <p>${note}。历史占比不代表未来概率。${five?'五年期按期限间隔仅 2 个样本。':''}</p>`+
-   comparisonPanel(shown,goal,first)+box('策略规则',methods(visible()))
+   comparisonPanel(first)+box('策略规则',methods(visible()))
+   mount('#research-scenario','scenario',{s,preferences,total:{assets:money(goal*s.cap),label:annual?'对应净利润':'所需年化',value:annual?money((goal-1)*s.cap):pct(goal**(1/s.years)-1)},
+    feedback:s.purpose==='收益风险平衡'&&shown.length?names[shown[0].k]+' · '+shown[0].n+' 个起点中 '+shown[0].hit+' 个达标（'+pct(shown[0].hit/shown[0].n)+'）':''})
+   if(!first&&comparison==='收益与风险分布')mount('#research-scatter','scatter',{budget:s.budget,target:100*(goal**(1/s.years)-1),mode:s.mode,
+    rows:shown.map(r=>({name:names[r.k],risk:100*r.worst,annual:100*(r.med**(1/s.years)-1),color:colors[r.k],hit:r.hit,n:r.n}))})
+
+   else mountComparison(shown,first)
   }
   else archive()
  }
- function comparisonPanel(rows,goal,first){
+ function comparisonPanel(first){
   const tabs=first?'':`<div class="scenario-toggle" role="group" aria-label="比较视图">${['指标对比','收益与风险分布'].map(label=>`<button data-comparison="${label}" aria-pressed="${comparison===label}">${label}</button>`).join('')}</div>`
-  if(!first&&comparison==='收益与风险分布')return box('配置对比',tabs+scatter(rows,goal**(1/s.years)-1))
+  if(!first&&comparison==='收益与风险分布')return box('配置对比',tabs+'<div id="research-scatter"></div>' )
+  return box('配置对比',tabs+'<div id="research-comparison"></div>')
+ }
+ function mountComparison(rows,first){
   const primary={
    '收益风险平衡':['联合达标率',r=>pct(r.hit/r.n)+'（'+r.hit+'/'+r.n+'）'],
    '本金安全优先':['最大本金亏损',r=>pct(r.principal)],
@@ -160,35 +163,12 @@
    '资金效率优先':['触达率',r=>pct(r.profitHits/r.n)]
   }[s.purpose]
   const headers=['策略',primary[0],first?'触达用时中位数':'年化收益中位数',first?'风险超限'+windowTerm('over'):'最大'+s.mode]
-  return box('配置对比',tabs+table(headers,rows.map(r=>{
+  mount('#research-comparison','table',{headers,rows:rows.map(r=>{
    const over=(r.worst-s.budget/100)*100
-   const risk=first?(r.n-r.riskHits)+' / '+r.n:pct(r.worst)+(over>1e-9?`<small class="bad">超限 ${over.toFixed(2)} 个百分点</small>`:'')
-   return [names[r.k],`<b class="compare-primary">${primary[1](r)}</b>`,first?(Number.isFinite(r.days)?r.days+' 天':'未触达'):pct(r.med**(1/s.years)-1),risk]
-  })))
- }
- function scatter(a,target){
-  const rate=r=>r.med**(1/s.years)-1
-  // Keep zero visible and leave room for the radius of the outermost bubble.
-  const returns=[100*target,...a.map(r=>100*rate(r))]
-  const span=Math.max(0,...returns)-Math.min(0,...returns)
-  const step=[2,5,10,15,20,25,50,100].find(v=>v*7>=span)||10**Math.ceil(Math.log10(span/7))
-  const lo=Math.min(0,Math.floor(Math.min(...returns)/step)*step)
-  const hi=Math.max(step,Math.ceil(Math.max(...returns)/step+.45)*step)
-  const right=Math.min(100,Math.ceil(Math.max(s.budget,...a.map(r=>100*r.worst+3))/10)*10)
-  const x=v=>74+638*v*100/right,y=v=>266-222*(v*100-lo)/(hi-lo)
-  const ticks=(start,end,by)=>Array.from({length:1+(end-start)/by},(_,i)=>start+i*by)
-  const limit=x(s.budget/100)
-  return `<p>浅色区域内，年化中位数达到目标，历史最大${s.mode}在上限内。</p><div class="lab-scroll"><div class="plot"><svg viewBox="0 0 740 324" font-size="12" fill="#51647c" aria-label="横轴为最大${s.mode}，纵轴为年化收益率中位数">
-  <rect x="74" y="44" width="${limit-74}" height="${y(target)-44}" fill="#e9f5f1"/>
-  ${ticks(0,right,10).map(t=>`<path d="M${x(t/100)} 44V266" stroke="#edf1f6"/><text x="${x(t/100)}" y="286" text-anchor="middle">${t}%</text>`).join('')}
-  ${ticks(lo,hi,step).map(t=>`<path d="M74 ${y(t/100)}H712" stroke="${t===0?'#aebdce':'#e2e8f0'}"/><text x="64" y="${y(t/100)+4}" text-anchor="end">${t}%</text>`).join('')}
-  <path d="M74 44V266H712" stroke="#aebdce" fill="none"/>
-  <text transform="translate(16 155) rotate(-90)" text-anchor="middle" font-weight="600">年化收益率中位数</text>
-  <text x="393" y="314" text-anchor="middle" font-weight="600">最大${s.mode}</text>
-  <path d="M${limit} 33V266" stroke="#bc642b" stroke-dasharray="5 4" stroke-width="1.4"/>
-  <text x="${Math.min(678,limit)}" y="22" text-anchor="middle" fill="#a34b14" font-weight="600">风险上限 ${s.budget}%</text>
-  <path d="M74 ${y(target)}H712" stroke="#197966" stroke-dasharray="5 4"/><text x="707" y="${y(target)-5}" text-anchor="end" fill="#146756">目标年化 ${pct(target)}</text>
-  ${a.map(r=>`<circle aria-label="${names[r.k]}" cx="${x(r.worst)}" cy="${y(rate(r))}" r="6" fill="${colors[r.k]}" opacity=".85"><title>${names[r.k]} · 年化 ${pct(rate(r))} · 风险 ${pct(r.worst)} · 联合达标 ${r.hit}/${r.n}</title></circle>`).join('')}</svg></div></div><div class="row">${a.map(r=>`<small style="color:${colors[r.k]}">● ${names[r.k]}　${pct(rate(r))}</small>`).join('')}</div>`
+   return [names[r.k],primary[1](r),first?(Number.isFinite(r.days)?r.days+' 天':'未触达'):pct(r.med**(1/s.years)-1),
+    first?(r.n-r.riskHits)+' / '+r.n:pct(r.worst),!first&&over>1e-9?'超限 '+over.toFixed(2)+' 个百分点':'']
+  })})
+
  }
  function stress(risk,rules,goal,first){
   const crash=['先涨再跌','直接暴跌'].includes(s.scene)
@@ -220,8 +200,11 @@
   const rows=replayLab(input,s.cap,s.years,goal,rules,{dailyInterest:crash?1:(1+s.interest/100)**(1/365),stopAtGoal:first})
   root.innerHTML=box((first?'最长 ':'')+s.years+' 年压力测试 · 假设路径',`<div class="row">${cap()}${select('scene','市场情景',['先涨再跌','直接暴跌','静止','周期横盘','低增长'])}${crash?select('drop','跌幅',[50,70,85],'%')+select('cost','暴跌后交易成本',[1,2,3,5,8],' 倍'):select('interest','现金年息',[0,3],'%')}${limits()}</div>
    ${s.scene==='先涨再跌'?'':`<p>${crash?'入场次日跳跌，之后价格不变，现金零息。':'静止为价格不变，横盘为年度周期振荡，低增长另加 3% 年增长。'} 虚线标记${s.mode}上限。</p>`}
-   ${rows.map(r=>`<div class="pair"><b>${names[r.rule]}</b><b class="${r[risk]>s.budget/100?'bad':''}">${pct(r[risk])} ${r[risk]>s.budget/100?'超限':''}</b></div><div class="bar" style="--limit:${s.budget}%"><i style="background:${colors[r.rule]};width:${pct(r[risk])}"></i></div>`).join('')}
+   <div id="research-stress"></div>
+   <details class="stress-help"><summary>ⓘ 交易成本与风险口径</summary>暴跌后每笔交易的手续费和模拟冲击成本按所选倍数计算。峰值回撤从此前资产最高点计算，本金亏损从初始本金计算。</details>
    ${table(['策略','峰值回撤','本金亏损','本金最大损失（U）','期末资产（U）',...(crash?[]:['回本天数'])],rows.map(r=>[names[r.rule],pct(r.mdd),pct(r.loss),money(r.loss*s.cap),money(r.end*s.cap),...(crash?[]:[r.recovery<0?'未恢复':r.recovery])]))}${crash?'':'<small>回本天数从首年最低点计算。</small>'}`)
+  mount('#research-stress','stress',{budget:s.budget,mode:s.mode,rows:rows.map(r=>({name:names[r.rule],within:Math.min(r[risk]*100,s.budget),excess:Math.max(0,r[risk]*100-s.budget)}))})
+
  }
  const findings=()=>box('从建仓到退出 · 历史观察',[
  ['建仓 · 一次投入还是分批？','1,000,000 U 持有一年，一次投入在 118 个起点中有 69 次胜过三个月分批。'],
@@ -315,6 +298,7 @@
   loading=true
   root.textContent='正在加载策略研究…'
   try{
+   ;({mountResearch}=await import("./detail-chart.bundle.js?v=47"))
    const res=await fetch('research/strategy-v1.json')
    if(!res.ok)throw Error(res.status)
    const replay=await fetch('research/replay.json')

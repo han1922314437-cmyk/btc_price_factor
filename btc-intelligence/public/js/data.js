@@ -15,15 +15,25 @@
 
   window.DataStore = {
     loadAll: async function () {
-      const [factors, latest, manifest, local, leverage, daily] = await Promise.all([
+      const [factors, latest, manifest, local, leverage, daily, oiRatioHistory] = await Promise.all([
         loadJson("factors.json"),
         loadJson("latest.json"),
         loadJson("manifest.json"),
         loadJson("local/bgeometrics.json"),
         loadJson("local/leverage.json"),
         loadJson("local/leverage-daily.json"),
+        loadJson("local/oi-market-cap-history.json"),
       ]);
-      return { factors, latest, manifest, local, leverage, daily };
+      if (factors?.dashboard_factor_ids) {
+        const visible = new Set(factors.dashboard_factor_ids);
+        factors.factors = factors.factors.filter(f => visible.has(f.id));
+        for (const f of factors.factors) {
+          f.related_factors = (f.related_factors || []).filter(id => visible.has(id));
+        }
+        const dimensions = new Set(factors.factors.map(f => f.dimension));
+        factors.dimensions = factors.dimensions.filter(d => dimensions.has(d.id));
+      }
+      return { factors, latest, manifest, local, leverage, daily, oiRatioHistory };
     },
     // 返回 { id, unit, points } 或 null（文件不存在或读取失败）
     loadSeries: async function (id) {
