@@ -175,3 +175,6 @@ main h3 {
   background: #191919;
   color: white;
 }
+.live-price{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid #eee;margin-bottom:32px;padding-bottom:26px}
+.live-price + main strong{font-size:clamp(32px,4vw,48px)}
+@media(prefers-reduced-motion:no-preference){.live-price strong{animation:price-in .36s ease-out}@keyframes price-in{from{color:#d8730b;transform:translateY(3px)}}}

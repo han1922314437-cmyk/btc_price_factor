@@ -71,6 +71,8 @@ def main():
         server = ThreadingHTTPServer(("127.0.0.1", 0), Preview)
     with server:
         prepare()
+        from daily import start
+        start()
         url = f"http://127.0.0.1:{server.server_port}/v2/"
         print(f"新版网站已启动　{url}\n按 Control + C 停止服务。", flush=True)
         if not os.environ.get("BTC_NO_OPEN"):

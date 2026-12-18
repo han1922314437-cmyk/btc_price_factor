@@ -1,4 +1,10 @@
+import Live from "./Live";
 import Dashboard from "./Dashboard";
 export default function Page() {
-  return <Dashboard detail={false} />;
+  return (
+    <>
+      <Live />
+      <Dashboard detail={false} />
+    </>
+  );
 }

@@ -1,4 +1,5 @@
 "use client";
+import Refresh from "./Refresh";
 import { useEffect, useState } from "react";
 import { source } from "./adapter";
 import dynamic from "next/dynamic";
@@ -74,11 +75,12 @@ export default function Dashboard({ detail }: { detail: boolean }) {
   const sorted = [...mayer].sort((a, b) => a[1] - b[1]);
   return (
     <main>
+      <Refresh />
       <div className="row">
         <div>
           <h1>
             {detail ? "梅耶倍数" : "比特币"}　
-            <small>{detail ? "价格 ÷ 200 日均价" : "美元 · 日线"}</small>
+            <small>{detail ? "价格 ÷ 200 日均价" : "美元 · 日线收盘价"}</small>
           </h1>
           {point ? (
             <>
