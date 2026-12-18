@@ -131,26 +131,21 @@ export default function Dashboard({
               )}
             </>
           )}
-          {!detail && point && (
-            <div className="mt-3">
-              <small>
-                日线研究 · {point[0]}（UTC）
-                {!hover && status(point[0]) ? " · 日线滞后，等待更新" : ""}
-                {ratio != null ? "　梅耶倍数 " + ratio.toFixed(3) : ""}
-              </small>
-            </div>
-          )}
           <p>
             {ratio != null ? (
               <>
                 <span className="bg-orange-50 text-orange-800 px-3 py-1 rounded-full">
                   历史分位 {percentile(mayer, ratio)}
                 </span>
-                　当日收盘价{direction(ratio)} 200 日均价
-                {ratio === 1
-                  ? ""
-                  : " " + Math.abs((ratio - 1) * 100).toFixed(2) + "%"}
-                。
+                {detail && (
+                  <>
+                    　当日收盘价{direction(ratio)} 200 日均价
+                    {ratio === 1
+                      ? ""
+                      : " " + Math.abs((ratio - 1) * 100).toFixed(2) + "%"}
+                    。
+                  </>
+                )}
               </>
             ) : (
               "缺少同日梅耶倍数，暂不解读。"
