@@ -1,0 +1,138 @@
+@import "tailwindcss";
+body {
+  width: min(92%, 1100px);
+  margin: auto;
+  color: #17191d;
+  font:
+    14px/1.7 Arial,
+    "PingFang SC",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+nav,
+.brand,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+nav {
+  position: sticky;
+  top: 16px;
+  margin: 20px auto 65px;
+  padding: 5px 25px;
+  z-index: 10;
+  background: #ffffffdf;
+  backdrop-filter: blur(22px);
+  border-radius: 36px;
+  box-shadow: 0 5px 28px #16161610;
+  border: 1px solid #eee;
+}
+.brand {
+  font-size: 18px;
+  font-weight: bold;
+  gap: 8px;
+}
+button,
+summary {
+  cursor: pointer;
+}
+a:hover,
+button:hover {
+  color: #ca6000;
+}
+strong {
+  font-size: clamp(40px, 6vw, 76px);
+  line-height: 1.35;
+  letter-spacing: -0.05em;
+}
+h1 {
+  font-size: 21px;
+  font-weight: 600;
+}
+h2 {
+  font-size: 26px;
+  font-weight: 600;
+  margin: 54px 0 18px;
+}
+small,
+footer {
+  font-size: 13px;
+  color: #717781;
+}
+p {
+  color: #555c65;
+  margin: 10px 0;
+}
+article,
+.tile {
+  border: 1px solid #eee;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 8px 28px #13213209;
+  transition: 0.3s;
+}
+.tile:hover {
+  transform: translateY(-4px);
+}
+.tile b,
+article b {
+  display: block;
+  font-size: 26px;
+  margin: 6px 0;
+}
+.bar {
+  margin-top: 38px;
+  border-top: 1px solid #eee;
+  padding: 18px 0;
+}
+.bar button {
+  padding: 6px 12px;
+  border-radius: 30px;
+}
+.bar [aria-pressed="true"] {
+  background: #191919;
+  color: white;
+}
+footer,
+details {
+  border-top: 1px solid #eee;
+  padding: 20px 0;
+}
+footer {
+  margin: 60px 0 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    animation: rise 0.7s both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+    to {
+      opacity: 1;
+      translate: 0;
+    }
+  }
+}
+@media (max-width: 700px) {
+  nav {
+    border-radius: 24px;
+    padding: 12px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  nav > div {
+    gap: 10px;
+  }
+  .bar button {
+    padding: 5px 8px;
+  }
+  aside {
+    display: none;
+  }
+}
