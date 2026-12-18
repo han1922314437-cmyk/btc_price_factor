@@ -6,7 +6,12 @@ export type Reading = {
   source_id?: string;
 };
 export type Latest = { btc_price: Reading; factors: Record<string, Reading> };
-export type Snapshot = { latest: Latest; price: Point[]; mayer: Point[] };
+export type Snapshot = {
+  version?: string;
+  latest: Latest;
+  price: Point[];
+  mayer: Point[];
+};
 export function points(raw?: { points?: Point[] }): Point[] {
   return (raw?.points ?? []).filter(
     ([d, v]) => /^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(v) && v > 0,
@@ -41,11 +46,17 @@ export async function load(signal: AbortSignal): Promise<Snapshot> {
     if (!r.ok) throw Error(path);
     return r.json();
   }
+  const manifest = await read("manifest").catch(() => null);
   const [latest, price, mayer] = await Promise.all([
     read("latest"),
     read("series/price").catch(() => null),
     read("series/mayer_multiple").catch(() => null),
   ]);
   if (!latest?.factors) throw Error("latest");
-  return { latest, price: points(price), mayer: points(mayer) };
+  return {
+    version: manifest?.generated_at,
+    latest,
+    price: points(price),
+    mayer: points(mayer),
+  };
 }

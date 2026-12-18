@@ -35,6 +35,9 @@ class DailyTests(unittest.TestCase):
             daily.refresh()
         self.assertEqual(previous, daily.current())
 
+    def test_lagging_close_retries(self):
+        self.assertEqual(daily.next_check(daily.BASE), 300)
+
     def test_reject_older(self):
         def update(args, **kwargs):
             self.write(Path(args[-1]) / "data", "2024-12-31")

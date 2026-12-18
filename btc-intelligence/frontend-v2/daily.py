@@ -86,6 +86,17 @@ def refresh():
                     shutil.rmtree(folder)
 
 
+def next_check(folder):
+    """Retry missing closes after five minutes; check again just after UTC rollover."""
+    now = dt.datetime.now(dt.timezone.utc)
+    yesterday = (now.date() - dt.timedelta(days=1)).isoformat()
+    quote = read(folder, "latest.json").get("btc_price") or {}
+    if (quote.get("observation_at") or "") < yesterday:
+        return 300
+    tomorrow = (now + dt.timedelta(days=1)).replace(hour=0, minute=2, second=0)
+    return min(3600, (tomorrow - now).total_seconds())
+
+
 def loop():
     while True:
         try:
@@ -94,7 +105,11 @@ def loop():
             pass
         except Exception as exc:
             print(f"日线更新未完成，保留上次数据。{exc}", flush=True)
-        time.sleep(3600)
+        try:
+            delay = next_check(current())
+        except (ValueError, OSError):
+            delay = 300
+        time.sleep(delay)
 
 
 def start():

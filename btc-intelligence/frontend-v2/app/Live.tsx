@@ -59,7 +59,7 @@ function useQuote(kind: "ticker" | "stats", period: number) {
   }, [kind, period]);
   return { quote, failed };
 }
-export default function Live() {
+export function useLive() {
   const ticker = useQuote("ticker", 10000),
     stats = useQuote("stats", 30000);
   const [now, tick] = useState(0);
@@ -75,16 +75,23 @@ export default function Live() {
     q && base && !stats.failed && now - base.time < 90000 && !delayed
       ? (q.value / base.value - 1) * 100
       : null;
+  return { q, delayed, change };
+}
+export type Market = ReturnType<typeof useLive>;
+export default function Live({ market }: { market: Market }) {
+  const { q, delayed, change } = market;
   return (
     <section aria-label="实时行情" className="live-price">
       <div>
-        <small>比特币现货　·　Coinbase 美元</small>
+        <h1>
+          比特币现货　<small>Coinbase 美元</small>
+        </h1>
         <div className="flex items-baseline gap-5 flex-wrap">
           {q ? (
             <strong key={q.value}>{format(q.value, false)}</strong>
           ) : (
             <p>
-              {ticker.failed
+              {delayed
                 ? "暂时无法获取行情，将自动重试。"
                 : "正在获取最新成交价…"}
             </p>

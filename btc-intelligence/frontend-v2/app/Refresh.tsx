@@ -1,10 +1,10 @@
 "use client";
 import { useEffect } from "react";
-export default function Refresh() {
+export default function Refresh({ version }: { version?: string }) {
   useEffect(() => {
     if (!["localhost", "127.0.0.1", "[::1]"].includes(location.hostname))
       return;
-    let last: string | undefined;
+    let last = version;
     async function check() {
       if (document.hidden) return;
       try {
@@ -19,8 +19,12 @@ export default function Refresh() {
       } catch {}
     }
     check();
-    const id = setInterval(check, 30000);
-    return () => clearInterval(id);
-  }, []);
+    const id = setInterval(check, 10000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [version]);
   return null;
 }

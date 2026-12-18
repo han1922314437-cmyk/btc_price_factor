@@ -1,4 +1,5 @@
 "use client";
+import Live, { type Market } from "./Live";
 import Refresh from "./Refresh";
 import { useEffect, useState } from "react";
 import { source } from "./adapter";
@@ -17,12 +18,17 @@ const Chart = dynamic(() => import("./Chart"), {
   loading: () => <div className="h-96">正在加载图表…</div>,
 });
 const labels = {
-  btc_price: "比特币价格",
   mayer_multiple: "梅耶倍数",
   mvrv: "成本倍数",
   long_liquidation_intensity: "多头爆仓强度",
 };
-export default function Dashboard({ detail }: { detail: boolean }) {
+export default function Dashboard({
+  detail,
+  live,
+}: {
+  detail: boolean;
+  live?: Market;
+}) {
   const [data, set] = useState<Snapshot>(),
     [error, fail] = useState(false),
     [hover, select] = useState<Point>();
@@ -50,14 +56,15 @@ export default function Dashboard({ detail }: { detail: boolean }) {
   if (error)
     return (
       <main>
-        暂时无法读取数据。
+        {live && <Live market={live} />} 暂时无法读取日线。
         <button onClick={() => location.reload()}>重新加载</button>
       </main>
     );
-  if (!data) return <main>正在读取日线数据…</main>;
+  if (!data)
+    return <main>{live && <Live market={live} />}正在读取日线数据…</main>;
   const { latest, price, mayer } = data,
     rows = detail ? mayer : price;
-  const readings = { ...latest.factors, btc_price: latest.btc_price };
+
   const current = detail ? latest.factors.mayer_multiple : latest.btc_price;
   const last = rows.at(-1);
   const latestPoint: Point | undefined =
@@ -67,6 +74,13 @@ export default function Dashboard({ detail }: { detail: boolean }) {
       ? [current.observation_at, current.value]
       : last;
   const point = hover ?? latestPoint;
+  const spot = live?.q && !live.delayed ? live.q : undefined;
+  const liveDay = spot
+    ? new Date(spot.time).toISOString().slice(0, 10)
+    : undefined;
+  const append = liveDay && last && liveDay > last[0] ? liveDay : undefined;
+  const showLive = live && !hover && (live.q || !live.delayed || !point);
+
   const ratio = detail
     ? point?.[1]
     : mayer.find((p) => p[0] === point?.[0])?.[1];
@@ -75,34 +89,56 @@ export default function Dashboard({ detail }: { detail: boolean }) {
   const sorted = [...mayer].sort((a, b) => a[1] - b[1]);
   return (
     <main>
-      <Refresh />
+      <Refresh version={data.version} />
       <div className="row">
         <div>
-          <h1>
-            {detail ? "梅耶倍数" : "比特币"}　
-            <small>{detail ? "价格 ÷ 200 日均价" : "美元 · 日线收盘价"}</small>
-          </h1>
-          {point ? (
-            <>
-              <strong>{format(point[1], detail)}</strong>　
-              {change != null && (
-                <b
-                  className={change >= 0 ? "text-emerald-700" : "text-red-600"}
-                >
-                  {change > 0 ? "+" : ""}
-                  {change.toFixed(2)}% 较上一期
-                </b>
-              )}
-              <div>
-                <small>
-                  {point[0]}
-                  {!hover && status(point[0])}
-                  {current?.status === "stale" ? " · 数据延迟" : ""}
-                </small>
-              </div>
-            </>
+          {showLive ? (
+            <Live market={live} />
           ) : (
-            <p>暂无有效读数</p>
+            <>
+              <h1>
+                {detail ? "梅耶倍数" : "比特币"}　
+                <small>
+                  {detail ? "价格 ÷ 200 日均价" : "美元 · 日线收盘价"}
+                </small>
+              </h1>
+              {point ? (
+                <>
+                  <strong>{format(point[1], detail)}</strong>　
+                  {change != null && (
+                    <b
+                      className={
+                        change >= 0 ? "text-emerald-700" : "text-red-600"
+                      }
+                    >
+                      {change > 0 ? "+" : ""}
+                      {change.toFixed(2)}% 较上一期
+                    </b>
+                  )}
+                  <div>
+                    <small>
+                      {point[0]}
+                      {!hover && status(point[0])}
+                      {current?.status === "stale" ? " · 数据延迟" : ""}
+                    </small>
+                  </div>
+                </>
+              ) : (
+                <p>暂无有效读数</p>
+              )}
+              {!detail && !hover && (
+                <small>实时行情暂不可用，显示最近收盘价</small>
+              )}
+            </>
+          )}
+          {!detail && point && (
+            <div className="mt-3">
+              <small>
+                日线研究 · {point[0]}（UTC）
+                {!hover && status(point[0]) ? " · 日线滞后，等待更新" : ""}
+                {ratio != null ? "　梅耶倍数 " + ratio.toFixed(3) : ""}
+              </small>
+            </div>
           )}
           <p>
             {ratio != null ? (
@@ -110,7 +146,7 @@ export default function Dashboard({ detail }: { detail: boolean }) {
                 <span className="bg-orange-50 text-orange-800 px-3 py-1 rounded-full">
                   历史分位 {percentile(mayer, ratio)}
                 </span>
-                　当日价格{direction(ratio)} 200 日均价
+                　当日收盘价{direction(ratio)} 200 日均价
                 {ratio === 1
                   ? ""
                   : " " + Math.abs((ratio - 1) * 100).toFixed(2) + "%"}
@@ -146,7 +182,14 @@ export default function Dashboard({ detail }: { detail: boolean }) {
         </aside>
       </div>
       {rows.length > 1 ? (
-        <Chart rows={rows} mayer={mayer} detail={detail} select={select} />
+        <Chart
+          liveDay={append}
+          livePrice={append ? spot?.value : undefined}
+          rows={rows}
+          mayer={mayer}
+          detail={detail}
+          select={select}
+        />
       ) : (
         <article>历史序列暂不可用，请稍后重试。</article>
       )}
@@ -185,9 +228,7 @@ export default function Dashboard({ detail }: { detail: boolean }) {
           <h2>核心指标</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {Object.entries(labels).map(([k, label]) => {
-              const r =
-                latest.factors[k] ??
-                (k === "btc_price" ? readings.btc_price : undefined);
+              const r = latest.factors[k];
               if (!r?.observation_at || r.value == null) return null;
               return (
                 <a
@@ -196,14 +237,12 @@ export default function Dashboard({ detail }: { detail: boolean }) {
                   href={
                     k === "mayer_multiple"
                       ? "/v2/mayer/"
-                      : k === "btc_price"
-                        ? "#chart"
-                        : "/v2/factor/" + k + "/"
+                      : "/v2/factor/" + k + "/"
                   }
                 >
                   {label} ↗
                   <b>
-                    {format(r.value, k !== "btc_price")}
+                    {format(r.value, true)}
                     {k === "long_liquidation_intensity" ? "%" : ""}
                   </b>
                   <small>

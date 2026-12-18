@@ -21,13 +21,25 @@ ec.use([
 ]);
 import { printValue } from "./catalog";
 type Props = {
+  liveDay?: string;
+  livePrice?: number;
   metric?: { name: string; unit: string };
   rows: Point[];
   mayer: Point[];
   detail: boolean;
   select: (p?: Point) => void;
 };
-export default function Chart({ rows, mayer, detail, select, metric }: Props) {
+export default function Chart({
+  rows: history,
+  mayer,
+  detail,
+  select,
+  metric,
+  liveDay,
+  livePrice,
+}: Props) {
+  const rows: Point[] =
+    liveDay && livePrice ? [...history, [liveDay, livePrice]] : history;
   const ref = useRef<HTMLDivElement>(null),
     chart = useRef<ec.EChartsType | null>(null);
   const [range, setRange] = useState(0),
@@ -119,7 +131,8 @@ export default function Chart({ rows, mayer, detail, select, metric }: Props) {
       );
     function hover(e: PointerEvent) {
       if (!detail && c.containPixel("grid", [e.offsetX, e.offsetY]))
-        select(rows[index(e.offsetX)]);
+        select(history[index(e.offsetX)]);
+      else if (!detail) select();
     }
     const clear = () => select();
     el.addEventListener("pointermove", hover);
@@ -132,11 +145,36 @@ export default function Chart({ rows, mayer, detail, select, metric }: Props) {
       el.removeEventListener("pointerleave", clear);
       c.dispose();
     };
-  }, [rows, mayer, detail, select]);
+  }, [history, mayer, detail, select, liveDay]);
+  // Update the last marker without recreating the chart or resetting zoom.
+  useEffect(() => {
+    if (!liveDay || !livePrice) return;
+    chart.current?.setOption({
+      series: [
+        {
+          data: [
+            ...history.map((p) => p[1]),
+            {
+              value: livePrice,
+              symbol: "circle",
+              symbolSize: 10,
+              itemStyle: {
+                color: "#f68b18",
+                borderWidth: 2,
+                borderColor: "#fff",
+              },
+            },
+          ],
+          showSymbol: true,
+          symbolSize: 0,
+        },
+      ],
+    });
+  }, [history, liveDay, livePrice]);
   useEffect(() => {
     chart.current?.setOption({ dataZoom: [{ moveOnMouseMove: !measure }] });
     show("");
-  }, [measure]);
+  }, [measure, history, liveDay]);
   function zoom(n: number) {
     setRange(n);
     show("");
@@ -169,7 +207,9 @@ export default function Chart({ rows, mayer, detail, select, metric }: Props) {
             ? metric.name
             : detail
               ? "梅耶倍数走势"
-              : "历史价格 · 对数坐标"}
+              : liveDay
+                ? "历史价格 · 末点为实时价"
+                : "历史价格 · 对数坐标"}
         </b>
         <div>
           {[30, 90, 365, 1460, 0].map((n, i) => (
