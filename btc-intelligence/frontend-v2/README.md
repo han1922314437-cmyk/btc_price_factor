@@ -1,6 +1,20 @@
 # 比特币研究第二版
 
-在仓库的 btc-intelligence/frontend-v2 目录运行。推荐 Node 24、Python 3。
+## 一键启动
+
+在 VS Code 打开仓库根目录（包含 start.py），使用 Python 3.8+ 和 Node.js 24（含 npm）。在终端运行
+
+```sh
+python3 start.py
+```
+
+首次运行会安装依赖并构建，随后自动打开默认浏览器。保持终端运行，按 Control + C 停止。默认地址为 http://127.0.0.1:8216/v2/，端口被占用时以终端显示的地址为准。设置 BTC_NO_OPEN=1 可关闭自动打开浏览器。
+
+再次运行会检查依赖与前端源码变化，未变化时直接启动。脚本不会执行 git pull 或重新采集数据。
+
+## 手动运行
+
+在仓库的 btc-intelligence/frontend-v2 目录运行。
 
 ```sh
 npm ci
