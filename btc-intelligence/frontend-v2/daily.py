@@ -120,6 +120,10 @@ def loop():
         except Exception as exc:
             print(f"底部分析未更新，保留上次数据。{exc}", flush=True)
         try:
+            subprocess.run([python_for_update(), str(ROOT / "recovery.py")], check=True, timeout=420)
+        except Exception as exc:
+            print(f"复苏研究刷新失败，保留上次数据。{exc}", flush=True)
+        try:
             delay = next_check(current())
         except (ValueError, OSError):
             delay = 300

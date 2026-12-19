@@ -8,6 +8,7 @@ const categories = [
   ["liquidity", "流动性", "市场上的资金充不充裕？"],
   ["technical", "技术面", "当前价格趋势如何？"],
   ["bottom", "底部是否在形成", ""],
+  ["recovery", "市场是否在复苏", ""],
 ];
 const pages = [["strategy", "投资策略"], ["reports", "机构研究"], ["framework", "研究框架"]];
 

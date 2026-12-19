@@ -5,6 +5,20 @@
   "reference_checked_at": null,
   "note_zh": "唯一来源。前端卡片、图表与解释文案均从本文件读取，禁止在 JS 中硬编码阈值。阈值只读，不提供用户设置。thresholds 为空数组表示无固定阈值，不填 0 占位。source_candidates 为候选来源，未经阶段0实测确认前，不得显示为已接入。",
   "dashboard_factor_ids": ["supply_in_loss", "sopr", "seller_exhaustion", "hash_ribbons", "oi_market_cap_ratio", "long_liquidation_intensity", "spot_cvd", "mvrv", "realized_price", "duration_below_rp", "mayer_multiple"],
+  "recovery": {
+    "id": "G5", "minimum": 5, "strong": 7, "cooldown": 30, "horizons": [90,180],
+    "groups": ["价格恢复","网络活跃度","盈利能力","供应结构"],
+    "signals": [
+      {"id":"realized_price","name":"实现价格","threshold":1,"color":"#3975D5"},
+      {"id":"ma_200d","name":"200日均线","threshold":1,"window":200,"color":"#8958C5"},
+      {"id":"AdrActCnt","name":"活跃地址数量","short":30,"window":365,"color":"#3975D5"},
+      {"id":"FeeTotNtv","name":"矿工手续费收入","window":730,"threshold":0,"color":"#D96B4B"},
+      {"id":"asopr","name":"aSOPR","field":"asopr","threshold":1,"color":"#D96B4B"},
+      {"id":"realized-profit-loss-ratio","name":"已实现盈亏比","field":"realizedProfitLossRatio","threshold":1,"color":"#8958C5"},
+      {"id":"rhodl-ratio","name":"RHODL 动量","field":"rhodlRatio","window":365,"lag":90,"threshold":0,"color":"#3975D5"},
+      {"id":"supply-profit","name":"盈利供应量变化","field":"supplyProfitBtc","lag":30,"threshold":0,"color":"#059669"}
+    ]
+  },
   "dimensions": [
     {
       "id": "liquidity",

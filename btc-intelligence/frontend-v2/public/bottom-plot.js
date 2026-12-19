@@ -32,8 +32,7 @@ let L,
   log = true,
   active = 2,
   show = [true, true, true, true, true],
-  openP = [true, true, true, true],
-  drag = null;
+  openP = [true, true, true, true];
 const dot = (k) => '<i class=dot style="background:' + colors[k] + '"></i>';
 const latest = d.findLastIndex((r) => r[4] >= 0);
 if (latest < 0) throw Error("没有完整样本");
@@ -443,62 +442,10 @@ function move(l, size) {
   active = -1;
   draw();
 }
-canv.forEach((c, k) => {
-  let pos = (e) =>
-    Math.max(
-      L,
-      Math.min(
-        R,
-        Math.round(
-          (e.clientX - c.getBoundingClientRect().left - 10) / cache[k].dx + L,
-        ),
-      ),
-    );
-  c.onpointerdown = (e) => {
-    c.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, left: L, moved: false };
-  };
-  c.onpointermove = (e) => {
-    if (drag) {
-      if (Math.abs(drag.x - e.clientX) > 4) drag.moved = true;
-      if (drag.moved) move(drag.left + (drag.x - e.clientX) / cache[k].dx, R - L);
-    } else if (!pinned && I !== pos(e)) {
-      I = pos(e);
-      paint();
-    }
-  };
-  c.onpointerup = (e) => {
-    if (drag && !drag.moved && Math.abs(drag.x - e.clientX) <= 4) {
-      I = pos(e);
-      pinned = true;
-      paint();
-    }
-    drag = null;
-  };
-  c.onlostpointercapture = c.onpointercancel = () => (drag = null);
-  c.ondblclick = () => range(9999);
-  c.onwheel = (e) => {
-    if (!e.ctrlKey && !e.metaKey) return;
-    e.preventDefault();
-    let i = pos(e),
-      size = Math.max(
-        14,
-        Math.min(N, Math.round((R - L) * (e.deltaY > 0 ? 1.25 : 0.8))),
-      );
-    move(i - ((i - L) * size) / (R - L), size);
-  };
-  c.onkeydown = (e) => {
-    if (e.key === "Escape") {
-      pinned = false;
-      paint();
-    }
-    if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-      e.preventDefault();
-      pinned = true;
-      I = Math.min(R, Math.max(L, I + (e.key == "ArrowLeft" ? -1 : 1)));
-      paint();
-    }
-  };
+bindStudyInput(canv, cache, {
+  bounds: () => ({L,R,I,N,pinned}),
+  select: (i, lock) => { I=i; pinned=lock; paint(); },
+  move, reset: () => range(9999)
 });
 window.onresize = draw;
 range(9999);

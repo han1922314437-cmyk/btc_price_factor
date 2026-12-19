@@ -44,6 +44,7 @@ def prepare(build=True):
         return
 
     inputs = [*APP.glob("*.mjs"), APP / "tsconfig.json", *(APP / "app").rglob("*"),
+              *(p for p in (APP / "public").glob("*") if p.name != "adapter.js"),
               PUBLIC / "index.html", PUBLIC / "data/factors.json",
               *(PUBLIC / "css").glob("*.css"), *(PUBLIC / "js").glob("*.js")]
     key = fingerprint(inputs, deps)

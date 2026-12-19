@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>市场是否在复苏 · 比特币研究</title>
+  <link rel="stylesheet" href="study.css" />
+  <link rel="stylesheet" href="recovery.css" />
+  <main id="home">
+    <section class="top">
+      <div>
+        <h1>市场是否在复苏</h1>
+      </div>
+      <div id="flag">正在加载历史数据…</div>
+    </section>
+    <div class="signals" id="signals" role="group" aria-label="八项复苏信号">
+      <div class="score" role="img" aria-label="复苏信号">
+        <b id="count">—</b>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="btc-readout" role="group" aria-label="价格与连续达标天数">
+        <b id="read-date"></b>
+        <span><i style="background: #f7931a"></i>BTC <b id="quote"></b></span>
+        <span>已满足 <b id="total"></b></span
+        ><span>连续满足 <b id="streak"></b></span>
+      </div>
+      <div class="group">
+        <div class="controls" id="scales"></div>
+      </div>
+    </div>
+    <canvas
+      id="chart"
+      tabindex="0"
+      aria-label="BTC 价格与信号，左右方向键逐日查看"
+    ></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="row study-heading">
+      <h2>指标明细</h2>
+      <button id="expand">全部收起</button>
+    </div>
+    <div id="panels"></div>
+    <section class="history">
+      <h2>历史表现</h2>
+      <div id="metrics" class="metrics"></div>
+      <small id="samples"></small>
+      <div style="overflow: auto">
+        <table>
+          <thead>
+            <tr id="columns"></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <details>
+      <summary>指标选择与研究依据</summary>
+      <p>
+        市场复苏信号参考 Glassnode 的
+        <a
+          href="https://studio.glassnode.com/charts/afedaff1-d9e9-487a-415f-c8b29f1eeac5"
+          target="_blank"
+          rel="noopener"
+          >Recovering from a Bitcoin Bear</a
+        >
+        研究框架，从价格恢复、网络活跃度、盈利能力及供应结构四个维度，综合评估比特币市场是否正在走出熊市。
+      </p>
+      <p>
+        考虑到历史数据的可获取性，本项目采用活跃地址数量替代新增地址数量，通过比较
+        30 日与 365 日移动平均值，观察比特币网络活跃程度是否恢复。
+      </p>
+      <p id="explain"></p>
+      <p>
+        本模型属于参考 Glassnode
+        研究框架构建的改进版本，仅用于市场周期研究。历史信号不代表未来表现。
+      </p>
+    </details>
+    <details id="method">
+      <summary>信号规则与统计口径</summary>
+      <p id="policy"></p>
+      <p>
+        按 UTC 自然日对齐。均线包含当日，窗口内有缺失就不计算。手续费为每日 BTC
+        交易费，不含区块奖励，使用 730 日总体标准差。aSOPR
+        采用原始调整后日值。已实现盈亏比优先使用供应商比率，早期使用已实现利润除以亏损绝对值。RHODL
+        先除以当日 365 日均线，再比较 90 天前的标准化读数。盈利供应量比较相隔 30
+        天的 BTC 数量。
+      </p>
+      <p>
+        连续天数只累计明确触发的日期，未知日暂停计数，明确未触发时归零。表中显示该次触发起到首次明确未触发前的累计达标天数。收益按日线价格计算，只有目标日价格已公布的记录计入正收益率。最大跌幅从触发价算至随后
+        90 天的最低日价，窗口不全则留空。点击记录可查看前后 180 天。
+      </p>
+      <p>
+        早期价格使用 Coin Metrics，项目已有区间采用 Coinbase
+        收盘价。实现价格沿用首页数据，早期按 Coin Metrics 价格除以 MVRV
+        计算。历史存档和当前接口的统计口径可能有差异。灰色斜纹代表无法确定，空白读数不参与达标计数。
+      </p>
+      <div id="coverage"></div>
+    </details>
+    <footer>
+      数据来源　<a href="https://github.com/coinmetrics/data">Coin Metrics</a
+      >　<a href="https://api.bitcoin-data.com/swagger-ui/index.html"
+        >BGeometrics</a
+      >　<a href="https://github.com/mgebele/eth_daily_price_change_pred"
+        >链上历史存档</a
+      >　<a href="https://github.com/bgeometrics/bgeometrics.github.io"
+        >历史图表</a
+      >　<a href="https://github.com/ethanhunthere/novrix">盈利供应存档</a>
+    </footer>
+  </main>
+  <script src="study-input.js"></script>
+  <script type="module" src="recovery.js"></script>
+</html>
