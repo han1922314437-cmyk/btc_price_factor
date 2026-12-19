@@ -25,20 +25,24 @@ def derive(rows, today):
 
 
 def seed_weekly():
-    """Cache only the 200 Sunday closes preceding the Coinbase chart."""
+    seed_prices("home_weekly_seed.json", 200, 7)
+
+
+def seed_prices(filename, count, step):
+    """Cache only the requested pre-Coinbase observations."""
     import requests
-    target = TARGET.with_name("home_weekly_seed.json")
+    target = TARGET.with_name(filename)
     if target.exists():
         return
     end = date(2015, 7, 19)
-    days = [(end - timedelta(weeks=i)).isoformat() for i in reversed(range(200))]
+    days = [(end - timedelta(days=i * step)).isoformat() for i in reversed(range(count))]
     response = requests.get(URL, params=dict(assets="btc", metrics="PriceUSD",
         start_time=days[0], end_time=days[-1], frequency="1d", page_size=2000), timeout=25)
     response.raise_for_status()
     rows = {r["time"][:10]: Decimal(r["PriceUSD"]) for r in response.json()["data"]
             if r["asset"] == "btc" and r.get("PriceUSD")}
     if not all(d in rows and rows[d].is_finite() and rows[d] > 0 for d in days):
-        raise ValueError("Coin Metrics 周日价格不完整")
+        raise ValueError("Coin Metrics 历史价格不完整")
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=target.parent, delete=False) as f:
         json.dump(dict(private=True, source="Coin Metrics Community PriceUSD",
@@ -69,3 +73,4 @@ def refresh():
 if __name__ == "__main__":
     refresh()
     seed_weekly()
+    seed_prices("home_daily_seed.json", 199, 1)

@@ -326,6 +326,7 @@ main h3 {
 }
 .bar + .btc-toolbar { margin-top: 0; border-top: 0; padding-top: 0; }
 .btc-scale { display: flex; flex: none; gap: 4px; margin-left: auto; }
+.btc-scale + .btc-scale { margin-left: 0; }
 .btc-scale button {
   height: 28px;
   padding: 0 10px;
@@ -359,5 +360,7 @@ main h3 {
 .btc-readout b { color: #17191d; }
 .btc-readout i { width: 7px; height: 7px; border-radius: 50%; }
 @media (max-width: 700px) {
+  .btc-toolbar { flex-wrap: wrap; }
+  .btc-toolbar .btc-readout { flex-basis: 100%; }
   .btc-readout { font-size: 12px; gap: 4px 12px; padding-left: 0; }
 }

@@ -7,6 +7,7 @@ const categories = [
   ["cex", "市场结构", "市场杠杆和买卖力量如何？"],
   ["liquidity", "流动性", "市场上的资金充不充裕？"],
   ["technical", "技术面", "当前价格趋势如何？"],
+  ["bottom", "底部是否在形成", ""],
 ];
 const pages = [["strategy", "投资策略"], ["reports", "机构研究"], ["framework", "研究框架"]];
 
@@ -65,7 +66,7 @@ export default function Navigation() {
         <div id="market-links" hidden={!open}>
           {categories.map(([id, label, question]) => (
             <a key={id} href={"/v2/" + id + "/"} aria-current={section === id ? "page" : undefined}>
-              {label}<small>{question}</small>
+              {label}{question && <small>{question}</small>}
             </a>
           ))}
         </div>

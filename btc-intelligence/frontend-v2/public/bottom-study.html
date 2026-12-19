@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>底部是否在形成 · 比特币研究</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #191b1f;
+      font:
+        14px/1.55 Arial,
+        "PingFang SC",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      width: min(1220px, 93%);
+      margin: auto;
+      padding: 22px 0 60px;
+    }
+    nav,
+    .row,
+    .group,
+    .legend,
+    .toolbar,
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    nav,
+    .row,
+    .toolbar,
+    .top {
+      justify-content: space-between;
+    }
+    nav {
+      padding: 15px 28px;
+      border: 1px solid #edeef0;
+      border-radius: 50px;
+      box-shadow: 0 6px 25px #16283909;
+      margin-bottom: 38px;
+    }
+    strong {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+    }
+    button,
+    a {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+    button:hover,
+    a:hover {
+      color: #087954;
+    }
+    nav .group {
+      gap: 32px;
+      color: #58606b;
+      font-weight: 600;
+    }
+    small,
+    .muted,
+    footer {
+      color: #717784;
+      font-size: 13px;
+    }
+    h1 {
+      font-size: 34px;
+      letter-spacing: -1px;
+      margin: 4px 0;
+    }
+    h2 {
+      font-size: 23px;
+      margin: 0;
+    }
+    #flag {
+      font-size: 16px;
+      font-weight: 600;
+      text-align: right;
+    }
+    #flag b {
+      display: inline-block;
+      background: #f3f5f6;
+      padding: 7px 14px;
+      border-radius: 9px;
+    }
+    #flag .ok,
+    .ok {
+      color: #087753;
+      background: #e5f7ef;
+    }
+    #flag small {
+      display: block;
+      font-weight: 400;
+      margin-top: 7px;
+    }
+    .cards,
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin: 22px 0 30px;
+    }
+    .card,
+    .metrics {
+      border: 1px solid #e7e9ed;
+      border-radius: 15px;
+      padding: 18px 22px;
+    }
+    .card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 9px;
+    }
+    .card strong {
+      font-size: 29px;
+    }
+    .chip {
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      background: #f4f5f6;
+      color: #717784;
+      justify-self: end;
+    }
+    .chip.ok {
+      background: #e5f7ef;
+      color: #087753;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 8px;
+      border-radius: 50%;
+    }
+    .toolbar {
+      border-top: 1px solid #eee;
+      padding: 20px 0 9px;
+    }
+    .controls {
+      display: flex;
+      gap: 3px;
+      background: #f6f7f8;
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .controls button {
+      padding: 5px 13px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+    .active,
+    .active:hover {
+      background: #191a1d;
+      color: white;
+    }
+.btc-readout {
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  align-items: center;
+  gap: 6px 22px;
+  padding-left: 10px;
+  color: #626b78;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.btc-readout span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btc-readout b { color: #17191d; }
+.btc-readout i { width: 7px; height: 7px; border-radius: 50%; }
+    canvas {
+      width: 100%;
+      display: block;
+      touch-action: pan-y;
+      outline-color: #32a380;
+    }
+    .legend {
+      gap: 18px;
+      color: #59616b;
+      font-size: 13px;
+      flex-wrap: wrap;
+      padding: 8px 0 20px;
+    }
+    .legend i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      vertical-align: -1px;
+      margin-right: 6px;
+    }
+    .off {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+    .hint {
+      margin-left: auto;
+      font-size: 12px;
+      color: #808792;
+    }
+    .panel {
+      border-top: 1px solid #eceff1;
+      padding: 12px 0;
+    }
+    .panel button {
+      width: 100%;
+    }
+    .panel b {
+      font-size: 15px;
+    }
+    .panel small {
+      margin-left: 10px;
+    }
+    .panel em {
+      font-style: normal;
+      margin-left: 12px;
+      color: #888;
+    }
+    .history {
+      padding-top: 27px;
+      border-top: 1px solid #eee;
+      margin-top: 12px;
+    }
+    .metrics {
+      grid-template-columns: repeat(4, 1fr);
+      margin: 16px 0;
+    }
+    .metrics strong {
+      font-size: 25px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 14px 12px;
+      border-bottom: 1px solid #eee;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      color: #757c87;
+      font-weight: 400;
+    }
+    tbody tr {
+      cursor: pointer;
+    }
+    tbody tr:hover,
+    .sel {
+      background: #eff9f5;
+    }
+    td:last-child {
+      color: #087753;
+    }
+    details {
+      margin: 24px 0;
+      line-height: 1.9;
+      color: #606871;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: #222;
+    }
+    footer {
+      border-top: 1px solid #eee;
+      padding-top: 16px;
+    }
+    footer a {
+      text-decoration: underline;
+    }
+    @media (max-width: 800px) {
+      nav .group a:not(:first-child),
+      .hint {
+        display: none;
+      }
+      nav {
+        padding: 12px 16px;
+        margin-bottom: 22px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      .top,
+      .toolbar,
+      .group,
+      .legend,
+      .row {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .cards {
+        gap: 5px;
+        margin: 12px 0;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        padding: 10px 5px;
+        gap: 4px;
+        font-size: 11px;
+        border-radius: 9px;
+      }
+      .card strong {
+        font-size: 18px;
+      }
+      .card small,
+      .chip {
+        font-size: 11px;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        margin-right: 3px;
+      }
+      .controls button {
+        padding: 5px 8px;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+      .panel small {
+        margin-left: 4px;
+      }
+      #flag {
+        text-align: left;
+        font-size: 13px;
+      }
+      .legend {
+        font-size: 12px;
+      }
+      .btc-readout {
+        font-size: 12px; gap: 4px 12px; padding-left: 0; max-width: 100%;
+      }
+      .top {
+        align-items: start;
+      }
+      main {
+        padding-top: 12px;
+      }
+    }
+    body {
+      overflow: hidden;
+    }
+    #special {
+      cursor: pointer;
+      color: #285eaa;
+    }
+    #flag small {
+      white-space: normal;
+    }
+  </style>
+  <main id="home">
+    <section class="top">
+      <div>
+        <h1>底部是否在形成</h1>
+      </div>
+      <div id="flag">正在加载历史数据…</div>
+    </section>
+    <div class="cards" id="cards"></div>
+    <div class="toolbar">
+      <div class="btc-readout" role="group" aria-label="价格与连续达标天数">
+        <b id="read-date"></b>
+        <span><i style="background:#f7931a"></i>BTC <b id="quote"></b></span>
+        <span title="截至所选日期，三项条件同时满足的连续自然日数">连续满足 <b id="streak"></b></span>
+      </div>
+      <div class="group">
+        <div class="controls" id="scales"></div>
+      </div>
+    </div>
+    <canvas
+      id="chart"
+      tabindex="0"
+      aria-label="BTC 价格与信号，左右方向键逐日查看"
+    ></canvas>
+    <div class="legend" id="legend"></div>
+    <div id="panels"></div>
+    <section class="history" id="hist">
+      <div class="row">
+        <h2>历史表现</h2>
+        <small>全样本 · 合并重复信号 · 点击记录查看前后 180 天</small>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <p id="special"></p>
+      <p id="sample" class="muted"></p>
+      <div style="overflow: auto">
+        <table>
+          <thead>
+            <tr>
+              <th>首次触发</th>
+              <th>BTC 价格</th>
+              <th>距周期底部</th>
+              <th>90 天最深跌幅</th>
+              <th>90 天涨跌</th>
+              <th>底部区域</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <details id="method" open>
+      <summary>信号规则与统计口径</summary>
+      <p>
+        以同一 UTC 日的完整数据判断。亏损供应占比 ≥ 50%、普通 SOPR 当日及前 6
+        日的算术均值 &lt; 0.98、MVRV &lt; 0.8
+        同时满足时触发。颜色表示满足条件的数量。灰色斜纹代表缺少指标，保留空白断线。三个条件有相关性，满足数量不代表概率。
+      </p>
+      <p>
+        先把前两项达标且相邻间隔不超过 30
+        天的日期合并为一轮，取每轮首次同时满足三项的日期。图中圆点对应表格记录。2015-01-14、2018-12-15、2022-11-21
+        前后各 30 天内触发计为命中，包含底部之后的信号。跌幅取触发日至第 90
+        天最低日价相对触发价的变化，不含盘中极值。
+      </p>
+      <p id="coverage"></p>
+      <p>
+        主统计沿用 2015 年起的三轮熊市口径。更早信号和 2020 年 3 月单列，未满 90
+        天的记录不计算 90 天表现。历史样本有限，命中率不能当作未来见底概率。
+      </p>
+      <p>
+        价格、MVRV 和流通量来自 Coin Metrics。亏损 BTC
+        数量除以当日流通量得到亏损供应占比。SOPR
+        使用连续七个自然日。历史序列采用下列存档，2026-05-23 后优先使用本机
+        BGeometrics 的亏损占比和 SOPR，数据源之间可能存在差异。
+        本机缺少亏损占比时，优先用 BGeometrics 亏损数量除以同日 Coin Metrics 流通量。
+        标注「估算」的日期用 100% 减去<a href="https://github.com/bgeometrics/bgeometrics.github.io/blob/720b5cdcb426d29ec4f75e26b8fc101f990f9f53/files/profit_loss.csv">BGeometrics 历史盈利占比</a>，参与信号判断，可能包含恰好持平的币。
+      </p>
+    </details>
+    <footer>
+      日线数据 · 来源　<a href="https://github.com/coinmetrics/data"
+        >Coin Metrics</a
+      >　<a href="https://github.com/mgebele/eth_daily_price_change_pred"
+        >亏损供应</a
+      >　<a href="https://github.com/hazemkya/BitDictor">SOPR</a>　<a
+        href="https://github.com/sbendre06/Supervised-Learning-BTC-Price-Direction"
+        >补充序列</a
+      >　<a href="https://github.com/ethanhunthere/novrix">后期存档</a>
+    </footer>
+  </main>
+  <script src="bottom-study.js"></script>
+</html>

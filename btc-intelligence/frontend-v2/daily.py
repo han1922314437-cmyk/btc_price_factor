@@ -100,6 +100,11 @@ def next_check(folder):
 def loop():
     while True:
         try:
+            subprocess.run([python_for_update(), str(ROOT / "sentiment_cache.py")],
+                           check=True, timeout=30)
+        except Exception as exc:
+            print(f"情绪指数更新失败，保留上次读数。{exc}", flush=True)
+        try:
             refresh()
         except BlockingIOError:
             pass
@@ -110,6 +115,10 @@ def loop():
                            check=True, timeout=60)
         except Exception as exc:
             print(f"首页实现价格未更新，保留上次数据。{exc}", flush=True)
+        try:
+            subprocess.run([python_for_update(), str(ROOT / "bottom_history.py")], check=True, timeout=200)
+        except Exception as exc:
+            print(f"底部分析未更新，保留上次数据。{exc}", flush=True)
         try:
             delay = next_check(current())
         except (ValueError, OSError):

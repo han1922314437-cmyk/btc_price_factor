@@ -53,6 +53,19 @@ function weeklyRatios(history: Point[]) {
   return result;
 }
 
+function dailyRatios(history: Point[], seed: Point[], mayer: Point[]) {
+  const ratios = new Map(mayer);
+  const prices = [...seed, ...history.slice(0, 199)];
+  for (let i = 199; i < prices.length; i++) {
+    const [day, close] = prices[i];
+    if (ratios.has(day) || Date.parse(day) - Date.parse(prices[i - 199][0]) !== 199 * 86400000)
+      continue;
+    const total = prices.slice(i - 199, i + 1).reduce((sum, [, v]) => sum + v, 0);
+    ratios.set(day, close * 200 / total);
+  }
+  return ratios;
+}
+
 function backgroundBands(rows: Point[], ratios: Map<string, number>) {
   const bands: { xAxis: string; itemStyle: { color: string } }[][] = [];
   let color = "";
@@ -101,9 +114,12 @@ export default function Chart({
     [bounds, setBounds] = useState<[number, number] | null>(null);
   const priceChart = !detail && !metric;
   const measure = priceChart || manualMeasure;
+  const [weekly, setWeekly] = useState(true);
+  const averageLabel = weekly ? "MA200W" : "MA200D";
   const [showBands, setShowBands] = useState(true);
   const [showDiscount, setShowDiscount] = useState(true);
   const [showRealized, setShowRealized] = useState(true);
+  const [dailySeed, setDailySeed] = useState<Point[]>([]);
   const [seed, setSeed] = useState<Point[]>([]);
   const [costs, setCosts] = useState<Point[]>([]);
   const [pinned, pin] = useState<number | null>(null);
@@ -116,6 +132,11 @@ export default function Chart({
       .then(res => res.ok ? res.json() : null)
       .then(series => {
         if (!controller.signal.aborted) setSeed(parsePoints(series));
+      }).catch(() => { /* Coinbase-only history remains available. */ });
+    fetch("/data/local/series/home_daily_seed.json", { signal: controller.signal })
+      .then(res => res.ok ? res.json() : null)
+      .then(series => {
+        if (!controller.signal.aborted) setDailySeed(parsePoints(series));
       }).catch(() => { /* Coinbase-only history remains available. */ });
     fetch("/data/local/series/home_realized_price.json", {
       signal: controller.signal, cache: "no-store",
@@ -237,11 +258,12 @@ export default function Chart({
   useEffect(() => {
     if (!priceChart || !history.length) return;
     const earlier = seed.filter(([day]) => day < history[0][0]);
-    const ratios = weeklyRatios([...earlier, ...history]);
+    // The Mayer multiple is the daily close divided by its 200-day average.
+    const ratios = weekly ? weeklyRatios([...earlier, ...history]) : dailyRatios(history, dailySeed, mayer);
     chart.current?.setOption({
       series: [{ markArea: { silent: true, data: showBands ? backgroundBands(history, ratios) : [] } }],
     });
-  }, [priceChart, seed, history, liveDay, mayer, showBands]);
+  }, [priceChart, seed, dailySeed, history, liveDay, mayer, showBands, weekly]);
   // Update the last marker without recreating the chart or resetting zoom.
   useEffect(() => {
     if (!liveDay || !livePrice) return;
@@ -423,6 +445,14 @@ export default function Chart({
             <span>MVRV <b>{ratio == null ? "—" : ratio.toFixed(4)}</b></span>
             {period && <span>折价区间 <b>{period}</b></span>}
           </div>
+          <div className="btc-scale" role="group" aria-label="背景均线周期">
+            <button type="button" aria-pressed={!weekly} onClick={() => setWeekly(false)}>
+              200 日
+            </button>
+            <button type="button" aria-pressed={weekly} onClick={() => setWeekly(true)}>
+              200 周
+            </button>
+          </div>
           <div className="btc-scale" role="group" aria-label="价格坐标">
             <button aria-pressed={!logScale} onClick={() => changeScale(false)}>
               线性
@@ -506,8 +536,8 @@ export default function Chart({
                   Realized Price
                 </button>
                 {[
-                  { label: "价格 ≥ MA200W", color: MA200_BAND_COLORS.atOrAbove },
-                  { label: "价格 < MA200W", color: MA200_BAND_COLORS.below },
+                  { label: "价格 ≥ " + averageLabel, color: MA200_BAND_COLORS.atOrAbove },
+                  { label: "价格 < " + averageLabel, color: MA200_BAND_COLORS.below },
                   { label: "价格 < Realized Price", color: DISCOUNT },
                 ].map(({ label, color }) => (
                   <button key={label} type="button"

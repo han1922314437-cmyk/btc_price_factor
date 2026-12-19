@@ -1,4 +1,5 @@
 "use client";
+import Sentiment from "./SentimentGauge";
 import Live, { type Market } from "./Live";
 import Refresh from "./Refresh";
 import { useEffect, useState } from "react";
@@ -136,25 +137,7 @@ export default function Dashboard({
             </p>
           )}
         </div>
-        {!detail && (
-          <aside className="text-center mr-8">
-            <svg width="156" height="84">
-              <path
-                d="M12 76A66 66 0 0 1 144 76"
-                stroke="#eceef0"
-                strokeWidth="12"
-                fill="none"
-                strokeDasharray="3 2"
-              />
-              <text x="78" y="67" textAnchor="middle" fontSize="20">
-                待启用
-              </text>
-            </svg>
-            综合指数
-            <br />
-            <small>模型待验证 · 暂不评分</small>
-          </aside>
-        )}
+        {!detail && <Sentiment />}
       </div>
       {rows.length > 1 ? (
         <Chart
