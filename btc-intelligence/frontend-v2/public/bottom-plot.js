@@ -12,7 +12,7 @@ const $ = (s) => document.getElementById(s),
           maximumFractionDigits: 2,
         }),
   names = ["BTC", "亏损供应占比", "SOPR 7日均值", "MVRV"],
-  colors = ["#f7931a", "#3574da", "#d86748", "#8855c6"],
+  colors = ["#f7931a", "#3975D5", "#D96B4B", "#8958C5"],
   threshold = [0, 50, 0.98, 0.8],
   rules = ["", "≥ 50%", "< 0.98", "< 0.8"],
   bg = ["white", "#f2f4f6", "#fff0c8", "#c0efdb"],
@@ -87,21 +87,6 @@ $("metrics").innerHTML =
     "90 天最深跌幅",
     drops.length ? Math.max(...drops).toFixed(2) + "%" : "—",
   );
-$("sample").textContent =
-  "全历史首次触发 " +
-  events.length +
-  " 次，其中 " +
-  main.length +
-  " 次纳入三轮熊市统计。";
-$("coverage").textContent =
-  date(0) +
-  " 至 " +
-  date(N) +
-  "，共 " +
-  d.filter((r) => r[4] < 0).length +
-  " 天数据不完整。最近三项齐全的日期为 " +
-  date(latest) +
-  "。";
 const march = index("2020-03-01"),
   counts = d.slice(march, march + 31).map((_, i) => cnt(i + march));
 const peak = Math.max(...counts);
@@ -123,7 +108,8 @@ $("special").onclick = () => {
   draw();
   $("home").scrollIntoView();
 };
-$("rows").innerHTML = records
+const visibleRecords = records.filter(({ t }) => date(t) !== "2011-10-07");
+$("rows").innerHTML = visibleRecords
   .map(({ t, j, p, scored, special, delta, drop, change, hit }) => {
     const timing = !scored
       ? "—"
@@ -136,7 +122,7 @@ $("rows").innerHTML = records
 for (let k = 1; k <= 3; k++)
   $("panels").insertAdjacentHTML(
     "beforeend",
-    '<section class=panel><button class=row onclick="toggle(' +
+    '<section class=panel><button class=row aria-expanded="true" aria-controls="p' + k + '" onclick="toggle(' +
       k +
       ')"><b>' +
       dot(k) +
@@ -147,12 +133,12 @@ for (let k = 1; k <= 3; k++)
       k +
       '"></span></button><canvas id="p' +
       k +
-      '"></canvas></section>',
+      '" tabindex="0" aria-label="' + names[k] + ' 历史走势"></canvas></section>',
   );
 function toggle(k) {
   openP[k] = !openP[k];
   $("p" + k).hidden = !openP[k];
-  $("p" + k).style.display = openP[k] ? "block" : "none";
+  $("v" + k).parentElement.setAttribute("aria-expanded", String(openP[k]));
   draw();
 }
 function focusEvent(j) {
@@ -203,52 +189,50 @@ function buttons() {
           : "",
       )
       .join("") +
-    "<span class=muted>▧ 数据缺失</span><span class=hint>单击锁定日期 · 拖动平移 · Ctrl 或 ⌘ + 滚轮缩放 · 双击查看全部</span>";
+    "<span class=hint>单击锁定日期 · 拖动平移 · Ctrl 或 ⌘ + 滚轮缩放 · 双击查看全部</span>";
   Array.from($("rows").children).forEach(
-    (e, j) => (e.className = j === active ? "sel" : ""),
+    (e, j) => (e.className = visibleRecords[j].j === active ? "sel" : ""),
   );
 }
+// Keep the indicator nodes mounted so arc transitions survive pointer movement.
+$("flag").textContent = "";
+for (const k of [1, 2, 3]) {
+  $("signals").insertAdjacentHTML("beforeend", `
+    <div class="signal">
+      <div class="signal-name">${dot(k)}${names[k]}</div>
+      <div class="reading">
+        <strong id="value${k}"></strong>
+        <i id="check${k}" aria-hidden="true"></i>
+        <small>${rules[k]}</small>
+      </div>
+    </div>`);
+}
 function readout() {
-  let n = cnt(I);
-  $("flag").innerHTML =
-    '<b class="' +
-    (n == 3 ? "ok" : "") +
-    '">' +
-    (n < 0 ? "数据不完整" : n + " / 3　" + (n == 3 ? "信号触发" : "未触发")) +
-    "</b>" +
-    (I === latest ? "<small>最近完整数据　" + date(I) + "</small>" : "");
+  const n = cnt(I);
+  $("count").textContent = n < 0 ? "—" : n + "/3";
+  $("ring").setAttribute("aria-label", n < 0 ? "数据不完整" : "满足 " + n + " 项，共 3 项");
   $("read-date").textContent = date(I);
   $("streak").textContent = n < 0 ? "—" : streak[I] + " 天";
   $("quote").textContent = usd(d[I][0]);
-  $("cards").innerHTML = [1, 2, 3]
-    .map((k) => {
-      let v = d[I][k],
-        ok = v != null && (k == 1 ? v >= 50 : v < threshold[k]);
-      $("v" + k).innerHTML =
-        fmt(k, v) + "<em>" + (openP[k] ? "−" : "+") + "</em>";
-      return (
-        "<div class=card><span>" +
-        dot(k) +
-        names[k] +
-        '</span><span class="chip ' +
-        (ok ? "ok" : "") +
-        '">' +
-        (v == null ? "缺数据" : ok ? "已满足" : "未满足") +
-        "</span><strong>" +
-        fmt(k, v) +
-        "</strong><small>" +
-        rules[k] + (k === 1 && d[I][5] === "estimate" ? " · 估算" : "") +
-        "</small></div>"
-      );
-    })
-    .join("");
+  for (const k of [1, 2, 3]) {
+    const v = d[I][k];
+    const met = v != null && (k === 1 ? v >= threshold[k] : v < threshold[k]);
+    $("arc" + k).setAttribute("class", v == null ? "unknown" : met ? "met" : "");
+    $("check" + k).classList.toggle("met", met);
+    const value = $("value" + k);
+    value.textContent = fmt(k, v);
+    value.title = v == null ? "数据缺失" : k === 1 && d[I][5] === "estimate" ? "估算" : "";
+    value.setAttribute("aria-label", names[k] + " " + value.textContent + (v == null ? " 数据缺失" : met ? " 达标" : " 未达标"));
+    $("v" + k).innerHTML =
+      (v == null ? "数据缺失" : fmt(k, v)) + "<em>" + (openP[k] ? "−" : "+") + "</em>";
+  }
 }
 const canv = days.map((k) => $(k ? "p" + k : "chart")),
   cache = [];
 function plot(k) {
   let c = canv[k],
     w = c.clientWidth,
-    h = k ? 115 : w < 600 ? 275 : 358,
+    h = k ? 155 : w < 600 ? 275 : 358,
     W = w - 78,
     H = h - 33,
     s = devicePixelRatio || 1,
@@ -264,7 +248,11 @@ function plot(k) {
       .slice(L, R + 1)
       .map((r) => r[k])
       .filter((v) => v != null),
-    tr = (v) => (!k && log ? Math.log(v) : v);
+    useLog = k === 0 ? log : k === 3 && Math.min(...a) > 0 && Math.max(...a) / Math.min(...a) > 30,
+    tr = (v) => (useLog ? Math.log(v) : v);
+  const empty = !a.length;
+  if (k === 3) $("v3").parentElement.querySelector("small").textContent =
+    "阈值 " + rules[k] + (useLog ? " · 对数" : "");
   if (k) a.push(threshold[k]);
   let lo = tr(Math.min(...a)),
     hi = tr(Math.max(...a));
@@ -288,7 +276,7 @@ function plot(k) {
   g.fillStyle = "#717784";
   for (let j = 0; j <= (k ? 2 : 4); j++) {
     let v = lo + ((hi - lo) * j) / (k ? 2 : 4);
-    if (!k && log) v = Math.exp(v);
+    if (useLog) v = Math.exp(v);
     let yy = y(v);
     line(10, yy, W, yy, "#edf0f3");
     g.fillText(
@@ -321,19 +309,36 @@ function plot(k) {
     }
   }
   if (k) {
+    const limit = threshold[k], baseline = y(limit);
+    // Close each uninterrupted segment against the threshold, then clip
+    // the path to its qualifying side. The stroke uses the same vertices.
+    g.save();
+    g.beginPath();
+    if (k === 1) g.rect(10, 5, W - 10, baseline - 5);
+    else g.rect(10, baseline, W - 10, H - baseline);
+    g.clip();
+    g.fillStyle = colors[k];
+    g.globalAlpha = 0.18;
+    let i = L;
+    while (i <= R) {
+      if (d[i][k] == null) { i++; continue; }
+      g.beginPath();
+      g.moveTo(x(i), baseline);
+      while (i <= R && d[i][k] != null) {
+        g.lineTo(x(i), y(d[i][k]));
+        i++;
+      }
+      g.lineTo(x(i - 1), baseline);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
     g.setLineDash([4, 4]);
-    line(10, y(threshold[k]), W, y(threshold[k]), "#8c929b");
+    line(10, baseline, W, baseline, "#8c929b");
     g.setLineDash([]);
-    g.fillStyle = colors[k] + "32";
-    for (let i = L; i <= R; i++) {
-      let v = d[i][k];
-      if (v != null && (k == 1 ? v >= 50 : v < threshold[k]))
-        g.fillRect(
-          x(i) - dx / 2,
-          y(threshold[k]),
-          dx + 0.4,
-          y(v) - y(threshold[k]),
-        );
+    if (empty) {
+      g.fillStyle = "#626b78";
+      g.fillText("此区间数据缺失", 20, 24);
     }
   }
   g.beginPath();
@@ -406,7 +411,7 @@ function paint() {
         0,
         7,
       );
-      g.fillStyle = !k && show[4] && events.includes(I) ? "#087957" : colors[k];
+      g.fillStyle = colors[k];
       g.fill();
     }
     if (!k && pinned) {

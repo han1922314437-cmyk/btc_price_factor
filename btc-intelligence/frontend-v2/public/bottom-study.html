@@ -90,55 +90,16 @@
       font-weight: 600;
       text-align: right;
     }
-    #flag b {
-      display: inline-block;
-      background: #f3f5f6;
-      padding: 7px 14px;
-      border-radius: 9px;
-    }
-    #flag .ok,
-    .ok {
-      color: #087753;
-      background: #e5f7ef;
-    }
-    #flag small {
-      display: block;
-      font-weight: 400;
-      margin-top: 7px;
-    }
-    .cards,
     .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 15px;
       margin: 22px 0 30px;
     }
-    .card,
     .metrics {
       border: 1px solid #e7e9ed;
       border-radius: 15px;
       padding: 18px 22px;
-    }
-    .card {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 9px;
-    }
-    .card strong {
-      font-size: 29px;
-    }
-    .chip {
-      border-radius: 6px;
-      padding: 3px 9px;
-      font-size: 12px;
-      background: #f4f5f6;
-      color: #717784;
-      justify-self: end;
-    }
-    .chip.ok {
-      background: #e5f7ef;
-      color: #087753;
     }
     .dot {
       display: inline-block;
@@ -279,7 +240,8 @@
     td:last-child {
       color: #087753;
     }
-    details {
+    .signal-rationale strong { color: #191b1f; }
+    .signal-rationale, details {
       margin: 24px 0;
       line-height: 1.9;
       color: #606871;
@@ -316,26 +278,6 @@
         flex-wrap: wrap;
         gap: 8px;
       }
-      .cards {
-        gap: 5px;
-        margin: 12px 0;
-      }
-      .card {
-        display: flex;
-        flex-direction: column;
-        align-items: start;
-        padding: 10px 5px;
-        gap: 4px;
-        font-size: 11px;
-        border-radius: 9px;
-      }
-      .card strong {
-        font-size: 18px;
-      }
-      .card small,
-      .chip {
-        font-size: 11px;
-      }
       .dot {
         width: 6px;
         height: 6px;
@@ -367,8 +309,12 @@
         padding-top: 12px;
       }
     }
-    body {
-      overflow: hidden;
+    .panel .row { gap: 6px; text-align: left; }
+    .panel .row span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .panel small { color: #808792; font-weight: 400; }
+    .panel canvas[hidden] { display: none; }
+    @media(max-width: 500px) {
+      .panel small { display: block; margin-left: 15px; }
     }
     #special {
       cursor: pointer;
@@ -377,6 +323,69 @@
     #flag small {
       white-space: normal;
     }
+    .signals {
+      display:grid; grid-template-columns:repeat(3,1fr) clamp(92px,11%,124px);
+      align-items:center; height:86px; margin:14px 0; background:white;
+      font-variant-numeric:tabular-nums;
+    }
+    #ring {
+      position:relative; display:grid; place-items:center;
+      width:64px; height:64px; grid-column:4; grid-row:1; justify-self:end; margin-right:10px;
+      color:#000; font-size:18px; line-height:1; font-weight:700;
+    }
+    #ring > i {
+      position:absolute; inset:0; color:#E5E7EB;
+      transition:color 300ms ease; pointer-events:none;
+    }
+    #ring > i::before {
+      content:""; position:absolute; inset:0;
+      border:7px solid currentColor; border-radius:50%;
+      clip-path:polygon(50% 50%, 0 3.37%, 0 0, 100% 0, 100% 3.37%);
+    }
+    #ring > i::after {
+      content:""; position:absolute; top:9.063px; left:7.656px;
+      width:7px; height:7px; border-radius:50%;
+      background:currentColor; box-shadow:41.688px 0 currentColor;
+    }
+    #arc1 { transform:rotate(-60deg); }
+    #arc2 { transform:rotate(180deg); }
+    #arc3 { transform:rotate(60deg); }
+    #ring > i.met { color:#059669; }
+    #ring > i.unknown { color:transparent; }
+    .signal { position:relative; padding-left:clamp(16px,3vw,44px); white-space:nowrap; }
+    #ring + .signal { padding-left:10px; }
+    .signal::after { content:""; position:absolute; right:0; top:50%; transform:translateY(-50%); height:48px; width:1px; background:#E5E7EB; }
+    .signal-name { display:flex; align-items:center; font-size:15px; font-weight:500; }
+    .signal-name .dot { width:9px; height:9px; margin-right:8px; }
+    .reading { display:flex; align-items:center; gap:7px; margin-top:4px; line-height:1.2; }
+    .reading strong { font-size:26px; font-weight:700; color:#101114; }
+    .reading small { font-size:14px; color:#8B9098; }
+    .reading [aria-hidden] {
+      display:grid; place-items:center; width:18px; height:18px;
+      color:#059669; visibility:hidden;
+    }
+    .reading [aria-hidden]::before {
+      content:""; width:7px; height:14px;
+      border:solid currentColor; border-width:0 2px 2px 0;
+      transform:translateY(-2px) rotate(45deg);
+    }
+    .reading [aria-hidden].met { visibility:visible; }
+    @media(max-width:790px) {
+      .signals { grid-template-columns:repeat(3,1fr) 82px; }
+      .signal { padding-left:10px; }
+      .reading { gap:3px; }
+      .reading strong { font-size:21px; }
+      .reading small { font-size:12px; }
+    }
+    @media(max-width:640px) {
+      .signals { height:auto; grid-template-columns:1fr 80px; row-gap:8px; }
+      #ring { grid-column:2; grid-row:1/4; margin-right:0; }
+      .signal { padding-left:14px; }
+      .signal-name { font-size:13px; }
+      .reading { margin:0; gap:6px; }
+      .reading small { font-size:14px; }
+    }
+    @media(prefers-reduced-motion:reduce) { #ring > i { transition:none; } }
   </style>
   <main id="home">
     <section class="top">
@@ -385,7 +394,12 @@
       </div>
       <div id="flag">正在加载历史数据…</div>
     </section>
-    <div class="cards" id="cards"></div>
+    <div class="signals" id="signals" role="group" aria-label="三项底部信号">
+      <div id="ring" role="img" aria-label="正在加载">
+        <i id="arc1"></i><i id="arc2"></i><i id="arc3"></i>
+        <b id="count">—</b>
+      </div>
+    </div>
     <div class="toolbar">
       <div class="btc-readout" role="group" aria-label="价格与连续达标天数">
         <b id="read-date"></b>
@@ -406,11 +420,9 @@
     <section class="history" id="hist">
       <div class="row">
         <h2>历史表现</h2>
-        <small>全样本 · 合并重复信号 · 点击记录查看前后 180 天</small>
       </div>
       <div class="metrics" id="metrics"></div>
       <p id="special"></p>
-      <p id="sample" class="muted"></p>
       <div style="overflow: auto">
         <table>
           <thead>
@@ -428,7 +440,14 @@
         </table>
       </div>
     </section>
-    <details id="method" open>
+    <details class="signal-rationale">
+      <summary>指标选择与研究依据</summary>
+      <p><strong>亏损供应占比 ≥ 50%</strong>主要参考 K33 Research 于 2026 年 6 月 9 日发布的《Ahead of the Curve》研究报告。当超过一半的比特币流通供应量处于浮亏状态时，意味着市场已经承受了较为广泛的亏损压力。K33 的历史研究发现，在 2011 年、2018 年和 2022 年熊市中，比特币均在亏损供应占比首次超过 50% 后的一个月内出现周期底部，但期间仍存在约 15%～26% 的进一步下跌空间。该指标主要用于衡量市场亏损的广度。</p>
+      <p><strong>SOPR 7 日均值 &lt; 0.98</strong>主要基于 SOPR 的盈亏平衡原理。SOPR 等于 1 代表链上转移的比特币整体处于盈亏平衡状态，低于 1 则意味着市场正在兑现亏损。采用 7 日移动平均值可以降低单日异常交易造成的干扰，更好地观察亏损兑现的持续性。将阈值设定为 0.98，旨在过滤轻微亏损行为，识别较为明显的亏损兑现及潜在恐慌性抛售。该阈值属于本项目自主设定的研究参数，尚需进一步验证。</p>
+      <p><strong>MVRV &lt; 0.8</strong>主要参考 Glassnode 的《MVRV Ratio at Market Extremes》研究。Glassnode 将 MVRV 低于 0.8 定义为历史极低估值区间（Extreme Lows），根据其自 2017 年以来的历史数据统计，该区间约占交易日的 5%。当 MVRV 低于 0.8 时，意味着比特币市场价格相对于实现价格折价超过 20%，市场整体处于较深的未实现亏损状态。该指标主要用于衡量市场的估值深度。</p>
+      <p><strong>当上述三个条件同时满足时，意味着市场同时出现大范围浮亏、明显的亏损兑现以及历史极低估值现象，由此进入潜在的底部形成观察区间。</strong> 该组合是在参考 K33 Research 和 Glassnode 相关研究的基础上自主构建的研究模型，用于识别市场风险释放及潜在底部形成阶段。由于部分指标之间存在相关性，且历史熊市样本有限，信号触发并不意味着市场已经见底，价格仍可能进一步下跌。</p>
+    </details>
+    <details id="method">
       <summary>信号规则与统计口径</summary>
       <p>
         以同一 UTC 日的完整数据判断。亏损供应占比 ≥ 50%、普通 SOPR 当日及前 6
@@ -441,7 +460,6 @@
         前后各 30 天内触发计为命中，包含底部之后的信号。跌幅取触发日至第 90
         天最低日价相对触发价的变化，不含盘中极值。
       </p>
-      <p id="coverage"></p>
       <p>
         主统计沿用 2015 年起的三轮熊市口径。更早信号和 2020 年 3 月单列，未满 90
         天的记录不计算 90 天表现。历史样本有限，命中率不能当作未来见底概率。

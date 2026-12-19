@@ -137,6 +137,35 @@ def supplement_loss(cm, loss):
     return estimated
 
 
+def supplement_sopr(sopr):
+    """Use only published daily readings, retaining the local series on overlap."""
+    import requests
+    from math import isfinite
+
+    path = CACHE / "recent_sopr"
+    cache = json.loads(path.read_bytes()) if path.exists() else []
+    today = datetime.now(timezone.utc).date()
+    if not path.exists() or datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).date() < today:
+        try:
+            response = requests.get("https://bitcoin-data.com/v1/sopr", timeout=15)
+            response.raise_for_status()
+            readings = response.json()
+            if isinstance(readings, list) and readings:
+                merged = {row["d"]: row for row in cache}
+                for row in readings:
+                    day, value = date.fromisoformat(row["d"]), float(row["sopr"])
+                    if day < today and isfinite(value) and value > 0:
+                        merged[str(day)] = {"d": str(day), "sopr": value}
+                cache = list(merged.values())
+                atomic(path, json.dumps(cache).encode())
+        except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+            print("SOPR 更新失败，保留已发布数据", exc)
+    for row in cache:
+        day, value = row["d"], float(row["sopr"])
+        if day < str(today) and isfinite(value) and value > 0:
+            sopr.setdefault(day, value)
+
+
 def refresh():
     cm = history()
     supply = late("late")
@@ -150,6 +179,7 @@ def refresh():
         for t, v in local(name).items():
             if v is not None and (t > "2026-05-23" or t not in series):
                 series[t] = v
+    supplement_sopr(sopr)
     estimated = supplement_loss(cm, loss)
     result = calculate(cm, loss, sopr)
     for day in estimated:

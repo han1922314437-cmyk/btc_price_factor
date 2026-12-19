@@ -1,28 +1,34 @@
 "use client";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export default function BottomPage() {
-  const observer = useRef<ResizeObserver | null>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const observer = new ResizeObserver(([entry]) => {
+      frame.style.height = Math.ceil(entry.target.getBoundingClientRect().height) + 2 + "px";
+    });
+    function observeStudy() {
+      observer.disconnect();
+      const main = frame?.contentDocument?.querySelector("main");
+      if (main) observer.observe(main, { box: "border-box" });
+    }
+    frame.addEventListener("load", observeStudy);
+    // A cached iframe can finish loading before React hydration.
+    observeStudy();
+    return () => {
+      observer.disconnect();
+      frame.removeEventListener("load", observeStudy);
+    };
+  }, []);
   return (
     <iframe
+      ref={frameRef}
       title="底部是否在形成"
       src="/v2/bottom-study.html"
       className="block w-full border-0"
-      style={{ height: 920 }}
-      ref={(node) => {
-        if (!node) observer.current?.disconnect();
-      }}
-      onLoad={(event) => {
-        const frame = event.currentTarget;
-        const main = frame.contentDocument?.querySelector("main");
-        if (!main) return;
-        observer.current?.disconnect();
-        observer.current = new ResizeObserver(() => {
-          frame.style.height =
-            Math.ceil(main.getBoundingClientRect().height) + 2 + "px";
-        });
-        observer.current.observe(main);
-      }}
+      style={{ minHeight: "70vh" }}
     />
   );
 }
