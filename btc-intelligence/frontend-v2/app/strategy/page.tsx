@@ -15,7 +15,7 @@ export default function Strategy() {
   const tokens = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? "";
   return (
     <main>
-      <small>策略研究　/　历史情景</small>
+      <small>投资策略　/　历史情景</small>
       <h1 className="headline">投资策略研究</h1>
       <style>{`#drawdown{${tokens} --radius:16px;}
  @scope (#drawdown) {

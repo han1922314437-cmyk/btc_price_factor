@@ -116,6 +116,48 @@ def fetch_coinbase_daily():
             if dt.datetime.fromtimestamp(c["ts"], dt.timezone.utc).strftime("%Y-%m-%d") < today]
 
 
+def backfill_ma200(series, series_dir):
+    """只补图表起点后的 MA200，保留原价格序列和已有计算结果。"""
+    prices = series["price"]
+    start = dt.date.fromisoformat(prices[0][0])
+    if start != dt.date(2015, 7, 20):
+        return
+    first = start - dt.timedelta(days=199)
+    cutoff = (start + dt.timedelta(days=199)).isoformat()
+    ratios = {}
+    try:
+        raw = get(CB_URL, params={"granularity": 86400,
+                  "start": first.isoformat() + "T00:00:00Z",
+                  "end": start.isoformat() + "T00:00:00Z"}, retries=1).json()
+        closes = {dt.datetime.fromtimestamp(c["ts"], dt.timezone.utc).date(): c["close"]
+                  for c in parse_daily_candles(raw)
+                  if c["ts"] % 86400 == 0 and 0 < c["close"] < float("inf")}
+        if closes.get(start, prices[0][1]) != prices[0][1]:
+            raise ProviderError("Coinbase 起始日收盘价与本地不一致")
+        run = []
+        for i in range(199):
+            value = closes.get(first + dt.timedelta(days=i))
+            if value is None:
+                run.clear()
+            else:
+                run.append(value)
+        for i, (day, value) in enumerate(prices[:199]):
+            if day != (start + dt.timedelta(days=i)).isoformat():
+                break
+            run.append(value)
+            if len(run) >= 200:
+                ratios[day] = round(value / calc.simple_ma(run, 200), 6)
+        print(f"Coinbase MA200 本次可补算 {len(ratios)}/199 天")
+    except (ProviderError, ValueError) as exc:
+        print(f"::warning::Coinbase MA200 早期日线不可用，保留已有历史：{exc}")
+    for name in ("ma_200d", "mayer_multiple"):
+        old = load_json(os.path.join(series_dir, name + ".json")) or {}
+        prefix = {d: v for d, v in old.get("points", []) if prices[0][0] <= d < cutoff}
+        prefix.update(ratios)
+        series[name] = [[d, prefix[d]] for d in sorted(prefix)] + [
+            row for row in series[name] if row[0] >= cutoff]
+
+
 def fetch_stablecoins():
     rows = parse_stablecoin_total(get(DEFILLAMA_URL).json())
     today = utc_now().strftime("%Y-%m-%d")
@@ -306,6 +348,8 @@ def main():
 
     # 历史序列：只覆盖本次计算成功的序列，其余保留旧文件
     series_dir = os.path.join(data_dir, "series")
+    if series.get("price"):
+        backfill_ma200(series, series_dir)
     written = []
     for sid, pts in series.items():
         if sid in SERIES_UNITS:

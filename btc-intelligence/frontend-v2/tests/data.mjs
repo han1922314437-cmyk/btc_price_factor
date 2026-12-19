@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { points, status, direction, percentile } from "../app/data.ts";
+import { format, points, status, direction, percentile } from "../app/data.ts";
 test("原始读数与图表同日一致", () => {
   const read = (name) =>
     JSON.parse(readFileSync("../public/data/" + name + ".json"));
@@ -43,4 +43,13 @@ test("均线分界和分位", () => {
     ),
     "50.0%",
   );
+});
+
+test("悬停缺失价格时显示占位符，保留零值及美元格式", () => {
+  for (const v of [undefined, null, NaN, Infinity]) {
+    assert.equal(format(v, false), "—");
+    assert.equal(format(v, true), "—");
+  }
+  assert.equal(format(0, false), "$0.00");
+  assert.equal(format(12345.6, false), "$12,345.60");
 });

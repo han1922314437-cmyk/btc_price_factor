@@ -9,8 +9,7 @@ export const dimensions: Dimension[] = cfg.dimensions.sort(
 );
 export const factors: Factor[] = cfg.factors.filter(
   (f: Factor) => !f.merged_into,
-);
-export const featured: string[] = cfg.dashboard_factor_ids;
+).map((f: Factor) => f.id === "mayer_multiple" ? { ...f, dimension: "technical" } : f);
 const raw = original("js/studies.js").match(
   /const reports\s*=\s*(\[[\s\S]*?\n\]);/,
 );

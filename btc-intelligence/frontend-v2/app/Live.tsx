@@ -83,9 +83,7 @@ export default function Live({ market }: { market: Market }) {
   return (
     <section aria-label="实时行情" className="live-price">
       <div>
-        <h1>
-          比特币现货　<small>Coinbase 美元</small>
-        </h1>
+        <h1>BTC/USD · Coinbase</h1>
         <div className="flex items-baseline gap-5 flex-wrap">
           {q ? (
             <strong key={q.value}>{format(q.value, false)}</strong>
@@ -111,7 +109,12 @@ export default function Live({ market }: { market: Market }) {
           {delayed
             ? "● 更新延迟" + (q ? " · 上次有效报价" : "")
             : q
-              ? "● 实时行情"
+              ? (
+                <>
+                  <span aria-hidden="true" className="text-[#f68b18] motion-safe:animate-pulse">●</span>{" "}
+                  实时行情
+                </>
+              )
               : "正在连接"}
         </span>
         {q && (

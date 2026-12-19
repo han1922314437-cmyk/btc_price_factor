@@ -1,5 +1,5 @@
 import Bottom from "../Bottom";
-import { dimensions, factors, featured, reports } from "../source";
+import { dimensions, factors, reports } from "../source";
 import { factorLink } from "../catalog";
 import { Directory } from "../Explorer";
 export function generateStaticParams() {
@@ -16,8 +16,7 @@ export default async function Page({
   if (section === "reports")
     return (
       <main>
-        <small>研究中心　/　机构报告</small>
-        <h1 className="headline">机构报告</h1>
+        <h1 className="headline">机构研究</h1>
         <div className="grid md:grid-cols-2 gap-5">
           {reports.map((r) => (
             <a
@@ -40,7 +39,7 @@ export default async function Page({
   if (section === "framework")
     return (
       <main>
-        <small>研究中心　/　研究框架</small>
+        <small>研究框架</small>
         <Bottom
           names={Object.fromEntries(factors.map((f) => [f.id, f.name_zh]))}
         />
@@ -70,16 +69,10 @@ export default async function Page({
   const d = dimensions.find((d) => d.id === section)!;
   return (
     <main>
-      <small>探索数据　/　{d.core_zh}</small>
       <h1 className="headline">{d.name_zh}</h1>
-      <p>
-        {d.question_zh}　{d.limitation_zh}
-      </p>
       <Directory
         factors={factors.filter((f) => f.dimension === section)}
-        featured={featured}
       />
-      <a href="/v2/framework/">查看全部研究维度 →</a>
     </main>
   );
 }

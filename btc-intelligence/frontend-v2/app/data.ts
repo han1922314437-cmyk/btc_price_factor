@@ -27,8 +27,8 @@ export function percentile(rows: Point[], v: number) {
         "%"
     : "—";
 }
-export const format = (v: number, ratio: boolean) =>
-  ratio
+export const format = (v: number | null | undefined, ratio: boolean) =>
+  !Number.isFinite(v) ? "—" : ratio
     ? v.toFixed(3)
     : "$" +
       v.toLocaleString("en-US", {

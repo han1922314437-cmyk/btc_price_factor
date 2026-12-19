@@ -106,6 +106,11 @@ def loop():
         except Exception as exc:
             print(f"日线更新未完成，保留上次数据。{exc}", flush=True)
         try:
+            subprocess.run([python_for_update(), str(ROOT / "coinmetrics_price.py")],
+                           check=True, timeout=60)
+        except Exception as exc:
+            print(f"首页实现价格未更新，保留上次数据。{exc}", flush=True)
+        try:
             delay = next_check(current())
         except (ValueError, OSError):
             delay = 300

@@ -11,17 +11,11 @@ import {
   status,
   format,
   direction,
-  percentile,
 } from "./data";
 const Chart = dynamic(() => import("./Chart"), {
   ssr: false,
   loading: () => <div className="h-96">正在加载图表…</div>,
 });
-const labels = {
-  mayer_multiple: "梅耶倍数",
-  mvrv: "成本倍数",
-  long_liquidation_intensity: "多头爆仓强度",
-};
 export default function Dashboard({
   detail,
   live,
@@ -30,8 +24,7 @@ export default function Dashboard({
   live?: Market;
 }) {
   const [data, set] = useState<Snapshot>(),
-    [error, fail] = useState(false),
-    [hover, select] = useState<Point>();
+    [error, fail] = useState(false);
   useEffect(() => {
     const ac = new AbortController();
     load(ac.signal)
@@ -73,13 +66,13 @@ export default function Dashboard({
     (!last || current.observation_at >= last[0])
       ? [current.observation_at, current.value]
       : last;
-  const point = hover ?? latestPoint;
+  const point = latestPoint;
   const spot = live?.q && !live.delayed ? live.q : undefined;
   const liveDay = spot
     ? new Date(spot.time).toISOString().slice(0, 10)
     : undefined;
   const append = liveDay && last && liveDay > last[0] ? liveDay : undefined;
-  const showLive = live && !hover && (live.q || !live.delayed || !point);
+  const showLive = live && (live.q || !live.delayed || !point);
 
   const ratio = detail
     ? point?.[1]
@@ -118,7 +111,7 @@ export default function Dashboard({
                   <div>
                     <small>
                       {point[0]}
-                      {!hover && status(point[0])}
+                      {status(point[0])}
                       {current?.status === "stale" ? " · 数据延迟" : ""}
                     </small>
                   </div>
@@ -126,55 +119,42 @@ export default function Dashboard({
               ) : (
                 <p>暂无有效读数</p>
               )}
-              {!detail && !hover && (
+              {!detail && (
                 <small>实时行情暂不可用，显示最近收盘价</small>
               )}
             </>
           )}
-          <p>
-            {ratio != null ? (
-              <>
-                <span className="bg-orange-50 text-orange-800 px-3 py-1 rounded-full">
-                  历史分位 {percentile(mayer, ratio)}
-                </span>
-                {detail && (
-                  <>
-                    　当日收盘价{direction(ratio)} 200 日均价
-                    {ratio === 1
-                      ? ""
-                      : " " + Math.abs((ratio - 1) * 100).toFixed(2) + "%"}
-                    。
-                  </>
-                )}
-              </>
-            ) : (
-              "缺少同日梅耶倍数，暂不解读。"
-            )}
-          </p>
-        </div>
-        <aside className="text-center mr-8">
-          {detail ? (
-            <a href="/v2/">← 返回总览</a>
-          ) : (
-            <>
-              <svg width="156" height="84">
-                <path
-                  d="M12 76A66 66 0 0 1 144 76"
-                  stroke="#eceef0"
-                  strokeWidth="12"
-                  fill="none"
-                  strokeDasharray="3 2"
-                />
-                <text x="78" y="67" textAnchor="middle" fontSize="20">
-                  待启用
-                </text>
-              </svg>
-              综合指数
-              <br />
-              <small>模型待验证 · 暂不评分</small>
-            </>
+          {ratio == null ? (
+            <p>缺少同日梅耶倍数，暂不解读。</p>
+          ) : detail && (
+            <p>
+              当日收盘价{direction(ratio)} 200 日均价
+              {ratio === 1
+                ? ""
+                : " " + Math.abs((ratio - 1) * 100).toFixed(2) + "%"}
+              。
+            </p>
           )}
-        </aside>
+        </div>
+        {!detail && (
+          <aside className="text-center mr-8">
+            <svg width="156" height="84">
+              <path
+                d="M12 76A66 66 0 0 1 144 76"
+                stroke="#eceef0"
+                strokeWidth="12"
+                fill="none"
+                strokeDasharray="3 2"
+              />
+              <text x="78" y="67" textAnchor="middle" fontSize="20">
+                待启用
+              </text>
+            </svg>
+            综合指数
+            <br />
+            <small>模型待验证 · 暂不评分</small>
+          </aside>
+        )}
       </div>
       {rows.length > 1 ? (
         <Chart
@@ -183,7 +163,6 @@ export default function Dashboard({
           rows={rows}
           mayer={mayer}
           detail={detail}
-          select={select}
         />
       ) : (
         <article>历史序列暂不可用，请稍后重试。</article>
@@ -210,7 +189,7 @@ export default function Dashboard({
             <summary>计算方法与来源</summary>
             <p>
               日收盘价除以 200
-              日移动平均价。页面直接读取原项目输出的倍数。历史分位表示全部有效样本中不高于选中读数的比例，包含所选日期之后的数据，不用于回测。
+              日移动平均价。页面直接读取原项目输出的倍数。
             </p>
             <small>
               来源标识　{current?.source_id ?? "未提供"}　·　{mayer.length}{" "}
@@ -218,47 +197,7 @@ export default function Dashboard({
             </small>
           </details>
         </>
-      ) : (
-        <>
-          <h2>核心指标</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {Object.entries(labels).map(([k, label]) => {
-              const r = latest.factors[k];
-              if (!r?.observation_at || r.value == null) return null;
-              return (
-                <a
-                  key={k}
-                  className="tile"
-                  href={
-                    k === "mayer_multiple"
-                      ? "/v2/mayer/"
-                      : "/v2/factor/" + k + "/"
-                  }
-                >
-                  {label} ↗
-                  <b>
-                    {format(r.value, true)}
-                    {k === "long_liquidation_intensity" ? "%" : ""}
-                  </b>
-                  <small>
-                    {r.observation_at}
-                    {status(r.observation_at)}
-                    {r.status === "stale" ? " · 延迟" : ""}
-                  </small>
-                </a>
-              );
-            })}
-          </div>
-          <details className="mt-8">
-            <summary>数据覆盖与口径</summary>
-            <p>
-              无有效读数的指标不展示。价格与倍数按日期对齐，分位使用全部可用倍数样本。
-            </p>
-            <a href="/v2/onchain/">链上与估值 ↗</a>　
-            <a href="/v2/cex/">市场结构 ↗</a>
-          </details>
-        </>
-      )}
+      ) : null}
     </main>
   );
 }

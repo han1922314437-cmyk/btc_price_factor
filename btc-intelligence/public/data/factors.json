@@ -1521,6 +1521,71 @@
       }
     },
     {
+      "id": "rsi_14",
+      "percentile": true,
+      "name_zh": "14 日 RSI",
+      "name_en": "RSI(14)",
+      "dimension": "technical",
+      "priority": "P0",
+      "unit": "index",
+      "frequency": "daily",
+      "definition_zh": "用 0 到 100 的数值，比较近期币价上涨和下跌的力度。",
+      "formula": "RSI = 100 - 100 / (1 + avg_gain / avg_loss)",
+      "thresholds": [
+        {
+          "value": 30,
+          "unit": "index",
+          "type": "empirical_reference",
+          "operator": "reference",
+          "rationale_zh": "传统超卖参考值（低于 30）。",
+          "reference": "Wilder, J. W. (1978) New Concepts in Technical Trading Systems（RSI 提出者的原始著作，30/70 为其后业界惯例）",
+          "validation": "经验惯例，未经统计检验，不保证反转"
+        },
+        {
+          "value": 70,
+          "unit": "index",
+          "type": "empirical_reference",
+          "operator": "reference",
+          "rationale_zh": "传统超买参考值（高于 70）。",
+          "reference": "Wilder, J. W. (1978) New Concepts in Technical Trading Systems（RSI 提出者的原始著作，30/70 为其后业界惯例）",
+          "validation": "经验惯例，未经统计检验，不保证反转"
+        }
+      ],
+      "related_factors": [
+        "rv_30d"
+      ],
+      "redundancy_group": "momentum",
+      "source_candidates": [
+        {
+          "source_id": "coinbase",
+          "series": "BTC-USD daily candles"
+        }
+      ],
+      "limitations_zh": "读数低时，价格仍可能继续下跌。只看这一个数，无法判断何时反弹。",
+      "formula_display": {
+        "latex": "\\mathrm{RSI}_t=100-\\frac{100}{1+\\mathrm{RS}_t},\\qquad \\mathrm{RS}_t=\\frac{\\overline{G}_t}{\\overline{L}_t}",
+        "variables": [
+          {
+            "symbol": "\\overline{G}_t",
+            "meaning": "14 日上涨幅度的 Wilder 平滑均值",
+            "source": "Coinbase BTC-USD",
+            "frequency": "日"
+          },
+          {
+            "symbol": "\\overline{L}_t",
+            "meaning": "14 日下跌幅度的 Wilder 平滑均值",
+            "source": "Coinbase BTC-USD",
+            "frequency": "日"
+          }
+        ],
+        "plain_zh": "近 14 日涨跌的相对强弱，取值 0 到 100。超过 70 通常视为偏强，低于 30 视为偏弱（参考，不构成信号）。"
+      },
+      "reader_guide": {
+        "calculation": "先把每天收盘价比前一天涨了多少、跌了多少分开记录。用前 14 天的平均涨幅和平均跌幅作为起点，此后每天用前一天的平均值乘以 13，加上当天的变化量，再除以 14，分别更新两个平均值。",
+        "use": "50 表示涨跌力度相当。低于 50，说明近期下跌力度更强。高于 50，说明上涨力度更强。比如读数为 32，表示下跌占上风，并不代表币价跌了 32%。"
+      }
+    },
+    {
       "id": "rv_30d",
       "name_zh": "30日已实现波动率",
       "name_en": "30D Realized Volatility",

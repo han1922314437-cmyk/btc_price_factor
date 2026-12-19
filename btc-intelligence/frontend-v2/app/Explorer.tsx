@@ -19,108 +19,7 @@ const retry = (
     <button onClick={() => location.reload()}>重新加载</button>
   </p>
 );
-export function Directory({
-  factors,
-  featured,
-}: {
-  factors: Factor[];
-  featured: string[];
-}) {
-  const { data, error } = useSource();
-  const [filter, set] = useState(
-    factors.some((f) => featured.includes(f.id)) ? "重点" : "全部",
-  );
-  const [q, search] = useState("");
-  const items = factors
-    .filter(
-      (f) =>
-        f.name_zh.toLowerCase().includes(q.trim().toLowerCase()) ||
-        f.id.includes(q.trim().toLowerCase()),
-    )
-    .filter(
-      (f) =>
-        filter === "全部" ||
-        (filter === "重点"
-          ? featured.includes(f.id)
-          : data?.latest?.factors[f.id]?.value != null),
-    );
-  return (
-    <>
-      <div className="bar row">
-        <div>
-          {["重点", "全部", "有读数"]
-            .filter(
-              (x) =>
-                x !== "重点" || factors.some((f) => featured.includes(f.id)),
-            )
-            .map((x) => (
-              <button
-                key={x}
-                aria-pressed={filter === x}
-                onClick={() => set(x)}
-              >
-                {x}
-              </button>
-            ))}
-        </div>
-        <input
-          aria-label="搜索指标"
-          type="search"
-          placeholder="搜索指标"
-          value={q}
-          onChange={(e) => {
-            search(e.target.value);
-            set("全部");
-          }}
-          className="border border-neutral-200 rounded-full px-5 py-2"
-        />
-      </div>
-      {error && retry}
-      <div className="grid md:grid-cols-2 gap-4 mb-8">
-        {items.map((f) => {
-          const r = data?.latest?.factors[f.id];
-          return (
-            <a className="tile" href={factorLink(f.id)} key={f.id}>
-              <div className="row">
-                {f.name_zh} <span>↗</span>
-              </div>
-              {r?.value != null ? (
-                <>
-                  <b>{printValue(r.value, f.unit)}</b>
-                  <small>
-                    {r.observation_at?.slice(0, 10)}
-                    {r.observation_at && status(r.observation_at)}
-                    {r.status === "local" ? " · 本机" : ""}
-                  </small>
-                </>
-              ) : (
-                <p>{data ? "暂无有效读数" : error ? "暂不可用" : "读取中…"}</p>
-              )}
-              <small>{f.definition_zh}</small>
-            </a>
-          );
-        })}
-      </div>
-      {!items.length && (
-        <p>
-          当前筛选没有匹配指标。
-          <button
-            onClick={() => {
-              search("");
-              set("全部");
-            }}
-          >
-            查看全部
-          </button>
-        </p>
-      )}
-    </>
-  );
-}
-type Item = { id: string; name: string; unit: string };
-const empty: Point[] = [];
-export function Observation({ id, name, unit }: Item) {
-  const { data, error } = useSource();
+function useHistory(data: Source | undefined, id: string) {
   const [rows, set] = useState<Point[]>();
   useEffect(() => {
     let active = true;
@@ -136,6 +35,112 @@ export function Observation({ id, name, unit }: Item) {
       active = false;
     };
   }, [data, id]);
+  return rows;
+}
+
+function TechnicalTrend({ data, id }: { data: Source; id: string }) {
+  const history = useHistory(data, id);
+  const points = history?.slice(-30);
+  if (!points || points.length < 2)
+    return <small>{points ? "暂无走势" : "读取中…"}</small>;
+  const values = points.map(([, v]) => v);
+  const low = Math.min(...values), high = Math.max(...values);
+  const path = values.map((v, i) => {
+    const x = 120 * i / (values.length - 1);
+    const y = high === low ? 26 : 46 - 42 * (v - low) / (high - low);
+    return (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2);
+  }).join("");
+  const label = points[0][0] + " 至 " + points[points.length - 1][0] + " 的历史走势";
+  return (
+    <svg role="img" aria-label={label} viewBox="0 0 120 54" width="100%" height="54">
+      <title>{label}</title>
+      <path d={path + "L120 54H0Z"} fill="#fff8f0" />
+      <path d={path} fill="none" stroke="#f7931a" strokeWidth="1.65"
+        vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function TechnicalCard({ data, factor, value }: {
+  data: Source; factor: Factor; value: number;
+}) {
+  const { id, name_zh, unit } = factor;
+  const period = id === "mayer_multiple" ? "200 日" : id === "ma_200w" ? "200 周" : "";
+  const title = id === "ma_200w" ? "200 周均线比率" :
+    id === "rv_30d" ? "30 日已实现波动率" : name_zh;
+  let state = "", description = factor.definition_zh, tone = "";
+  if (period) {
+    state = (value < 1 ? "低于 " : value > 1 ? "高于 " : "等于 ") + period + "均线";
+    description = "收盘价 / " + period + "均线";
+    tone = value < 1 ? "text-red-600" : value > 1 ? "text-emerald-700" : "";
+  } else if (id === "ath_drawdown") {
+    state = value < 0 ? "较历史峰值回落" : "处于历史峰值";
+    description = "收盘价相对历史最高价的回撤幅度";
+    tone = value < 0 ? "text-red-600" : "";
+  } else if (id === "rsi_14") {
+    state = value < 50 ? "下跌力度更强" : value > 50 ? "上涨力度更强" : "涨跌力度相当";
+    description = "比较近期币价上涨和下跌的力度";
+    tone = value < 50 ? "text-red-600" : value > 50 ? "text-emerald-700" : "";
+  } else if (id === "rv_30d") {
+    state = "年化波动率";
+    description = "衡量最近 30 天币价的波动程度";
+  }
+  const reading = data.latest.factors[id];
+  return (
+    <a className="tile technical-card" href={factorLink(id)}
+      title={reading.observation_at?.slice(0, 10)}>
+      <div className="technical-title">{title}</div>
+      <div className="technical-body">
+        <div>
+          <b>{unit === "percent" ? value.toFixed(2) + "%" : value.toFixed(id === "rsi_14" ? 2 : 4)}</b>
+          <small className={tone}>{state}{reading.status === "stale" && " · 延迟"}</small>
+        </div>
+        <TechnicalTrend data={data} id={id} />
+      </div>
+      <small className="technical-caption">{description}</small>
+    </a>
+  );
+}
+
+export function Directory({ factors }: { factors: Factor[] }) {
+  const { data, error } = useSource();
+  const technical = factors[0]?.dimension === "technical";
+  const available = factors.filter((f) =>
+    f.id !== "hashrate" && Number.isFinite(data?.latest?.factors[f.id]?.value),
+  );
+  return (
+    <>
+      {error && retry}
+      {!data && !error && <p>读取中…</p>}
+      <div className={technical ? "technical-grid" : "grid md:grid-cols-2 gap-4 mb-8"}>
+        {available.map((f) => {
+          const r = data?.latest.factors[f.id];
+          if (!data || r?.value == null) return null;
+          if (technical)
+            return <TechnicalCard key={f.id} data={data} factor={f} value={r.value} />;
+          return (
+            <a className="tile" href={factorLink(f.id)} key={f.id}>
+              <div>{f.name_zh}</div>
+              <b>{printValue(r.value, f.unit)}</b>
+              <small>
+                {r.observation_at?.slice(0, 10)}
+                {r.observation_at && status(r.observation_at)}
+                {r.status === "local" ? " · 本机" : ""}
+              </small>
+              <small>{f.definition_zh}</small>
+            </a>
+          );
+        })}
+      </div>
+      {data && !available.length && <p>该分类暂时没有可用数据。</p>}
+    </>
+  );
+}
+type Item = { id: string; name: string; unit: string };
+const empty: Point[] = [];
+export function Observation({ id, name, unit }: Item) {
+  const { data, error } = useSource();
+  const rows = useHistory(data, id);
   if (error) return retry;
   if (!data || !rows) return <p>正在读取观测数据…</p>;
   const r = id === "price" ? data.latest.btc_price : data.latest.factors[id];
@@ -169,7 +174,6 @@ export function Observation({ id, name, unit }: Item) {
         <Chart
           rows={rows}
           mayer={empty}
-          select={() => {}}
           detail
           metric={{ name, unit }}
         />

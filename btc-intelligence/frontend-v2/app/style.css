@@ -194,3 +194,170 @@ main h3 {
     }
   }
 }
+
+.ma200-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  font-size: 12px;
+}
+.ma200-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ma200-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.site-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #475569;
+}
+.site-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  padding: 12px 0;
+}
+.site-link[data-active="true"] { color: #17191d; }
+.site-link[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: #f68b18;
+}
+.site-link:hover, .site-link[aria-expanded="true"] { color: #ca6000; }
+.site-link[aria-expanded="true"] svg { transform: rotate(180deg); }
+#market-links {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: min(244px, 80vw);
+  background: white;
+  padding: 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #16161612;
+}
+#market-links a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+#market-links small { display: block; font-size: 12px; font-weight: 400; }
+#market-links a:is(:hover, :focus-visible, [aria-current]) {
+  background: #fff7ed;
+  color: #b45309;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #market-links:not([hidden]) { animation: menu-in 150ms ease-out; }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
+}
+@media (max-width: 700px) {
+  .site-links { width: 100%; justify-content: space-between; gap: 4px; font-size: clamp(12px, 3.6vw, 14px); }
+}
+
+.technical-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+.tile.technical-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  padding: 15px 18px 12px;
+  border-radius: 14px;
+  border-color: #e4e4e7;
+  background: white;
+  box-shadow: none;
+  line-height: 1.45;
+}
+.technical-title { font-size: 16px; font-weight: 600; }
+.technical-body {
+  display: grid;
+  grid-template-columns: 1fr 34%;
+  align-items: center;
+  gap: 6px;
+}
+.technical-body b {
+  margin: 0 0 4px;
+  font-size: 26px;
+  line-height: 1.2;
+}
+.technical-body svg { max-width: 148px; justify-self: end; }
+.technical-caption {
+  border-top: 1px solid #ececef;
+  padding-top: 10px;
+}
+@media (max-width: 700px) {
+  .technical-grid { gap: 8px; }
+  .tile.technical-card { padding: 10px; gap: 8px; }
+  .technical-title { font-size: clamp(12px, 3vw, 15px); }
+  .technical-body b { font-size: clamp(16px, 4vw, 22px); }
+  .technical-card small { font-size: clamp(11px, 2.5vw, 12px); }
+  .technical-body { grid-template-columns: 1fr 30%; gap: 2px; }
+}
+
+.btc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  border-top: 1px solid #eee;
+  padding: 12px 0 8px;
+}
+.bar + .btc-toolbar { margin-top: 0; border-top: 0; padding-top: 0; }
+.btc-scale { display: flex; flex: none; gap: 4px; margin-left: auto; }
+.btc-scale button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #f4f4f5;
+  color: #626b78;
+  font-size: 12px;
+}
+.btc-scale button:hover { background: #e4e4e7; }
+.btc-scale button[aria-pressed="true"] { background: #191919; color: white; }
+.btc-readout {
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  align-items: center;
+  gap: 6px 22px;
+  padding-left: 10px;
+  color: #626b78;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.btc-readout span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btc-readout b { color: #17191d; }
+.btc-readout i { width: 7px; height: 7px; border-radius: 50%; }
+@media (max-width: 700px) {
+  .btc-readout { font-size: 12px; gap: 4px 12px; padding-left: 0; }
+}
