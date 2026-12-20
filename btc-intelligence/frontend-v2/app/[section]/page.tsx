@@ -1,6 +1,6 @@
-import Bottom from "../Bottom";
+import Atlas from "../atlas/Atlas";
 import { dimensions, factors, reports } from "../source";
-import { factorLink } from "../catalog";
+import { directions } from "../atlas/directions";
 import { Directory } from "../Explorer";
 export function generateStaticParams() {
   return [...dimensions.map((d) => d.id), "framework", "reports"].map(
@@ -36,36 +36,7 @@ export default async function Page({
         </div>
       </main>
     );
-  if (section === "framework")
-    return (
-      <main>
-        <small>研究框架</small>
-        <Bottom
-          names={Object.fromEntries(factors.map((f) => [f.id, f.name_zh]))}
-        />
-        <h2>四个维度看比特币</h2>
-        <div className="grid md:grid-cols-2 gap-5">
-          {dimensions.map((d) => (
-            <article key={d.id} className="paper">
-              <a href={"/v2/" + d.id + "/"} className="ink">
-                0{d.order}　{d.name_zh} ↗
-              </a>
-              <h3>{d.question_zh}</h3>
-              <p>{d.limitation_zh}</p>
-              <div className="flex flex-wrap gap-2">
-                {factors
-                  .filter((f) => f.dimension === d.id)
-                  .map((f) => (
-                    <a className="chip" key={f.id} href={factorLink(f.id)}>
-                      {f.name_zh}
-                    </a>
-                  ))}
-              </div>
-            </article>
-          ))}
-        </div>
-      </main>
-    );
+  if (section === "framework") return <Atlas directions={directions()} />;
   const d = dimensions.find((d) => d.id === section)!;
   return (
     <main>

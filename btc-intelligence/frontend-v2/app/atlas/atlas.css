@@ -1,0 +1,355 @@
+.atlas {
+  background: white;
+  color: #302e2c;
+  font-size: 14px;
+  line-height: 1.5;
+  animation: none;
+  & {
+    height: calc(100dvh - 116px);
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    max-width: 100%;
+    margin: auto;
+  }
+  header,
+  footer,
+  .tools,
+  .keys,
+  button {
+    display: flex;
+    align-items: center;
+  }
+  header,
+  footer {
+    justify-content: space-between;
+  }
+  header {
+    justify-content: flex-end;
+    padding: 1vh 0 1.4vh;
+    gap: 16px;
+  }
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(24px, 2.18vw, 45px);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1.25;
+  }
+  button {
+    border: 0;
+    padding: 6px 0;
+    background: transparent;
+    color: #686d77;
+    font: inherit;
+    cursor: pointer;
+    gap: 8px;
+  }
+  button:hover,
+  button[aria-pressed="true"] {
+    color: #13161b;
+  }
+  button:focus-visible {
+    outline: 2px solid #757f8b;
+    outline-offset: 4px;
+  }
+  .tools {
+    gap: 24px;
+  }
+  .tools button {
+    font-size: 14px;
+  }
+  .tools button[aria-pressed="true"] {
+    font-weight: 650;
+    box-shadow: inset 0 -1.5px #222;
+  }
+  .tools i {
+    height: 13px;
+    width: 1px;
+    background: #d8dadd;
+  }
+  section {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    margin: 0;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  svg:active {
+    cursor: grabbing;
+  }
+  .edge {
+    stroke: #d7d4d0;
+    stroke-width: 1.15;
+    transition:
+      opacity 0.16s,
+      stroke 0.16s;
+  }
+  .edge.main {
+    stroke: #b6b0aa;
+    stroke-width: 1.45;
+  }
+  .edge.alt {
+    stroke-dasharray: 3 5;
+  }
+  .edge.hot {
+    stroke: var(--color);
+    stroke-width: 1.85;
+  }
+  .edge.dim {
+    opacity: 0.12;
+  }
+  .node {
+    cursor: pointer;
+    transition: opacity 0.2s;
+    outline: none;
+  }
+  .node .point {
+    fill: var(--color);
+    stroke: #ffffff;
+    stroke-width: 3;
+    transition: transform 0.15s;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .node.active .point,
+  .node:focus-visible .point {
+    transform: scale(1.22);
+    stroke-width: 2.5;
+  }
+  .node.dim {
+    opacity: 0.14;
+  }
+  .node text {
+    font-size: 16px;
+    font-weight: 450;
+    fill: #5c5856;
+    letter-spacing: 0.01em;
+    stroke: #ffffff;
+    stroke-width: 7;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+  .node.level1 text {
+    font-size: 18px;
+    font-weight: 570;
+    fill: #45413f;
+  }
+  .node.level2 text {
+    font-size: 24px;
+    letter-spacing: -0.025em;
+    font-weight: 670;
+    fill: #302e2c;
+  }
+  .node.active text {
+    fill: var(--ink);
+    font-weight: 650;
+  }
+  footer {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #ececef;
+    min-height: 9vh;
+    font-size: 13px;
+    color: #868a91;
+    gap: 18px;
+  }
+  .keys {
+    gap: 24px;
+  }
+  .keys button {
+    color: #41464f;
+    white-space: nowrap;
+  }
+  .keys button i {
+    height: 9px;
+    width: 9px;
+    background: var(--color);
+    border-radius: 50%;
+  }
+  .keys button.off {
+    opacity: 0.38;
+  }
+  .hint {
+    text-align: right;
+  }
+  .hint strong {
+    font-weight: 600;
+    color: #25292e;
+    margin-right: 12px;
+  }
+  @media (max-width: 910px) {
+    footer {
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 0;
+      gap: 8px;
+    }
+    .hint {
+      text-align: center;
+      font-size: 12px;
+    }
+    .keys {
+      gap: 15px;
+    }
+    header {
+      padding: 20px 0 6px;
+    }
+    .tools {
+      gap: 15px;
+    }
+  }
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 21px;
+    }
+    .tools {
+      gap: 11px;
+    }
+    .tools button,
+    .keys button {
+      font-size: 12px;
+    }
+    .keys {
+      gap: 13px;
+    }
+    .keys button {
+      gap: 5px;
+    }
+    .keys button i {
+      height: 7px;
+      width: 7px;
+    }
+    & {
+      padding: 0;
+    }
+    footer {
+      min-height: 92px;
+    }
+    section {
+      margin: 0;
+    }
+    .hint {
+      min-height: 36px;
+      max-width: 345px;
+    }
+    .hint strong {
+      margin-right: 7px;
+    }
+    .tools i {
+      display: none;
+    }
+  }
+  @media print {
+    .tools {
+      display: none;
+    }
+    & {
+      height: 93vh;
+    }
+    .dim {
+      opacity: 1 !important;
+    }
+  }
+  .node.level2 .point {
+    stroke: #ffffff;
+    stroke-width: 1.6;
+  }
+  .node.level2 .aura {
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease;
+    opacity: 0.88;
+  }
+  .node.level2.active .aura,
+  .node.level2:focus-visible .aura {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+  .node.level2 text {
+    stroke-width: 4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .node.level2 .aura,
+    .node .point {
+      transition: none;
+    }
+  }
+  .tabs {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 27px;
+  }
+  .tabs button {
+    font-size: 15px;
+    padding: 9px 0;
+  }
+  header {
+    position: relative;
+  }
+  .tabs button[aria-pressed="true"] {
+    box-shadow: inset 0 -2px #ffa88f;
+  }
+  @media (max-width: 900px) {
+    header {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tabs {
+      position: static;
+      transform: none;
+      order: 3;
+      width: 100%;
+      justify-content: center;
+    }
+    .tabs button {
+      font-size: 14px;
+    }
+    footer {
+      min-height: 74px;
+    }
+  }
+  .hint strong {
+    font-size: inherit;
+    letter-spacing: normal;
+  }
+  .keys {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0;
+  }
+  @media (max-width: 700px) {
+    & {
+      height: calc(100dvh - 154px);
+      min-height: calc(188vw + 192px);
+    }
+    footer {
+      min-height: 88px;
+    }
+  }
+  @media (max-width: 365px) {
+    .keys {
+      gap: 5px;
+    }
+    .tools {
+      gap: 7px;
+    }
+    h1 {
+      font-size: 18px;
+    }
+  }
+}
