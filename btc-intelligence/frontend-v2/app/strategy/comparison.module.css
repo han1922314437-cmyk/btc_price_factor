@@ -1,0 +1,22 @@
+.study{margin:28px 0;color:#191b20}
+.study p,.controls span{color:#606673;line-height:1.85}
+.controls,.controls div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.controls{margin:22px 0 12px;justify-content:space-between}
+.controls button,.controls input,.controls select{padding:9px 14px;border-radius:10px;background:#f6f6f7;max-width:100%}
+.controls button[aria-pressed=true]{background:#161719;color:white}
+.study aside{border-left:3px solid #f7931a;padding:5px 12px;margin:15px 0;color:#82501e}
+.detail{border-block:1px solid #e5e7eb;margin:22px 0;padding:22px 0}
+.detail h2{font-size:23px;font-weight:650;margin:0 0 6px}
+.figures{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0;color:#656873}
+.figures b{display:block;color:#16171a;font-size:clamp(23px,3vw,39px);line-height:1.35}
+.scroller{max-height:440px;overflow:auto;border-bottom:1px solid #ddd}
+.scroller table{width:100%;white-space:nowrap;border-collapse:separate;border-spacing:0}
+.scroller td,.scroller th{text-align:right;padding:12px 10px;border-bottom:1px solid #eee}
+.scroller th{position:sticky;top:0;background:#f6f7f8;z-index:2}
+.scroller td:first-child,.scroller th:first-child{position:sticky;left:0;text-align:left}
+.scroller td:first-child{background:white;z-index:1}
+.scroller th:first-child{z-index:3}
+.scroller tr{cursor:pointer}
+.scroller tr[data-selected=true] td,.scroller tr:hover td{background-color:#fff6ea}
+.study details a{text-decoration:underline}
+@media(max-width:680px){.figures{grid-template-columns:1fr 1fr}.scroller td:first-child{max-width:128px;white-space:normal}.scroller td:first-child button{text-align:left}.controls{justify-content:flex-start}}

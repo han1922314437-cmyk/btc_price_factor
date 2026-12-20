@@ -1,3 +1,4 @@
+import Comparison from "./Comparison";
 import { original } from "../source";
 import Engine from "./Engine";
 export default function Strategy() {
@@ -15,8 +16,8 @@ export default function Strategy() {
   const tokens = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? "";
   return (
     <main>
-      <small>投资策略　/　历史情景</small>
-      <h1 className="headline">投资策略研究</h1>
+      <Comparison />
+      <h2 style={{marginTop:40}}>策略实验室 · 自定义回放与压力测试</h2>
       <style>{`#drawdown{${tokens} --radius:16px;}
  @scope (#drawdown) {
  ${css.slice(css.indexOf(".dd-page {"))}

@@ -1,5 +1,5 @@
 // Inputs: UTC date, close, impact, prior ATH drawdown, prior RV, trend, MA50 cross.
-function replayLab(input,capital,years,goal,rules,scenario) {
+function replayLab(input,capital,years,goal,rules,scenario,extensions={}) {
  const months=[],out=[]
  if(!scenario)input.forEach(([date],i)=>{if(date.endsWith('-01'))months.push(i)})
  const windows=scenario?1:months.length-years*12
@@ -14,6 +14,7 @@ function replayLab(input,capital,years,goal,rules,scenario) {
    let sold=0,empty=0,high=0,hit=null,btc=0,avg=0,acquired=0,month=-1
    let trough=1,bottom=0,recovery=-1
    const path=[]
+   const order=Object.hasOwn(extensions,rule)?extensions[rule]():null
    for(let i=a;i<=b;i++){
     const [date,p,impact,dd,rv,trend,cross]=input[i]
     const prev=input[i-1][1],old=units*prev,prior=cash+old,v=units*p
@@ -22,7 +23,10 @@ function replayLab(input,capital,years,goal,rules,scenario) {
     if(scenario&&i>a)cash*=scenario.dailyInterest
     let q=0
     if(i===b){btc=units*capital;q=-v}
-    else if(rule==='B1'||wait){
+    else if(order){
+     q=order({i,a,ms,month,old,prior,v,cash,prev,date})
+     if(!Number.isFinite(q)||q>cash+1e-9||q < -v-1e-9)throw Error(rule+' invalid order')
+    }else if(rule==='B1'||wait){
      if(first<0&&(!wait||dd+1e-12>=num/100))q=1
     }else if(dca){
      if((ms||i===a)&&month<num)q=1/num
