@@ -1,4 +1,4 @@
-import Joint from "./Joint";
+import Joint from "./JointPanel";
 import Comparison from "./Comparison";
 import { original } from "../source";
 import Engine from "./Engine";
