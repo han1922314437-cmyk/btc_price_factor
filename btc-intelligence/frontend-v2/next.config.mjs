@@ -6,7 +6,7 @@ export default {
         experimental: { agentUpgrade: false },
         async rewrites() {
           return [
-            ...["data", "js", "research", "css", "api/coinbase"].map((prefix) => ({
+            ...["data", "js", "research", "css", "api/coinbase", "api/joint"].map((prefix) => ({
               source: "/" + prefix + "/:path*",
               destination: backend + "/" + prefix + "/:path*",
               basePath: false,
