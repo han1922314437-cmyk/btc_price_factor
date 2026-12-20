@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const categories = [
+  ["bear-cycles", "历史熊市周期对比", ""],
   ["bottom", "底部是否在形成", ""],
   ["recovery", "市场是否在复苏", ""],
   ["onchain", "链上与估值", "BTC 现在贵不贵？"],
