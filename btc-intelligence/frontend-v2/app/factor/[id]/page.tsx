@@ -19,7 +19,7 @@ export default async function Page({
       <a href={"/v2/" + d.id + "/"}>← {d.name_zh}</a>
       <h1 className="headline">{f.name_zh}</h1>
       <p>{f.definition_zh}</p>
-      <Observation id={f.id} name={f.name_zh} unit={f.unit} />
+      <Observation detail id={f.id} name={f.name_zh} unit={f.unit} />
       <h2>如何理解</h2>
       <p>{f.reader_guide?.use}</p>
       <p>{f.limitations_zh}</p>

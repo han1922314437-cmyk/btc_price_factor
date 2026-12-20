@@ -1,5 +1,5 @@
 "use client";
-import Sentiment from "./SentimentGauge";
+import HistoryRanks from "./HistoryRanks";
 import Live, { type Market } from "./Live";
 import Refresh from "./Refresh";
 import { useEffect, useState } from "react";
@@ -137,7 +137,6 @@ export default function Dashboard({
             </p>
           )}
         </div>
-        {!detail && <Sentiment />}
       </div>
       {rows.length > 1 ? (
         <Chart
@@ -153,6 +152,7 @@ export default function Dashboard({
       )}
       {detail ? (
         <>
+          {point && <HistoryRanks id="mayer_multiple" unit="ratio" rows={mayer} date={point[0]} value={point[1]} />}
           <h2>历史区间</h2>
           <div className="grid sm:grid-cols-3 gap-4">
             {sorted.length > 0 &&

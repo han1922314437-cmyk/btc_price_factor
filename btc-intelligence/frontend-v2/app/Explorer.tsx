@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { type Factor, printValue, factorLink } from "./catalog";
+import HistoryRanks from "./HistoryRanks";
+import { ranked, observationDay } from "./ranks";
 import { status, percentile, type Point } from "./data";
 const Chart = dynamic(() => import("./Chart"), { ssr: false });
 import { source, type Source } from "./adapter";
@@ -138,12 +140,13 @@ export function Directory({ factors }: { factors: Factor[] }) {
 }
 type Item = { id: string; name: string; unit: string };
 const empty: Point[] = [];
-export function Observation({ id, name, unit }: Item) {
+export function Observation({ id, name, unit, detail }: Item & {detail?: boolean}) {
   const { data, error } = useSource();
   const rows = useHistory(data, id);
   if (error) return retry;
   if (!data || !rows) return <p>正在读取观测数据…</p>;
   const r = id === "price" ? data.latest.btc_price : data.latest.factors[id];
+  const showRanks = detail && ranked.has(id);
   const last = rows.at(-1);
   const val = r?.value ?? last?.[1],
     day = r?.observation_at?.slice(0, 10) ?? last?.[0];
@@ -160,11 +163,11 @@ export function Observation({ id, name, unit }: Item) {
         <div>
           <strong>{printValue(val, unit)}</strong>
           <p>
-            {day}
-            {day && status(day)}　{r?.source_id}
+            {day && showRanks ? observationDay(id,day) : day}
+            {day && status(showRanks ? observationDay(id,day) : day)}　{r?.source_id}
           </p>
         </div>
-        {rows.length > 1 && (
+        {!showRanks && rows.length > 1 && (
           <div>
             全样本历史分位<h3>{percentile(rows, val)}</h3>
           </div>
@@ -180,6 +183,7 @@ export function Observation({ id, name, unit }: Item) {
       ) : (
         <p>没有足够的历史观测绘图。</p>
       )}
+      {showRanks && day && <HistoryRanks id={id} rows={rows} unit={unit} date={day} value={val} />}
     </section>
   );
 }
