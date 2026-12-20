@@ -20,3 +20,7 @@
 .scroller tr[data-selected=true] td,.scroller tr:hover td{background-color:#fff6ea}
 .study details a{text-decoration:underline}
 @media(max-width:680px){.figures{grid-template-columns:1fr 1fr}.scroller td:first-child{max-width:128px;white-space:normal}.scroller td:first-child button{text-align:left}.controls{justify-content:flex-start}}
+.joint{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:18px 0}
+.joint label{flex:1;min-width:112px;font-size:13px;color:#606673}
+.joint input,.joint select,.joint button{display:block;width:100%;margin-top:5px;padding:10px 8px;background:#f5f6f7;color:#151515;border-radius:9px;height:43px}
+.joint button{width:auto;padding-inline:18px;background:#191919;color:white}

@@ -22,7 +22,7 @@ export default function Comparison(){
  const link=document.createElement("a");link.href=URL.createObjectURL(new Blob(["\uFEFF"+csv.map(row=>row.join(",")).join("\n")],{type:"text/csv"}));link.download=scope+"-"+years+"y.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
  return <section className={styles.study}>
- <h1 className="headline">投资策略</h1>
+ <h2 style={{fontSize:23,fontWeight:650}}>历史策略对比</h2>
  <p>同一笔 10 万美元，每月换一个起点，比较持有 {years} 年后的收益与途中风险。</p>
  <div className={styles.controls}>
  <select aria-label="样本范围" value={scope} onChange={e=>source(e.target.value)}>

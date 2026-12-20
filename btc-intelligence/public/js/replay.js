@@ -1,5 +1,5 @@
 // Inputs: UTC date, close, impact, prior ATH drawdown, prior RV, trend, MA50 cross.
-function replayLab(input,capital,years,goal,rules,scenario,extensions={}) {
+function replayLab(input,capital,years,goal,rules,scenario,extensions={},costScale=1) {
  const months=[],out=[]
  if(!scenario)input.forEach(([date],i)=>{if(date.endsWith('-01'))months.push(i)})
  const windows=scenario?1:months.length-years*12
@@ -13,7 +13,7 @@ function replayLab(input,capital,years,goal,rules,scenario,extensions={}) {
    let cash=1,units=0,peak=1,mdd=0,loss=0,fees=0,spent=0,buys=0,first=-1,level=0
    let sold=0,empty=0,high=0,hit=null,btc=0,avg=0,acquired=0,month=-1
    let trough=1,bottom=0,recovery=-1
-   const path=[]
+   let exposure=0;const path=[]
    const order=Object.hasOwn(extensions,rule)?extensions[rule]():null
    for(let i=a;i<=b;i++){
     const [date,p,impact,dd,rv,trend,cross]=input[i]
@@ -51,7 +51,7 @@ function replayLab(input,capital,years,goal,rules,scenario,extensions={}) {
      const sizes=equal?[10,10,10,10,10,10,10,10,10]:grow?[5,5,10,10,15,15,20,20]:mix?[5,5,5,5,5,5]:base?[10,10,10,10,15,15]:[10,10,15,15,20]
      while(level<sizes.length&&depth+1e-12>=(level+(base||mix?2:1))*step)q+=sizes[level++]/100
     }
-    const multiplier=scenario?(input[i][7]??1):1
+    const multiplier=scenario?(input[i][7]??1):costScale
     const cost=Math.abs(q)*(.001+impact*Math.sqrt(Math.abs(q)*capital))*multiplier
     fees+=cost
     if(q>0){if(first<0)first=i-a;spent+=q;buys++}
@@ -60,7 +60,7 @@ function replayLab(input,capital,years,goal,rules,scenario,extensions={}) {
     if(q>0){acquired+=(q-cost)/p;avg=spent/acquired}
     if(!units&&i<b)empty++
     const value=units*p,nav=cash+value
-    peak=Math.max(peak,nav)
+    exposure+=value/nav;peak=Math.max(peak,nav)
     mdd=Math.max(mdd,1-nav/peak)
     loss=Math.max(loss,1-nav)
     if(!hit&&nav>=goal-1e-10){
@@ -74,7 +74,7 @@ function replayLab(input,capital,years,goal,rules,scenario,extensions={}) {
     }
     if(ms)path.push([nav,nav/peak-1,units*capital,value/nav])
    }
-   out.push({case:input[a][0],rule,capital,end:cash,recovery,btc,fees:fees*capital,path,hit,loss,mdd,first,spent,buys,avg,empty,sold})
+   out.push({ex:exposure/(b-a),case:input[a][0],rule,capital,end:cash,recovery,btc,fees:fees*capital,path,hit,loss,mdd,first,spent,buys,avg,empty,sold})
   }
  }
  return out
