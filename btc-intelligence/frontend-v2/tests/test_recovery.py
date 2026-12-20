@@ -1,6 +1,6 @@
 import statistics
 import unittest
-from recovery import classify, evaluate, factors, rolling
+from recovery import pullback_at, classify, evaluate, factors, rolling
 
 
 def sample(n=730):
@@ -58,16 +58,69 @@ class RecoveryTests(unittest.TestCase):
         row[6]=0
         self.assertIs(classify(row)[1],False)
 
-    def test_unknown_and_cooldown(self):
-        rows=[day(False) for _ in range(36)]
-        for i in [1,3,31,33]:
-            rows[i]=day(True)
-        rows[2]=rows[32]=day(None)
-        self.assertEqual(evaluate(rows),[1])
-        self.assertEqual(rows[3][-1],2)
-        rows=[day(False) for _ in range(33)]
-        rows[1]=rows[32]=day(True)
-        self.assertEqual(evaluate(rows),[1,32])
+    def test_seventh_day_and_no_repeat(self):
+        rows = [day(True) for _ in range(80)]
+        rows[0][1] = rows[15][1] = .9
+        rows[0][6] = rows[15][6] = 2
+        events = evaluate(rows)
+        self.assertEqual(events, [dict(t=6, sign=0, partial=False)])
+        self.assertEqual(sum(r[15]['window'] for r in rows), 30)
+        self.assertEqual(sum(r[15]['first'] for r in rows), 1)
 
-    def test_no_initial_alert(self):
-        self.assertEqual(evaluate([day(x) for x in (None,True,None,True,False,None,True)]),[6])
+    def test_unknown_breaks_run(self):
+        rows = [day(False)] + [day(True) for _ in range(12)]
+        rows[0][1] = .9
+        rows[5] = day(None)
+        rows[6][8] = None
+        self.assertEqual(evaluate(rows), [dict(t=12, sign=1, partial=True)])
+        self.assertEqual(rows[5][15]['phase'], 'unknown')
+        self.assertEqual(rows[6][14], 1)
+
+    def test_cooldown_and_rearm(self):
+        for delta, loss, expected in [(30, True, 1), (31, True, 2), (40, False, 1)]:
+            rows = [day(False)] + [day(True) for _ in range(7)]
+            rows[0][1] = .9
+            rows += [day(False) for _ in range(delta-7)]
+            if loss:
+                rows[9][1] = .99
+            rows += [day(True) for _ in range(7)]
+            self.assertEqual(len(evaluate(rows)), expected)
+
+    def test_lookback_and_no_future(self):
+        for age, expected in [(179, 1), (180, 0)]:
+            rows = [day(False) for _ in range(age-6)] + [day(True) for _ in range(7)]
+            rows[0][1] = .9
+            self.assertEqual(len(evaluate(rows)), expected)
+        rows = [day(True) for _ in range(7)] + [day(False)]
+        rows[-1][1] = .8
+        self.assertEqual(evaluate(rows), [])
+
+    def test_recent_loss_is_not_rearm(self):
+        rows = [day(False)] + [day(True) for _ in range(7)] + [day(False) for _ in range(40)]
+        rows[0][1] = .9
+        evaluate(rows)
+        self.assertTrue(rows[-1][15]['loss'])
+        self.assertEqual(rows[-1][15]['phase'], 'next')
+        self.assertEqual(rows[36][15]['phase'], 'window')
+        self.assertEqual(rows[37][15]['phase'], 'next')
+
+    def test_pullback_boundary(self):
+        rows = [day(False) for _ in range(90)]
+        rule = dict(peakDays=90, depth=.2)
+        rows[-1][0] = 80
+        self.assertIsNone(pullback_at(rows, 88, rule))
+        self.assertTrue(pullback_at(rows, 89, rule))
+        rows[-1][0] = 80.01
+        self.assertFalse(pullback_at(rows, 89, rule))
+        rows[1][0] = None
+        self.assertIsNone(pullback_at(rows, 89, rule))
+
+    def test_independent_recovery(self):
+        rows = [day(False) for _ in range(90)] + [day(True) for _ in range(7)]
+        rows[89][0] = 80
+        self.assertEqual(evaluate(rows), [])
+        self.assertEqual([e['t'] for e in evaluate(rows, pullback=True)], [96])
+        rows += [day(False) for _ in range(30)] + [day(True) for _ in range(7)]
+        self.assertEqual(len(evaluate(rows, pullback=True)), 1)
+        rows[110][0] = 75
+        self.assertEqual(len(evaluate(rows, pullback=True)), 2)

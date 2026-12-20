@@ -1,13 +1,13 @@
 .signals {
-  height: 156px;
+  height: auto;
   grid-template-columns: 92px repeat(4, minmax(0, 1fr));
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: auto;
 }
 .score {
   position: relative;
   display: grid;
   place-items: center;
-  grid-row: 1/3;
+  grid-row: 1;
   width: 72px;
   height: 72px;
   font-size: 18px;
@@ -27,13 +27,6 @@
 .score i.gap {
   background: repeating-conic-gradient(#9299a3 0 5deg, transparent 5deg 9deg);
 }
-.signal {
-  padding-left: clamp(10px, 1.7vw, 25px);
-}
-.signal::after {
-  left: 0;
-  right: auto;
-}
 .signal-name {
   font-size: 14px;
 }
@@ -41,7 +34,7 @@
   gap: 5px;
 }
 .reading strong {
-  font-size: 20px;
+  font-size: 22px;
 }
 .reading small {
   font-size: 12px;
@@ -83,7 +76,7 @@
   font-size: 13px;
 }
 .metrics {
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 .metrics strong {
   display: block;
@@ -123,12 +116,12 @@ th {
 @media (max-width: 900px) {
   .signals {
     grid-template-columns: 80px repeat(2, 1fr);
-    grid-template-rows: repeat(4, 64px);
+    grid-template-rows: auto auto;
     height: auto;
     row-gap: 4px;
   }
   .score {
-    grid-row: 1/5;
+    grid-row: 1/3;
   }
   .metrics {
     grid-template-columns: repeat(2, 1fr);
@@ -137,7 +130,7 @@ th {
 @media (max-width: 540px) {
   .signals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(4, 69px);
+    grid-template-rows: auto auto;
     column-gap: 5px;
   }
   .score {
@@ -148,7 +141,7 @@ th {
     font-size: 15px;
   }
   .signal {
-    padding-left: 5px;
+    padding-left: 0;
   }
   .signal:nth-child(even)::after {
     display: none;
@@ -210,5 +203,309 @@ th {
   }
   .reading strong {
     font-size: 15px;
+  }
+}
+
+.pair {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding-left: clamp(8px, 1.5vw, 22px);
+  border-left: 1px solid #e5e7eb;
+}
+.pair > small {
+  font-size: 13px;
+  font-weight: 500;
+  color: #616977;
+  letter-spacing: 0.06em;
+}
+.signal {
+  padding: 0;
+}
+.signal:after {
+  display: none;
+}
+.reading {
+  margin-top: 1px;
+}
+.reading [aria-hidden]:not(.met) {
+  display: none;
+}
+#flag small {
+  margin-left: 12px;
+  font-weight: 400;
+}
+#flag[data-phase="waiting"],
+#progress .now {
+  color: #c46212;
+}
+#flag[data-phase="sign"] {
+  color: #a67806;
+}
+#flag[data-phase="window"],
+#flag[data-phase="confirmed"],
+#progress .done {
+  color: #07835f;
+}
+#progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+  overflow: auto;
+  color: #939ba7;
+  font-size: 13px;
+  border-block: 1px solid #eceef0;
+  padding: 12px 0;
+}
+#progress i {
+  font-style: normal;
+  color: #bdc3cb;
+}
+#progress b {
+  margin-left: auto;
+  color: #222;
+}
+.toolbar {
+  border: 0;
+  padding: 14px 0 6px;
+}
+#legend .price {
+  height: 2px;
+  background: #f7931a;
+  vertical-align: middle;
+  width: 16px;
+}
+#legend .sign,
+#legend .confirm {
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+}
+#legend .sign {
+  border: 2px solid #ecaf32;
+}
+#legend .confirm {
+  background: #07835f;
+}
+#legend .window {
+  background: #e5f5ee;
+}
+.metrics {
+  border: none;
+  border-radius: 0;
+  border-block: 1px solid #e5e7eb;
+  padding: 16px 0;
+  margin: 12px 0 26px;
+}
+.metrics strong {
+  font-size: 22px;
+  margin-top: 4px;
+}
+#rows tr {
+  cursor: pointer;
+}
+#rows tr:hover {
+  background: #f6f8fa;
+}
+#home {
+  scroll-margin-top: 100px;
+}
+#method p {
+  line-height: 1.9;
+}
+@media (max-width: 1030px) {
+  .reading small {
+    font-size: 11px;
+  }
+  .reading strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 900px) {
+  .signals {
+    row-gap: 16px;
+  }
+  .pair {
+    gap: 6px;
+  }
+  #progress {
+    gap: 7px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 740px) {
+  #progress {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  #progress b {
+    width: 100%;
+    margin: 0;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .btc-readout {
+    flex-wrap: wrap;
+    gap: 5px 10px;
+  }
+  .reading {
+    flex-wrap: wrap;
+  }
+  .reading small {
+    flex-basis: 100%;
+  }
+  .pair {
+    padding-left: 7px;
+  }
+  .top {
+    gap: 4px;
+  }
+  .metrics strong {
+    font-size: 18px;
+  }
+}
+@media (max-width: 540px) {
+  .signals {
+    margin-top: 6px;
+  }
+  .pair:nth-child(even) {
+    border: 0;
+    padding-left: 0;
+  }
+  .score {
+    top: 14px;
+  }
+  .top {
+    padding-right: 56px;
+    min-height: 72px;
+  }
+  .reading strong {
+    font-size: 17px;
+  }
+  #progress span {
+    font-size: 11px;
+  }
+  #progress {
+    gap: 4px;
+  }
+  .toolbar {
+    gap: 4px;
+  }
+  .btc-readout {
+    min-height: 42px;
+  }
+  .panel.daily small {
+    display: inline;
+    margin-left: 6px;
+  }
+}
+
+.model-switch {
+  display: flex;
+  gap: 20px;
+  margin: 12px 0;
+  border-bottom: 1px solid #eceef0;
+}
+.model-switch button {
+  display: inline-flex;
+  align-items: center;
+  color: #697280;
+  padding: 6px 0 9px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+}
+.model-switch button[aria-pressed="true"] {
+  color: #191b1f;
+  font-weight: 600;
+  border-color: var(--tone);
+}
+.model-switch button::before,
+#legend .pullback {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--tone, #3268dc);
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#historyModels {
+  margin: 16px 0 0;
+}
+.history .metrics {
+  margin-top: 0;
+  border-top: 0;
+}
+#legend {
+  gap: 10px 16px;
+}
+#legend .hint {
+  flex-basis: 100%;
+  text-align: right;
+}
+@media (max-width: 540px) {
+  .model-switch {
+    gap: 14px;
+  }
+  .model-switch button {
+    font-size: 12px;
+  }
+  #legend {
+    gap: 8px 12px;
+  }
+}
+
+.pair {
+  gap: 12px;
+}
+.signal > small {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  margin-top: 2px;
+  color: #687280;
+}
+.signal-name {
+  font-size: 14px;
+}
+.reading {
+  margin-top: 3px;
+  min-height: 1.25em;
+}
+.signal {
+  cursor: help;
+}
+@media (max-width: 1100px) {
+  .reading strong {
+    font-size: 19px;
+  }
+  .signal-name {
+    font-size: 13px;
+  }
+}
+@media (max-width: 960px) {
+  .reading strong {
+    font-size: 17px;
+  }
+  .signal-name {
+    font-size: 12px;
+  }
+}
+@media (max-width: 540px) {
+  .pair {
+    gap: 8px;
+  }
+  .signal-name {
+    font-size: clamp(10px, 3.15vw, 12px);
+  }
+  .reading strong {
+    font-size: clamp(14px, 4.2vw, 17px);
+  }
+  .signal > small {
+    font-size: 11px;
+  }
+  .score {
+    top: 16px;
   }
 }

@@ -141,6 +141,7 @@ export default function Dashboard({
       </div>
       {rows.length > 1 ? (
         <Chart
+          currentPrice={detail ? undefined : spot?.value ?? point?.[1]}
           liveDay={append}
           livePrice={append ? spot?.value : undefined}
           rows={rows}

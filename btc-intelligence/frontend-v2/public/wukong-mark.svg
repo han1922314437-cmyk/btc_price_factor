@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="340 181 600 520" width="1800" height="1560">
+  <defs>
+    <linearGradient id="gold" x1="35%" y1="10%" x2="66%" y2="90%">
+      <stop stop-color="#d5a667"/>
+      <stop offset=".29" stop-color="#eac894"/>
+      <stop offset=".44" stop-color="#ffe4b2"/>
+      <stop offset=".53" stop-color="#edca94"/>
+      <stop offset=".78" stop-color="#ffe2b1"/>
+      <stop offset="1" stop-color="#ffdda3"/>
+    </linearGradient>
+    <radialGradient id="light" cx="8%" cy="96%" r="75%">
+      <stop stop-color="#ffd58e"/>
+      <stop offset="1" stop-color="#ffdfa5" stop-opacity="0"/>
+    </radialGradient>
+    <path id="mark" d="M936 183 Q939 235 936.5 298 C796 294 585 374 483 488 C451 525 454 560 485 590 C524 629 586 653 649 643 C731 630 798 558 800 461.5 C750 459 678 474 625 502 C627 544 688 555 701.5 506 C716 545 685 597 626 599 C574 602 535 577 518.5 529 C579 456 771 383 924.5 390 C888 587 766 731 574 692 C492 677 416 671 346 692 C307 497 575 196 936 183Z"/>
+  </defs>
+  <use href="#mark" fill="url(#gold)"/>
+  <use href="#mark" fill="url(#light)"/>
+</svg>

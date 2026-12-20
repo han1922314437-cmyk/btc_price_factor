@@ -1,4 +1,7 @@
 """Local UTC daily study. Only the configuration and code enter the static export."""
+import base64
+import io
+import struct
 import csv
 import json
 import math
@@ -161,20 +164,93 @@ def rolling(values,n,z=False):
     return result
 
 
+LAB = 'https://onchainlab.net/data/all_metrics.csv'
+CHECK = 'https://charts-cdn.checkonchain.com/btconchain/supply/rhodl/rhodl_light.html'
+
+
+def check_ratio(blob):
+    text = blob.decode()
+    start = text.index('[', text.index('Plotly.newPlot('))
+    traces = json.JSONDecoder().raw_decode(text[start:])[0]
+    trace = next(t for t in traces if t.get('name') == 'RHODL Ratio')
+    values = trace['y']
+    if isinstance(values, dict):
+        if values['dtype'] != 'f8':
+            raise ValueError('Unexpected RHODL encoding')
+        values = [v for v, in struct.iter_unpack('<d', base64.b64decode(values['bdata']))]
+    if len(values) != len(trace['x']):
+        raise ValueError('RHODL dates and values differ')
+    return {str(date.fromisoformat(t[:10])): num(v) for t,v in zip(trace['x'],values)}
+
+
+def lab_values(blob):
+    out = {}
+    for row in csv.DictReader(io.StringIO(blob.decode())):
+        profit, loss = num(row['realized_profit']), num(row['realized_loss'])
+        out[str(date.fromisoformat(row['date']))] = (
+            num(row['asopr']), divide(profit, abs(loss)) if loss is not None else None,
+            num(row['supply_in_profit_btc']))
+    return out
+
+
+def historical(key, url, parser):
+    path = CACHE/key
+    try:
+        blob = path.read_bytes() if path.exists() else fetch(url)
+        data = parser(blob) if blob else {}
+        if data and not path.exists():
+            atomic(path, blob)
+        return data
+    except (KeyError, ValueError, StopIteration, TypeError, struct.error) as exc:
+        print(key, exc)
+        return {}
+
+
+def momentum(rh, signal):
+    norm = [divide(v,m) for v,m in zip(rh,rolling(rh,signal['window']))]
+    lag = signal['lag']
+    for i,v in enumerate(norm):
+        change = divide(v,norm[i-lag]) if i >= lag else None
+        yield change-1 if change is not None else None
+
+
+def backfill(rows, first):
+    # Derive each rolling comparison entirely within one provider.
+    lab = historical('onchainlab.csv', LAB, lab_values)
+    rh = historical('check-rhodl.html', CHECK, check_ratio)
+    dates = [str(first+i*DAY) for i in range(len(rows))]
+    changes = list(momentum([rh.get(t) for t in dates], CFG['signals'][6]))
+    lag = CFG['signals'][7]['lag']
+    filled = {}
+    bounds = {}
+    for k in (5,6,7,8):
+        valid = [i for i,r in enumerate(rows) if r[k] is not None]
+        if valid:
+            bounds[k] = (valid[0],valid[-1])
+    for i,t in enumerate(dates):
+        a,pl,supply = lab.get(t,(None,None,None))
+        old = lab.get(dates[i-lag],(None,None,None))[2] if i>=lag else None
+        diff = supply-old if None not in (supply,old) else None
+        for k,v in enumerate((a,pl,changes[i],diff),5):
+            if k in bounds and bounds[k][0]<i<bounds[k][1] and rows[i][k] is None and v is not None:
+                rows[i][k] = v
+                filled.setdefault(str(k), []).append(t)
+    return filled
+
+
 def factors(cols,cfg=CFG):
     price,cost,addr,fee,asopr,pl,rh,supply = cols
     s = cfg['signals']
     window = s[1]['window']
     fast,slow = [rolling(addr,s[2][key]) for key in ('short','window')]
     z = rolling(fee,s[3]['window'],True)
-    norm = [divide(v,m) for v,m in zip(rh,rolling(rh,s[6]['window']))]
-    lag,delta = s[6]['lag'],s[7]['lag']
+    changes = list(momentum(rh,s[6]))
+    delta = s[7]['lag']
     for i,p in enumerate(price):
-        change = divide(norm[i],norm[i-lag]) if i>=lag else None
         diff = supply[i]-supply[i-delta] if i>=delta and None not in (supply[i],supply[i-delta]) else None
         moving = simple_ma(price[max(0,i-window+1):i+1], window)
         yield [p,divide(p,cost[i]),divide(p,moving),fast[i],z[i],asopr[i],pl[i],
-               change-1 if change is not None else None,diff,slow[i],cost[i],moving]
+               changes[i],diff,slow[i],cost[i],moving]
 
 
 def classify(row,cfg=CFG):
@@ -187,22 +263,95 @@ def classify(row,cfg=CFG):
     return flags,state
 
 
-def evaluate(rows,cfg=CFG):
-    events=[]
-    last=None
-    streak=0
-    for i,row in enumerate(rows):
-        flags,state=classify(row,cfg)
-        if state is True:
-            streak+=1
-        elif state is False:
-            streak=0
-        if state is not None:
-            if state and last is False and (not events or i-events[-1]>cfg['cooldown']):
-                events.append(i)
-            last=state
-        row.extend([flags,state,streak if state is not None else None])
+def pullback_at(rows, i, rule):
+    start = i + 1 - rule['peakDays']
+    if start < 0:
+        return None
+    prices = [r[0] for r in rows[start:i+1]]
+    if any(v is None or v <= 0 for v in prices):
+        return None
+    return prices[-1] <= max(prices) * (1 - rule['depth'])
+
+
+def evaluate(rows, cfg=CFG, *, pullback=False):
+    """One row per UTC day. A known miss is required to end a sustained run."""
+    rule = cfg["pullback"] if pullback else cfg
+    events = []
+    loss = unknown_loss = last = sign = None
+    streak = 0
+    blocked = False
+    for i, row in enumerate(rows):
+        flags, state = classify(row, cfg)
+        if pullback:
+            trigger = pullback_at(rows, i, rule)
+        else:
+            trigger = None if row[1] is None else row[1] < cfg['signals'][0]['threshold']
+        if trigger is None:
+            unknown_loss = i
+        elif trigger:
+            loss = i
+        cutoff = i - rule['lookback'] + 1
+        recent = loss is not None and loss >= cutoff
+        if not recent and unknown_loss is not None and unknown_loss >= cutoff:
+            recent = None
+        start = max(cutoff, last + 1 if last is not None else 0)
+        eligible = loss is not None and loss >= start
+        uncertain = not eligible and unknown_loss is not None and unknown_loss >= start
+        age = i - last if last is not None else None
+        window = age is not None and age < cfg['cooldown']
+        if state is False:
+            blocked = False
+        streak = streak + 1 if state is True else 0
+        ready = eligible and (age is None or age > cfg['cooldown']) and not blocked
+        if not eligible:
+            sign = None
+        first = ready and state is True and streak <= cfg['confirm'] and sign is None
+        if first:
+            sign = i
+        if ready and streak == cfg['confirm']:
+            partial = any(None in r[12] for r in rows[i-streak+1:i]) or None in flags
+            if sign < i and None in rows[sign][12]:
+                partial = True
+            events.append(dict(t=i, sign=sign, partial=partial))
+            last, blocked, sign = i, True, None
+            phase, window = 'confirmed', True
+        elif window:
+            phase = 'window'
+        elif uncertain or (ready and state is None):
+            phase = 'unknown'
+        elif not ready:
+            phase = 'next' if last is not None else 'idle'
+        elif state and streak <= cfg['confirm']:
+            phase = 'sign'
+        else:
+            phase = 'waiting'
+        row[12:] = [flags, state, streak if state is not None else None,
+                    dict(phase=phase, first=first, window=window,
+                         loss=recent)]
     return events
+
+
+def publish(rows, first):
+    filled = backfill(rows, date.fromisoformat(str(first)))
+    events = evaluate(rows)
+    secondary = [r[:12] for r in rows]
+    secondary_events = evaluate(secondary, pullback=True)
+    pullback = dict(events=secondary_events, states=[r[15] for r in secondary])
+    result = dict(pullback=pullback, start=str(first), data=rows, filled=filled, events=events, config=CFG,
+                  updated=datetime.now(timezone.utc).isoformat(timespec='seconds'))
+    atomic(OUTPUT, json.dumps(result, separators=(',', ':'), allow_nan=False,
+                              ensure_ascii=False).encode())
+    print(first, len(rows), len(events), rows[-1][-1])
+
+
+def rebuild():
+    cached = json.loads(OUTPUT.read_bytes())
+    rows = [r[:12] for r in cached['data']]
+    first = date.fromisoformat(cached['start'])
+    for k, dates in cached.get('filled', {}).items():
+        for t in dates:
+            rows[(date.fromisoformat(t)-first).days][int(k)] = None
+    publish(rows, first)
 
 
 def refresh():
@@ -213,17 +362,14 @@ def refresh():
     base=min(first,date.fromisoformat(min(raw[3] or raw[0])))
     days=[str(base+i*DAY) for i in range((last-base).days+1)]
     rows=list(factors([[series.get(t) for t in days] for series in raw]))[(first-base).days:]
-    events=evaluate(rows)
-    if not rows or not any(r[12] is not None for r in rows):
+    if not rows or not any(r[0] is not None for r in rows):
         raise ValueError('无可判断日期')
     if OUTPUT.exists():
         old=json.loads(OUTPUT.read_bytes())
         if str(first)>old['start'] or len(rows)<len(old['data']):
             raise ValueError('历史数据回退，保留缓存')
-    atomic(OUTPUT,json.dumps(dict(start=str(first),data=rows,events=events,config=CFG),
-           separators=(',',':'),allow_nan=False,ensure_ascii=False).encode())
-    print(first,last,len(rows),len(events),rows[-1])
+    publish(rows, first)
 
 
-if __name__=='__main__':
-    refresh()
+if __name__ == '__main__':
+    rebuild() if '--rebuild' in sys.argv else refresh()

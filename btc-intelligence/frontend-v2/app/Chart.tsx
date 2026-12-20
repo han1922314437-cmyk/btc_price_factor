@@ -28,30 +28,7 @@ const MA200_BAND_COLORS = {
   below: "#FCECEC",
   atOrAbove: "#E8F5EF",
 } as const;
-// Each UTC Sunday close becomes available only on that date.
-function weeklyRatios(history: Point[]) {
-  const result = new Map<string, number>();
-  const closes: number[] = [];
-  let sum = 0, lastSunday = 0;
-  const week = 7 * 86400000;
-  for (const [day, price] of history) {
-    const time = Date.parse(day);
-    if (new Date(time).getUTCDay() === 0) {
-      if (time - lastSunday !== week) {
-        closes.length = 0;
-        sum = 0;
-      }
-      lastSunday = time;
-      const cents = Math.round(price * 100);
-      closes.push(cents);
-      sum += cents;
-      if (closes.length > 200) sum -= closes.shift()!;
-    }
-    if (closes.length === 200 && time - lastSunday < week)
-      result.set(day, Math.round(price * 100) * 200 / sum);
-  }
-  return result;
-}
+import { weeklyData, pressureSeries, pressureValue, PRESSURE } from "./pressure";
 
 function dailyRatios(history: Point[], seed: Point[], mayer: Point[]) {
   const ratios = new Map(mayer);
@@ -90,6 +67,7 @@ const grid = { left: 10, right: 84, top: 15, bottom: 40 };
 type Props = {
   liveDay?: string;
   livePrice?: number;
+  currentPrice?: number;
   metric?: { name: string; unit: string };
   rows: Point[];
   mayer: Point[];
@@ -102,6 +80,7 @@ export default function Chart({
   metric,
   liveDay,
   livePrice,
+  currentPrice,
 }: Props) {
   const rows = useMemo<Point[]>(() =>
     liveDay && livePrice ? [...history, [liveDay, livePrice]] : history,
@@ -153,6 +132,19 @@ export default function Chart({
     if (liveDay) values.push(map.get(liveDay) ?? null);
     return values;
   }, [history, costs, liveDay]);
+  const [showPressure, setPressure] = useState(true);
+  const preference = "btc.home.extremePressure";
+  useEffect(() => {
+    if (!priceChart) return;
+    try { setPressure(localStorage.getItem(preference) !== "off"); } catch { /* storage disabled */ }
+  }, [priceChart]);
+  const today = new Date().toISOString().slice(0,10);
+  const weeks = useMemo(() => weeklyData(priceChart && history.length
+    ? [...seed.filter(([day]) => day < history[0][0]), ...history] : [], today),
+    [priceChart, seed, history, today]);
+  const pressure = useMemo(() => pressureValue(costs, weeks.average,
+    currentPrice ?? livePrice ?? history.at(-1)?.[1], today),
+    [costs, weeks, currentPrice, livePrice, history, today]);
   const verticalAxis = (log: boolean) => ({
     type: log ? "log" : "value",
     scale: true,
@@ -171,7 +163,7 @@ export default function Chart({
     const el = ref.current!,
       c = ec.init(el);
     chart.current = c;
-    const ratios = priceChart ? weeklyRatios(history) : new Map(mayer);
+    const ratios = priceChart ? weeks.ratios : new Map(mayer);
     const bands = backgroundBands(rows, ratios);
     c.setOption({
       animation: false,
@@ -229,7 +221,7 @@ export default function Chart({
           lineStyle: { width: 1.5, opacity: showRealized ? 1 : 0 },
           showSymbol: false,
           data: realized,
-        }, discountSeries(rows, realized, showDiscount)] : []),
+        }, discountSeries(rows, realized, showDiscount), pressureSeries(rows, realized, null)] : []),
       ],
     });
     if (priceChart) {
@@ -257,13 +249,17 @@ export default function Chart({
   }, [priceChart, showRealized, realized, showDiscount, livePrice, mayer]);
   useEffect(() => {
     if (!priceChart || !history.length) return;
-    const earlier = seed.filter(([day]) => day < history[0][0]);
     // The Mayer multiple is the daily close divided by its 200-day average.
-    const ratios = weekly ? weeklyRatios([...earlier, ...history]) : dailyRatios(history, dailySeed, mayer);
+    const ratios = weekly ? weeks.ratios : dailyRatios(history, dailySeed, mayer);
     chart.current?.setOption({
       series: [{ markArea: { silent: true, data: showBands ? backgroundBands(history, ratios) : [] } }],
     });
-  }, [priceChart, seed, dailySeed, history, liveDay, mayer, showBands, weekly]);
+  }, [priceChart, weeks, dailySeed, history, liveDay, mayer, showBands, weekly]);
+  useEffect(() => {
+    if (priceChart) chart.current?.setOption({
+      series: [pressureSeries(rows, realized, showPressure ? pressure : null, showRealized)],
+    });
+  }, [priceChart, rows, realized, pressure, showPressure, showRealized, mayer]);
   // Update the last marker without recreating the chart or resetting zoom.
   useEffect(() => {
     if (!liveDay || !livePrice) return;
@@ -534,6 +530,19 @@ export default function Chart({
                   onClick={() => setShowRealized(v => !v)}>
                   <span aria-hidden="true" style={{ width: 16, height: 2, backgroundColor: RP }} />
                   Realized Price
+                </button>
+                <button type="button" aria-pressed={showPressure}
+                  className="ma200-legend-item pressure-key"
+                  aria-describedby="pressure-help"
+                  onClick={() => {
+                    setPressure(!showPressure);
+                    try { localStorage.setItem(preference, showPressure ? "off" : "on"); } catch { /* session only */ }
+                  }}>
+                  <svg width="17" height="4" aria-hidden="true">
+                    <path d="M0 2H17" stroke={PRESSURE} strokeWidth="1.5" strokeDasharray="6 5" />
+                  </svg>
+                  极端压力线
+                  <span role="tooltip" id="pressure-help">计算公式：Min（实现价格 × 0.63，200 周均线）</span>
                 </button>
                 {[
                   { label: "价格 ≥ " + averageLabel, color: MA200_BAND_COLORS.atOrAbove },

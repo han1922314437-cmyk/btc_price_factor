@@ -6,8 +6,9 @@
   "note_zh": "唯一来源。前端卡片、图表与解释文案均从本文件读取，禁止在 JS 中硬编码阈值。阈值只读，不提供用户设置。thresholds 为空数组表示无固定阈值，不填 0 占位。source_candidates 为候选来源，未经阶段0实测确认前，不得显示为已接入。",
   "dashboard_factor_ids": ["supply_in_loss", "sopr", "seller_exhaustion", "hash_ribbons", "oi_market_cap_ratio", "long_liquidation_intensity", "spot_cvd", "mvrv", "realized_price", "duration_below_rp", "mayer_multiple"],
   "recovery": {
-    "id": "G5", "minimum": 5, "strong": 7, "cooldown": 30, "horizons": [90,180],
-    "groups": ["价格恢复","网络活跃度","盈利能力","供应结构"],
+    "pullback": {"peakDays": 90, "lookback": 90, "depth": 0.20},
+    "id": "D", "minimum": 5, "lookback": 180, "confirm": 7, "cooldown": 30, "horizons": [90,180],
+    "groups": ["价格恢复","网络活跃度","市场盈利能力","供应结构"],
     "signals": [
       {"id":"realized_price","name":"实现价格","threshold":1,"color":"#3975D5"},
       {"id":"ma_200d","name":"200日均线","threshold":1,"window":200,"color":"#8958C5"},

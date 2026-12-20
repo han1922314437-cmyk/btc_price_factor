@@ -182,17 +182,8 @@ main h3 {
 }
 .live-price strong {
   display: inline-block;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .live-price strong {
-    animation: price-in 0.36s ease-out;
-  }
-  @keyframes price-in {
-    from {
-      color: #d8730b;
-      transform: translateY(3px);
-    }
-  }
+  color: #000;
+  font-variant-numeric: tabular-nums;
 }
 
 .ma200-legend {
@@ -363,4 +354,22 @@ main h3 {
   .btc-toolbar { flex-wrap: wrap; }
   .btc-toolbar .btc-readout { flex-basis: 100%; }
   .btc-readout { font-size: 12px; gap: 4px 12px; padding-left: 0; }
+}
+
+.pressure-key { position: relative; }
+.pressure-key[aria-pressed=false] { color: #969da7; }
+.pressure-key[aria-pressed=false] path { stroke: currentColor; }
+#pressure-help {
+  display: none; position: absolute; bottom: calc(100% + 8px); left: 50%;
+  transform: translateX(-50%); z-index: 20; width: min(295px, 88vw);
+  white-space: normal; text-align: left; padding: 12px 14px;
+  color: #515967; background: white; border: 1px solid #e5e7eb;
+  border-radius: 10px; line-height: 1.6; pointer-events: none;
+}
+#pressure-help b, #pressure-help span { display:block; color:#191b1f; margin:4px 0; }
+.pressure-key:is(:hover,:focus-visible) #pressure-help { display:block; }
+@media(max-width:740px){
+  .ma200-legend {position:relative;}
+  .pressure-key {position:static;}
+  #pressure-help {left:0;transform:none;max-width:100%;}
 }

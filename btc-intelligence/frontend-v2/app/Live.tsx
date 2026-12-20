@@ -86,7 +86,7 @@ export default function Live({ market }: { market: Market }) {
         <h1>BTC/USD · Coinbase</h1>
         <div className="flex items-baseline gap-5 flex-wrap">
           {q ? (
-            <strong key={q.value}>{format(q.value, false)}</strong>
+            <strong>{format(q.value, false)}</strong>
           ) : (
             <p>
               {delayed
