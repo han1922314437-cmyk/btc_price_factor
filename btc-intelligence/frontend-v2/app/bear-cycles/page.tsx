@@ -43,7 +43,6 @@ export default function Page() {
       <header className="row">
         <div>
           <h1>历史熊市周期对比</h1>
-          <p>将每轮高点对齐为第 0 天，比较此后 BTC 的下跌和反弹路径。</p>
         </div>
         {latest && <small>日线快照　{latest}</small>}
       </header>
