@@ -20,7 +20,7 @@ export default function Engine() {
         if (!active) return;
         await new Promise<void>((resolve, reject) => {
           const s = document.createElement("script");
-          s.src = "/js/" + name + ".js";
+          s.src = name === "strategy" ? "/js/strategy.js?v=guide2" : "/js/" + name + ".js";
           s.onload = () => resolve();
           s.onerror = reject;
           document.body.append(s);

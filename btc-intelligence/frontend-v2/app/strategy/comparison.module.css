@@ -24,3 +24,20 @@
 .joint label{flex:1;min-width:112px;font-size:13px;color:#606673}
 .joint input,.joint select,.joint button{display:block;width:100%;margin-top:5px;padding:10px 8px;background:#f5f6f7;color:#151515;border-radius:9px;height:43px}
 .joint button{width:auto;padding-inline:18px;background:#191919;color:white}
+.goalForm {margin:14px 0 24px}
+.goals {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}
+.goals label {color:#606673;font-size:13px;min-width:0}
+.goals input,.goals select,.goalForm>button{display:block;background:#f5f6f7;border-radius:9px;color:#191919;padding:9px;width:100%;height:42px;margin-top:5px;font-size:14px}
+.goalForm>button {display:inline-block;width:auto;padding-inline:18px;margin-right:10px}
+.goalForm>button[type=submit],.goalForm>button:first-of-type{background:#191919;color:white}
+.goalForm summary{cursor:pointer;color:#536173}
+@media(max-width:600px){.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.goalForm fieldset{min-width:0;border:0;padding:0;margin:0}
+.goalForm fieldset>.goals{grid-template-columns:repeat(5,minmax(0,1fr))}
+.goalForm button:disabled{opacity:.55}
+@media(max-width:850px){.goalForm fieldset>.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media (min-width: 1441px) {
+  .joint label, .goals label { font-size: 14px; }
+  .goals input, .goals select, .goalForm > button { font-size: 15px; }
+}

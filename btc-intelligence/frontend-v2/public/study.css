@@ -379,3 +379,14 @@
       .reading small { font-size:14px; }
     }
     @media(prefers-reduced-motion:reduce) { #ring > i { transition:none; } }
+
+/* Embedded study viewport equals the parent content width. */
+@media (min-width: 1200px) {
+  main { width: 100%; padding-inline: 2px; }
+  body { font-size: 15px; }
+  .btc-readout, .legend { font-size: 14px; }
+}
+@media (min-width: 1400px) {
+  body { font-size: 16px; }
+  .btc-readout { font-size: 15px; }
+}

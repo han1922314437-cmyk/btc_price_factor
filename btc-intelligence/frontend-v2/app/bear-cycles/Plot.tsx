@@ -1,3 +1,4 @@
+import { observePlot } from "../resizePlot";
 import { useLayoutEffect, useRef, useState } from "react";
 import * as ec from "echarts/core";
 import { LineChart } from "echarts/charts";
@@ -23,8 +24,7 @@ export default function Plot({ series, selected, limit, initial }: Props) {
   useLayoutEffect(() => {
     const instance = ec.init(root.current!);
     chart.current = instance;
-    const ro = new ResizeObserver(() => instance.resize());
-    ro.observe(root.current!);
+    const ro = observePlot(root.current!, instance);
     return () => {
       ro.disconnect();
       instance.dispose();

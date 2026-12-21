@@ -353,3 +353,7 @@
     }
   }
 }
+
+@media (min-width: 1441px) {
+  .atlas, .atlas button, .atlas footer { font-size: 15px; }
+}

@@ -1,3 +1,4 @@
+import { observePlot } from "./resizePlot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as ec from "echarts/core";
 import { CustomChart, LineChart } from "echarts/charts";
@@ -232,8 +233,7 @@ export default function Chart({
       });
       c.on("globalout", () => setCursor(null));
     }
-    const observer = new ResizeObserver(() => c.resize());
-    observer.observe(el);
+    const observer = observePlot(el, c);
     return () => {
       observer.disconnect();
       c.dispose();
@@ -497,7 +497,7 @@ export default function Chart({
         }}
         onLostPointerCapture={() => (start.current = null)}
       >
-        <div ref={ref} className="h-80 md:h-96" />
+        <div ref={ref} className="btc-plot h-80 md:h-96" />
         {measure && !priceChart && <div className="absolute inset-0 cursor-crosshair" />}
         {selected && (
           <div className="absolute pointer-events-none" style={grid}>

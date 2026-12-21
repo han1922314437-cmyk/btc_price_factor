@@ -331,12 +331,9 @@ main h3 {
 .btc-readout {
   min-width: 0;
   display: flex;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 22px;
+  gap: 6px 10px;
   padding-left: 10px;
   color: #626b78;
   font-size: 13px;
@@ -348,6 +345,7 @@ main h3 {
   gap: 6px;
   white-space: nowrap;
 }
+.btc-readout span:last-child b { white-space: normal; }
 .btc-readout b { color: #17191d; }
 .btc-readout i { width: 7px; height: 7px; border-radius: 50%; }
 @media (max-width: 700px) {
@@ -372,4 +370,32 @@ main h3 {
   .ma200-legend {position:relative;}
   .pressure-key {position:static;}
   #pressure-help {left:0;transform:none;max-width:100%;}
+}
+
+/* Wide desktop layouts. Keep the quote size and compact screens unchanged. */
+@media (min-width: 1441px) {
+  body {
+    width: min(92%, 1280px);
+    font-size: 15px;
+    --plot-height: clamp(418px, 51vh, 480px);
+    --axis-size: 13px;
+  }
+  .site-links, .btc-readout { font-size: 15px; }
+  .btc-readout { column-gap: 16px; }
+  small, .ma200-legend, .btc-scale button { font-size: 14px; }
+  .btc-scale button { height: 32px; }
+  .btc-plot { height: var(--plot-height); }
+  .technical-title { font-size: 18px; }
+  .technical-body svg { max-width: 180px; }
+  h1 { font-size: 23px; }
+}
+@media (min-width: 1800px) {
+  body {
+    width: min(92%, 1440px);
+    font-size: 16px;
+    --plot-height: clamp(460px, 53vh, 560px);
+    --axis-size: 14px;
+  }
+  .site-links { font-size: 16px; gap: 38px; }
+  .btc-readout { column-gap: 22px; }
 }

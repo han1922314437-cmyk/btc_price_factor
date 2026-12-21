@@ -105,6 +105,7 @@
      <div class="pick-group">${first
        ?(s.purpose==='资金效率优先'?pair('目标触达次数',profitHits+' / '+n)+pair('触达且风险合规',pct(hit/n)):pair('目标触达率',pct(profitHits/n))+pair('触达用时中位数',duration))
        :pair('期末资产中位数',money(med*s.cap))+pair(risk==='mdd'?'历史最深回撤':'最大本金亏损',pct(worst)+(excess?' · 超限':''),excess?'bad':'')}</div>
+     ${document.getElementById("lab-cash")?`<button class="guide-link" type="button" aria-haspopup="dialog" aria-label="查看${names[k]}的做法" data-guide="${k}" data-title="${names[k]}" data-cap="${s.cap}" data-term="${s.years}" data-goal="${first?goal:0}">查看做法</button>`:''}
      <details class="pick-details"><summary><span>展开明细</span><span>收起明细</span></summary>
      <span class="pick-group">
       ${pair('联合达标',hit+' / '+n+' · '+pct(hit/n))}

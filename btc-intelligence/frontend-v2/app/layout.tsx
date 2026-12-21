@@ -5,11 +5,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
       <body>
-        <nav>
-          <a className="brand" href="/v2/">
-            <img src="/v2/wukong-mark.svg" width="34" height="30" alt="" />
-            比特币研究
-          </a>
+        <nav style={{ justifyContent: "flex-end" }}>
           <Navigation />
         </nav>
         {children}

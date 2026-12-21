@@ -454,7 +454,7 @@ function study({
   function plot(k) {
     const c = canv[k],
       w = c.clientWidth,
-      h = k ? 155 : w < 600 ? 275 : 358,
+      h = k ? (w >= 1200 ? 190 : 155) : w >= 1400 ? 490 : w >= 1200 ? 440 : w < 600 ? 275 : 358,
       s = devicePixelRatio || 1;
     const W = w - 78,
       H = h - 33,
@@ -499,7 +499,7 @@ function study({
       g.lineTo(c, e);
       g.stroke();
     }
-    g.font = "12px Arial";
+    g.font = w >= 1400 ? "14px Arial" : w >= 1200 ? "13px Arial" : "12px Arial";
     g.fillStyle = "#717784";
     const steps = k === Q ? 4 : k ? 2 : 4;
     for (let j = 0; j <= steps; j++) {

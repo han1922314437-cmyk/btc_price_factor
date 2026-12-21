@@ -83,7 +83,7 @@
 }
 .bear-plot {
   position: relative;
-  height: 418px;
+  height: var(--plot-height, 418px);
   touch-action: pan-y;
   cursor: crosshair;
 }
