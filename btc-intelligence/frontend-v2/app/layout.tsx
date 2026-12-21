@@ -5,7 +5,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
       <body>
-        <nav style={{ justifyContent: "flex-end" }}>
+        <nav>
+          <a className="brand" href="/v2/">
+            <img src="/v2/wukong-mark.svg" width="34" height="30" alt="比特币研究首页" />
+          </a>
           <Navigation />
         </nav>
         {children}
