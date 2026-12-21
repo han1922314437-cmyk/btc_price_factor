@@ -28,6 +28,7 @@ export function weeklyData(history: Point[], today: string) {
   return { ratios: result, average };
 }
 
+export const PRESSURE_FACTOR = 0.63;
 export const PRESSURE = "#DC5264";
 
 export function pressureValue(
@@ -43,11 +44,16 @@ export function pressureValue(
     Number.isFinite(spot)
   ))
     return null;
+  const rp = latestRealizedPrice(costs, today);
+  if (rp == null) return null;
+  const price = Math.min(rp * PRESSURE_FACTOR, average);
+  return { price, pct: (price / spot - 1) * 100 };
+}
+
+export function latestRealizedPrice(costs: Point[], today: string) {
   for (let i = costs.length - 1; i >= 0; i--) {
     const [day, rp] = costs[i];
-    if (day > today || !Number.isFinite(rp) || rp <= 0) continue;
-    const price = Math.min(rp * 0.63, average);
-    return { price, pct: (price / spot - 1) * 100 };
+    if (day <= today && Number.isFinite(rp) && rp > 0) return rp;
   }
   return null;
 }

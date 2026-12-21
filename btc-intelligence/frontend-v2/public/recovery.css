@@ -509,3 +509,6 @@ th {
     top: 16px;
   }
 }
+
+.signal:has(#why3) { cursor: default; }
+#why3 { text-wrap: balance; }

@@ -364,7 +364,8 @@ main h3 {
   color: #515967; background: white; border: 1px solid #e5e7eb;
   border-radius: 10px; line-height: 1.6; pointer-events: none;
 }
-#pressure-help b, #pressure-help span { display:block; color:#191b1f; margin:4px 0; }
+#pressure-help span { display:flex; justify-content:space-between; gap:6px; margin-bottom:5px; }
+#pressure-help b { color:#191b1f; white-space:nowrap; }
 .pressure-key:is(:hover,:focus-visible) #pressure-help { display:block; }
 @media(max-width:740px){
   .ma200-legend {position:relative;}

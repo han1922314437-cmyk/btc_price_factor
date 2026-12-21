@@ -346,13 +346,13 @@ function study({
           "币价等于" + base,
         );
       } else if (k === 3) {
+        const average = `${s.window} 日均值（${fmt(k, row[9])}）`;
         reason = comparison(
           row[9],
-          "高于365日均值",
-          "低于365日均值",
-          "与365日均值持平",
+          "高于 " + average,
+          "低于 " + average,
+          "与 " + average + " 持平",
         );
-        detail += " · MA30 " + fmt(3, value) + " / MA365 " + fmt(3, row[9]);
       } else if (k === 4) {
         reason = comparison(
           s.threshold,
@@ -391,7 +391,7 @@ function study({
         detail += " · " + fmt(k, value) + " BTC";
       }
       el.textContent = state == null ? "—" : reading;
-      el.closest(".signal").title = "达标条件 " + detail;
+      if (k !== 3) el.closest(".signal").title = "达标条件 " + detail;
       $("why" + k).textContent = reason;
       $("v" + k).textContent =
         k === 3

@@ -29,7 +29,7 @@ const MA200_BAND_COLORS = {
   below: "#FCECEC",
   atOrAbove: "#E8F5EF",
 } as const;
-import { weeklyData, pressureSeries, pressureValue, PRESSURE } from "./pressure";
+import { latestRealizedPrice, weeklyData, pressureSeries, pressureValue, PRESSURE, PRESSURE_FACTOR } from "./pressure";
 
 function dailyRatios(history: Point[], seed: Point[], mayer: Point[]) {
   const ratios = new Map(mayer);
@@ -143,6 +143,7 @@ export default function Chart({
   const weeks = useMemo(() => weeklyData(priceChart && history.length
     ? [...seed.filter(([day]) => day < history[0][0]), ...history] : [], today),
     [priceChart, seed, history, today]);
+  const latestCost = latestRealizedPrice(costs, today);
   const pressure = useMemo(() => pressureValue(costs, weeks.average,
     currentPrice ?? livePrice ?? history.at(-1)?.[1], today),
     [costs, weeks, currentPrice, livePrice, history, today]);
@@ -542,7 +543,12 @@ export default function Chart({
                     <path d="M0 2H17" stroke={PRESSURE} strokeWidth="1.5" strokeDasharray="6 5" />
                   </svg>
                   极端压力线
-                  <span role="tooltip" id="pressure-help">计算公式：Min（实现价格 × 0.63，200 周均线）</span>
+                  <span role="tooltip" id="pressure-help">
+                    <span>最新实现价格 <b>{format(latestCost, false)}</b></span>
+                    <span>实现价格 × {PRESSURE_FACTOR} <b>{format(latestCost == null ? null : latestCost * PRESSURE_FACTOR, false)}</b></span>
+                    <span>200 周均线（MA200W）<b>{format(weeks.average, false)}</b></span>
+                    计算公式：Min（实现价格 × {PRESSURE_FACTOR}，200 周均线）
+                  </span>
                 </button>
                 {[
                   { label: "价格 ≥ " + averageLabel, color: MA200_BAND_COLORS.atOrAbove },
