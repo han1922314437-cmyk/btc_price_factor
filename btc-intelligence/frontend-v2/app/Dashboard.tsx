@@ -13,7 +13,26 @@ import {
   format,
   direction,
 } from "./data";
-const Chart = dynamic(() => import("./Chart"), {
+function ChartSkeleton() {
+  return (
+    <div role="status" className="home-loading">
+      <span className="sr-only">正在加载 BTC 历史价格图表</span>
+      <div className="btc-toolbar" aria-hidden="true">
+        <div className="btc-readout">
+          <i /><i /><i /><i />
+        </div>
+        <div className="btc-scale"><i /><i /></div>
+      </div>
+      <div aria-hidden="true" className="btc-plot h-80 md:h-96 loading-plot" />
+      <div aria-hidden="true" className="loading-keys"><i /><i /><i /></div>
+    </div>
+  );
+}
+const HomeChart = dynamic(() => import("./Chart"), {
+  ssr: false,
+  loading: ChartSkeleton,
+});
+const DetailChart = dynamic(() => import("./Chart"), {
   ssr: false,
   loading: () => <div className="h-96">正在加载图表…</div>,
 });
@@ -47,6 +66,7 @@ export default function Dashboard({
       });
     return () => ac.abort();
   }, []);
+  const Chart = detail ? DetailChart : HomeChart;
   if (error)
     return (
       <main>
@@ -55,7 +75,12 @@ export default function Dashboard({
       </main>
     );
   if (!data)
-    return <main>{live && <Live market={live} />}正在读取日线数据…</main>;
+    return (
+      <main>
+        {live && <Live market={live} />}
+        {detail ? "正在读取日线数据…" : <ChartSkeleton />}
+      </main>
+    );
   const { latest, price, mayer } = data,
     rows = detail ? mayer : price;
 

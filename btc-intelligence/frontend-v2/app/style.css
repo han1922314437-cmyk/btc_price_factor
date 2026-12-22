@@ -400,3 +400,39 @@ main h3 {
   .site-links { font-size: 16px; gap: 38px; }
   .btc-readout { column-gap: 22px; }
 }
+
+/* Reserve the same responsive plot and quote heights while data loads. */
+.home-loading i, .home-loading .loading-plot, .loading-quote strong {
+  display: block;
+  background: #eef0f3;
+  border-radius: 6px;
+}
+.home-loading i { width: 100px; height: 13px; }
+.loading-quote, .loading-meta, .loading-keys {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.loading-quote { gap: 20px; }
+.loading-quote strong {
+  width: min(4.5em, 58%);
+  height: .88em;
+  margin: .235em 0;
+  border-radius: 10px;
+}
+.loading-quote i { width: min(108px, 30%); align-self: end; margin-bottom: clamp(12px, 1.5vw, 20px); }
+.loading-meta { height: 1.5em; }
+.loading-meta i:first-child { width: 72px; }
+.loading-meta i:last-child { width: min(230px, 62%); }
+.home-loading .btc-readout i { width: min(110px, 20%); height: 12px; border-radius: 4px; }
+.home-loading .btc-scale i { height: 28px; width: 94px; }
+.home-loading .loading-plot { background: #f6f7f9; border-radius: 10px; }
+.loading-keys { margin-top: 16px; gap: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-loading i, .home-loading .loading-plot, .loading-quote strong {
+    animation: home-breathe 1.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes home-breathe { from { opacity: .52; } to { opacity: 1; } }
+.home-loading .btc-readout { flex: 1 1 auto; }
+@media (max-width: 700px) { .home-loading .btc-readout { flex-basis: 100%; } }

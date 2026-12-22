@@ -80,6 +80,15 @@ export function useLive() {
 export type Market = ReturnType<typeof useLive>;
 export default function Live({ market }: { market: Market }) {
   const { q, delayed, change } = market;
+  if (!q && !delayed)
+    return (
+      <section className="live-price home-loading" aria-label="实时行情" aria-busy="true">
+        <h1>BTC/USD · Coinbase</h1>
+        <span className="sr-only">正在获取最新成交价</span>
+        <div className="loading-quote" aria-hidden="true"><strong /><i /></div>
+        <div className="loading-meta" aria-hidden="true"><i /><i /></div>
+      </section>
+    );
   return (
     <section aria-label="实时行情" className="live-price">
       <div>
@@ -88,11 +97,7 @@ export default function Live({ market }: { market: Market }) {
           {q ? (
             <strong>{format(q.value, false)}</strong>
           ) : (
-            <p>
-              {delayed
-                ? "暂时无法获取行情，将自动重试。"
-                : "正在获取最新成交价…"}
-            </p>
+            <p>暂时无法获取行情，将自动重试。</p>
           )}
           {change != null ? (
             <b className={change >= 0 ? "text-emerald-700" : "text-red-600"}>

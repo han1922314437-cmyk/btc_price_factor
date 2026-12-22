@@ -1,24 +1,28 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import { holdingMonths } from "./term.mjs";
 import { useLive } from "../Live";
 import { loadRanking } from "./loadRanking";
 import { usd, pct, num, shade } from "./format";
-import { dimensions } from "./score.mjs";
+import { categories, eligible } from "./selection.mjs";
 import Equity from "./Equity";
 import Details from "./Details";
 import "./ranking.css";
 
 function Assets({ busy, run, dirty }) {
   const { q } = useLive();
-  const [cash, c] = useState("100000"),
+  const [cash, c] = useState(""),
     [btc, b] = useState("0"),
     [price, p] = useState(""),
-    [years, y] = useState("3");
+    [apr, setApr] = useState("3"),
+    [years, y] = useState("");
+  const months = holdingMonths(+years);
   const value = +btc ? (q ? +btc * q.value : NaN) : 0,
     total = +cash + value,
-    w = total ? value / total : 0;
+    allocated = cash !== "" && total > 0,
+    w = allocated ? value / total : 0;
   const warning =
-    !+btc && !+cash
+    cash !== "" && !+btc && !+cash
       ? "现金和 BTC 不能同时为零"
       : !Number.isFinite(total)
         ? "等待 BTC 估值价格"
@@ -31,8 +35,14 @@ function Assets({ busy, run, dirty }) {
         onChange={dirty}
         onSubmit={(e) => {
           e.preventDefault();
-          if (!warning)
-            run({ capital: total, weight: w, years: +years, quote: q });
+          if (cash !== "" && months && !warning)
+            run({
+              capital: total,
+              weight: w,
+              years: +years,
+              apr: +apr / 100,
+              quote: q,
+            });
         }}
       >
         <label>
@@ -40,6 +50,7 @@ function Assets({ busy, run, dirty }) {
           <input
             type="number"
             value={cash}
+            placeholder="请输入金额"
             min="0"
             step="any"
             required
@@ -69,25 +80,58 @@ function Assets({ busy, run, dirty }) {
           />
         </label>
         <label>
-          计划持有期限
-          <select value={years} onChange={(e) => y(e.target.value)}>
-            {[1, 2, 3, 5, 8].map((n) => (
-              <option key={n} value={n}>
-                {n} 年
-              </option>
-            ))}
-          </select>
+          计划持有期限（年）
+          <input
+            className="holding-years"
+            type="number"
+            min="0"
+            step="any"
+            inputMode="decimal"
+            required
+            placeholder="例如 0.5"
+            value={years}
+            onChange={(e) => y(e.target.value)}
+          />
         </label>
-        <button className="primary" disabled={busy || !!warning}>
+        <label>
+          现金年化（%）
+          <input
+            type="number"
+            min="0"
+            max="5"
+            step="0.01"
+            required
+            value={apr}
+            onChange={(e) => setApr(e.target.value)}
+          />
+        </label>
+        <button
+          className="primary"
+          disabled={busy || cash === "" || !months || !!warning}
+        >
           {busy ? "回测中…" : "运行策略回测"}
         </button>
       </form>
       <p id="assets">
-        总资产 <b>{usd(total)}</b>
+        {years !== "" && (
+          <small aria-live="polite">
+            {months
+              ? "按 " +
+                months +
+                " 个月回测" +
+                (Math.abs(+years * 12 - months) > 1e-9
+                  ? "（四舍五入到整月）"
+                  : "")
+              : "换算后须至少为 1 个月"}
+            　
+          </small>
+        )}
+        总资产 <b>{cash === "" ? "—" : usd(total)}</b>
         <span>
           <em style={{ width: w * 100 + "%" }} />
         </span>
-        BTC {usd(value)}（{pct(w)}）　现金 {usd(+cash)}（{pct(1 - w)}
+        BTC {usd(value)}（{allocated ? pct(w) : "—"}）　现金{" "}
+        {cash === "" ? "—" : usd(+cash)}（{allocated ? pct(1 - w) : "—"}
         ）　浮动盈亏{" "}
         <b className={shade(pnl)}>{price === "" ? "暂无成本数据" : usd(pnl)}</b>
       </p>
@@ -96,18 +140,23 @@ function Assets({ busy, run, dirty }) {
   );
 }
 function Results({ result, stale }) {
+  const [category, setCategory] = useState("全部策略");
   const [expanded, setExpanded] = useState(false);
-  const [limit, setLimit] = useState("100"),
+  const [limit, setLimit] = useState("30"),
     [custom, setCustom] = useState("25"),
     [sort, order] = useState(0),
     [modal, open] = useState<any>(),
     [selected, select] = useState(null);
   const { all } = result;
-  const ranked = all.filter((x) => x.place);
-  const [index, choose] = useState((ranked[0]?.windows.length || 1) - 1);
-  const filtered = ranked.filter(
-    (r) => r.dd * 100 <= Number(limit === "custom" ? custom : limit),
+  const pool = all.filter(
+    (x) => category === "全部策略" || x.category === category,
   );
+  const ranked = pool.filter((x) => x.place);
+  const [index, choose] = useState((ranked[0]?.windows.length || 1) - 1);
+  const value = limit === "custom" ? custom : limit;
+  const valid = value !== "" && +value >= 0 && +value <= 100;
+  const cap = valid ? +value / 100 : -1;
+  const filtered = eligible(ranked, cap);
   const best = filtered[0];
   const main = filtered.find((x) => x.id === selected) || best;
   const rows = filtered
@@ -121,62 +170,20 @@ function Results({ result, stale }) {
           b.sharpe - a.sharpe,
         ][sort],
     );
-  const unranked = all.filter((x) => !x.place);
+  const unranked = pool.filter((x) => !x.place);
   return (
     <>
-      {stale && <p role="status" className="down">配置已修改 · 结果待更新</p>}
-      {best && (
-        <>
-          <button className="hero row" onClick={() => open(best)}>
-            <div>
-              <b>
-                {limit === "100" ? "综合评分最高" : "筛选后最高分"} · 总榜 #
-                {best.place}
-              </b>
-              <h2>{best.name}</h2>
-              <small>
-                {best.windows.length} 个历史窗口 · 优势维度{" "}
-                {dimensions[best.parts.indexOf(Math.max(...best.parts))][0]}
-              </small>
-            </div>
-            <div className="stats">
-              <div>
-                <small>年化收益率中位数</small>
-                <strong className={shade(best.growth)}>
-                  {pct(best.growth)}
-                </strong>
-              </div>
-              <div>
-                <small>历史最深回撤</small>
-                <strong className="down">{pct(-best.dd)}</strong>
-              </div>
-              <div>
-                <small>夏普比率中位数</small>
-                <strong>{num(best.sharpe)}</strong>
-              </div>
-            </div>
-            <div>
-              <small>综合评分</small>
-              <div className="score">
-                {best.score.toFixed(1)} <small>/ 100</small>
-              </div>
-            </div>
-          </button>
-          <Equity
-            result={result}
-            main={main}
-            key={main.id}
-            index={index}
-            choose={choose}
-          />
-        </>
+      {stale && (
+        <p role="status" className="down">
+          配置已修改 · 结果待更新
+        </p>
       )}
       <div className="row" id="list">
         <h2 id="count">
           策略排名 · {rows.length} / {all.length}
         </h2>
         <div className="flex">
-          最大回撤{" "}
+          可接受最大回撤{" "}
           <select
             aria-label="最大回撤"
             value={limit}
@@ -216,8 +223,25 @@ function Results({ result, stale }) {
           <button onClick={() => open("score")}>评分说明</button>
         </div>
       </div>
+      {!valid && <p>请输入 0 至 100 之间的百分比。</p>}
+      <div className="categories" role="group" aria-label="策略分类">
+        {["全部策略", ...categories].map((name) => (
+          <button
+            type="button"
+            key={name}
+            aria-pressed={name === category}
+            onClick={() => {
+              setCategory(name);
+              select(null);
+              setExpanded(false);
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       <div id="sortbar">
-        {["综合评分 ↓", "年化收益 ↓", "回撤最小", "夏普比率 ↓"].map((s, i) => (
+        {["综合评分", "年化收益", "回撤最小", "夏普比率"].map((s, i) => (
           <button
             key={s}
             className={i === sort ? "active" : ""}
@@ -258,7 +282,11 @@ function Results({ result, stale }) {
             <span className="info">
               <span className="idname">
                 {r.name}
-                {r.source === "新增实验" ? " · 实验" : ""}
+                {r.g13
+                  ? " · 历史验证中"
+                  : r.source === "新增实验"
+                    ? " · 实验"
+                    : ""}
               </span>
               <small>{r.summary}</small>
             </span>
@@ -306,6 +334,18 @@ function Results({ result, stale }) {
           ))}
         </details>
       )}
+      {best && (
+        <>
+          <h2 className="comparison-title">历史回测 · {main.name}</h2>
+          <Equity
+            result={result}
+            main={main}
+            key={main.id}
+            index={index}
+            choose={choose}
+          />
+        </>
+      )}
       {modal && (
         <Details
           r={modal === "score" ? null : modal}
@@ -314,9 +354,14 @@ function Results({ result, stale }) {
           choose={choose}
           close={() => open(null)}
           compare={() => {
+            setCategory("全部策略");
             select(modal.id);
             open(null);
-            document.querySelector(".hero")?.scrollIntoView({ block: "start" });
+            requestAnimationFrame(() =>
+              document
+                .querySelector(".comparison-title")
+                ?.scrollIntoView({ block: "start" }),
+            );
           }}
         />
       )}

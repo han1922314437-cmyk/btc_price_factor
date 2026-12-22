@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as ec from "echarts/core";
 import {
   GridComponent,
@@ -7,7 +7,8 @@ import {
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import { LineChart } from "echarts/charts";
-import { usd } from "./format";
+import { history } from "./comparison.mjs";
+import { usd, pct } from "./format";
 ec.use([
   GridComponent,
   TooltipComponent,
@@ -20,15 +21,39 @@ export default function Equity({ result, main, index, choose }) {
   const [hidden, toggle] = useState<string[]>([]);
   const [hover, inspect] = useState<number | null>(null);
   const w = main.windows[index];
-  const colors = ["#F7931A", "#3268DC", "#8553CA"];
-  const curves = [
-    main,
-    ...["D12", "B1"].map((id) => result.all.find((r) => r.id === id)),
-  ]
-    .map((r, i) => ({ ...r, color: colors[i] }))
-    .filter((r, i) => !i || r.id !== main.id);
+  const views = {
+    nav: "资产净值",
+    gain: "累计收益",
+    drawdown: "历史回撤",
+    allocation: "BTC 仓位",
+    cost: "平均持仓成本",
+  };
+  const [view, setView] = useState<keyof typeof views>("nav");
+  const dollar = view === "nav" || view === "cost";
+  const curves = useMemo(() => {
+    const benchmarks = [
+      [main.id, main.name, "#F7931A"],
+      ["B1", "一次性买入", "#3268DC"],
+      ["D12", "12 个月定投", "#8553CA"],
+    ];
+    return benchmarks
+      .filter(([id], i) => !i || id !== main.id)
+      .map(([id, name, color]) => {
+        const window = result.all.find((r) => r.id === id).windows[index];
+        return {
+          id,
+          name,
+          color,
+          data: history(result, window),
+        };
+      });
+  }, [result, main, index, w]);
   const active = curves.filter((r) => !hidden.includes(r.id));
-  const pos = hover ?? w.b - w.a;
+  const pos =
+    hover != null && hover >= 0 && hover <= w.b - w.a
+      ? hover
+      : w.b - w.a - Number(view === "allocation" || view === "cost");
+  const empty = active.every((r) => r.data[view].every((x) => x == null));
   useEffect(() => {
     const c = ec.init(el.current);
     c.setOption({
@@ -49,9 +74,14 @@ export default function Equity({ result, main, index, choose }) {
       yAxis: {
         type: "value",
         scale: true,
+        min: ({min}: {min:number}) => Math.max(view==="gain" || view==="drawdown" ? -1 : 0, min - Math.abs(min)*0.03),
+        max: view==="allocation"?1:view==="drawdown"?0:undefined,
         position: "right",
         axisLabel: {
-          formatter: (x: number) => "$" + x.toLocaleString("en-US"),
+          formatter: (x: number) =>
+            dollar
+              ? "$" + x.toLocaleString("en-US")
+              : Number((x * 100).toFixed(2)) + "%",
         },
         splitLine: { lineStyle: { color: "#ebedf0" } },
       },
@@ -66,7 +96,8 @@ export default function Equity({ result, main, index, choose }) {
       series: active.map((r) => ({
         type: "line",
         name: r.name,
-        data: Array.from(r.windows[index].path),
+        data: r.data[view],
+        connectNulls: false,
         showSymbol: false,
         lineStyle: { width: r.id === main.id ? 2.4 : 1.6 },
         color: r.color,
@@ -104,11 +135,21 @@ export default function Equity({ result, main, index, choose }) {
       obs.disconnect();
       c.dispose();
     };
-  }, [result, main, index, hidden]);
+  }, [result, main, index, hidden, view]);
   return (
     <section>
       <div className="row">
-        <h2>资产净值对比</h2>
+        <div className="categories" role="group" aria-label="回测指标">
+          {(Object.keys(views) as (keyof typeof views)[]).map((k) => (
+            <button
+              key={k}
+              aria-pressed={view === k}
+              onClick={() => setView(k)}
+            >
+              {views[k]}
+            </button>
+          ))}
+        </div>
         <select
           aria-label="回测区间"
           value={index}
@@ -138,15 +179,32 @@ export default function Equity({ result, main, index, choose }) {
               )
             }
           >
-            {r.name} <b>{usd(r.windows[index].path[pos])}</b>
+            {r.name}{" "}
+            <b>
+              {r.data[view][pos] == null
+                ? "—"
+                : dollar
+                  ? usd(r.data[view][pos])
+                  : pct(r.data[view][pos])}
+            </b>
           </button>
         ))}
       </div>
       <div className="plot" ref={el} />
+      {empty && <p>所选曲线在该窗口没有 BTC 持仓。</p>}
       <p>
-        按住 ⌘ 或
-        Ctrl 滚轮缩放 · 双击复位
+        {
+          {
+            nav: "按日收盘结算，净值包含现金利息和交易成本。",
+            gain: "累计收益为相对起始总资产的涨跌幅，含现金利息与交易成本。",
+            drawdown: "从此前最高账户净值跌了多少，回到前高时为 0%。",
+            allocation:
+              "每日成交后 BTC 市值占账户总资产的比例，默认查看期末清仓前一天。",
+            cost: "持仓成本含买入费用，初始持币按起始收盘价计。默认查看清仓前一天。空仓断线，期末清仓后显示 —。",
+          }[view]
+        }
       </p>
+      <p>按住 ⌘ 或 Ctrl 滚轮缩放 · 双击复位</p>
     </section>
   );
 }

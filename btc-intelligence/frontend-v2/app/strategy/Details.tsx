@@ -1,3 +1,4 @@
+import { weaknesses } from "./comparison.mjs";
 import { useEffect, useRef } from "react";
 import { dimensions, median } from "./score.mjs";
 import { explain } from "./rules.mjs";
@@ -30,9 +31,9 @@ function Method({ result }) {
   return (
     <>
       <p>
-        本站 v1 · 截至 {result.dates.at(-1)}。每个指标与其他参评策略逐一比较，胜
+        本站 v2 · 截至 {result.dates.at(-1)}。每个指标与其他参评策略逐一比较，胜
         1 分，平 0.5 分，负 0 分，除以对手数再乘
-        100。同维度等权，综合分为以下五项加权和。同分依次优先较浅回撤、较高年化。
+        100。同维度等权，综合分为以下八项加权和。同分依次优先较浅回撤、较高年化。
       </p>
       <Table
         head={["维度", "权重", "计算依据"]}
@@ -43,24 +44,32 @@ function Method({ result }) {
             "夏普、索提诺、卡玛的窗口中位数，越高越好",
             "年化中位数，越高越好",
             "最深回撤、最大本金亏损，越小越好",
-            "期末盈利窗口比例，越高越好",
+            "期末严格跑赢同期纯现金的窗口比例，越高越好",
             "最长连续低于历史净值高点的天数中位数，越短越好",
+            "相对同期每日等额买入的成本折价中位数，越高越好",
+            "各窗口日均 BTC 仓位的平均值，空仓计零，越高越好",
+            "平仓胜率与盈利金额占全部盈亏绝对金额的比例，各取窗口中位数",
           ][i],
         ])}
       />
       <p>
-        从每月 1 日持有到约定年数后的同月 1
+        持有年数乘以 12 后四舍五入到整月，从每月 1 日持有到对应月份的 1
         日，窗口重叠。年化为期末净值与本金之比的 365 / 持有天数次方减
         1。每日净值含首日交易费用和末日清仓成本。最大回撤从此前净值高点计算，本金亏损从初始资产计算，未修复天数计至期末。
       </p>
       <p>
-        现金、无风险利率和最低目标年化均为
-        0%。夏普用日收益均值除以样本标准差，索提诺除以负收益平方在全部日期上的均值开方，均乘
+        闲置现金假设年化 {pct(result.apr)}，按 365
+        天每日复利，无赎回延迟。夏普和索提诺均用每日收益减去同期现金日收益，首日只计交易成本。
+        夏普用超额日收益均值除以样本标准差，索提诺除以负超额收益平方在全部日期上的均值开方，均乘
         √365。卡玛为年化除以回撤绝对值。
       </p>
       <p>
-        分母为零、无交易或数据不适用时显示
-        —。无交易窗口仍计入收益、亏损、恢复和盈利比例。比率仅汇总有定义的窗口，五维任一指标无有效样本或不足两种策略时不评分。仅部分窗口建仓的策略可能因现金闲置而回撤较小。
+        纯现金窗口保留在收益、风险、资金使用和跑赢现金比例中，不计风险比率和恢复天数。
+        建仓成本含买入费用，期初持币按起始收盘价计入。基准从首日至清仓前一天每日等额买入，不计费。
+        折价为 1
+        减去建仓成本与基准成本之比。交易按完全平仓统计，含期末清仓，扣费后计算盈亏，不含现金利息。
+        无有效读数显示
+        —，各指标只汇总有效窗口。任一评分指标没有有效样本或参评不足两种时不排名。
       </p>
       <p>
         BTC 现货。单边费率为 0.10% 加前日波动与成交量确定的冲击系数 ×
@@ -77,6 +86,7 @@ export default function Details({ result, r, index, choose, close, compare }) {
     return () => d.close();
   }, []);
   const hold = result.all.find((x) => x.id === "B1");
+  const dca = result.all.find((x) => x.id === "D12");
   const baseHold = (x) => hold.windows.find((h) => h.a === x.a).end - 1;
   const w = r?.windows[index],
     base = result.all.find((x) => x.id === "D12").windows[index];
@@ -133,6 +143,19 @@ export default function Details({ result, r, index, choose, close, compare }) {
               )}
             </div>
             <p>{r.summary}</p>
+            {w && (
+              <>
+                <h3>执行条件与历史弱点</h3>
+                <p>
+                  {result.market.date} ·{" "}
+                  {result.actions[r.id] ?? "执行数据不足"}
+                  。按起始资产比例模拟新启动，未继承过去的交易状态。
+                </p>
+                {weaknesses(r, hold, dca).map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </>
+            )}
             <h3>交易规则</h3>
             <Table
               head={["触发条件", "资金分配与执行", "重复规则"]}
@@ -145,12 +168,17 @@ export default function Details({ result, r, index, choose, close, compare }) {
               信号取前日收盘，下一日收盘执行。期末清仓优先。目标调仓金额 =
               成交前总资产 × 目标仓位 − BTC
               市值，负数卖出。除首次配置和切换外，前日仓位偏差不足 1
-              个百分点跳过。买入含费用，卖出扣费用，现金零息，不追加本金。
+              个百分点跳过。买入含费用，卖出扣费用，闲置现金按年化{" "}
+              {pct(result.apr)} 每日复利，不追加本金。
             </p>
             {r.kind === "signal" && (
               <p>
                 底部三项为亏损供应 ≥ 50%、SOPR 七日均值 &lt; 0.98、MVRV &lt;
-                0.8。底部事件复用底部页去重记录。单日达标使用复苏八项中至少五项，正式确认直接使用复苏页事件。近
+                0.8。
+                {r.g13
+                  ? "底部按当天命中数判断。"
+                  : "底部事件复用底部页去重记录。"}
+                单日达标使用复苏八项中至少五项，正式确认直接使用复苏页事件。近
                 180 日曾 MVRV &lt; 1 或近 90 日曾相对 90 日高点回撤 ≥
                 20%，对应模型连续 7 日达标，在第 7 日确认。同一模型间隔超过 30
                 天且需重新满足前提。缺项不推定触发。每个窗口独立开始，实验室按底部、复苏、高估、跌破顺序每日最多推进一步。
@@ -161,7 +189,10 @@ export default function Details({ result, r, index, choose, close, compare }) {
               {
                 {
                   exit: "止盈前可能深跌，退出后可能持续踏空。",
-                  wait: "可能长期等不到买点，满仓后承担全部跌幅。",
+                  wait:
+                    r.id === "B1"
+                      ? "一次投入全部现金，买入后没有现金缓冲。"
+                      : "可能长期等不到买点，满仓后承担全部跌幅。",
                   signal: "链上读数可能延迟或修订，确认后仍可能下跌。",
                   reb: "月内急跌时无法及时降低仓位。",
                   ladder: "连续下跌可能提前耗尽现金。",
@@ -171,12 +202,43 @@ export default function Details({ result, r, index, choose, close, compare }) {
             </p>
             {w && (
               <>
-                <h3>五维得分 · 全部窗口</h3>
+                <h3>八维得分 · 全部窗口</h3>
+                <p>
+                  分数表示与其他参评策略相比的表现。越接近 100，该项排名越靠前。
+                </p>
                 <Table
                   head={["评价维度", "分数", "历史汇总"]}
                   rows={dimensions.map(([name, weight], i) => [
-                    name + " " + weight + "%",
-                    num(r.parts?.[i]),
+                    <details>
+                      <summary>
+                        {String(name)} {Number(weight)}%
+                      </summary>
+                      <p style={{ whiteSpace: "normal", maxWidth: 260 }}>
+                        {
+                          [
+                            "承担同样的波动或回撤，收益越高越好。夏普、索提诺、卡玛等权。",
+                            "将每个窗口的年化收益排序，取中间水平。",
+                            "看历史最深回撤和相对本金的最大亏损，两项越小越好。",
+                            "期末超过同期纯现金的窗口越多越好。持平不算跑赢。",
+                            "看账户最长多久没回到前高，取持仓窗口的中位数，越短越好。",
+                            "与同期每日等额买入相比，折价为正说明平均买得更便宜。",
+                            "看资金平均有多少投入 BTC。仓位高得分高，也会承担更多币价波动。",
+                            "比较完整平仓的胜率和盈利金额占盈亏总额的比重。只有一次期末清仓时，胜率的参考价值有限。",
+                          ][i]
+                        }
+                      </p>
+                    </details>,
+                    <div className="dimension-score">
+                      <span>{num(r.parts?.[i])}</span>
+                      {r.parts?.[i] != null && (
+                        <meter
+                          aria-label={String(name)}
+                          min={0}
+                          max={100}
+                          value={r.parts[i]}
+                        />
+                      )}
+                    </div>,
                     [
                       "夏普 " +
                         num(r.sharpe) +
@@ -186,16 +248,22 @@ export default function Details({ result, r, index, choose, close, compare }) {
                         num(r.calmar),
                       "年化 " + pct(r.growth),
                       "回撤 " + pct(-r.dd) + " · 本金亏损 " + pct(r.loss),
-                      "盈利 " + pct(r.positive),
-                      "最长水下期中位数 " + r.duration + " 天",
+                      "跑赢现金 " + pct(r.beatCash),
+                      "最长水下期中位数 " + (r.duration ?? "—") + " 天",
+                      "建仓折价 " + pct(r.entryDiscount),
+                      "平均仓位 " + pct(r.utilization),
+                      "胜率 " +
+                        pct(r.win) +
+                        " · 盈利金额占比 " +
+                        pct(r.profitShare),
                     ][i],
                   ])}
                 />
                 <p>
                   共 {r.windows.length} 个窗口，三项比率均可计算 {r.valid}{" "}
-                  个。未买入 {r.windows.filter((x) => x.first < 0).length}{" "}
-                  个，退出后未买回 {r.windows.filter((x) => x.unbought).length}{" "}
-                  个。
+                  个。纯现金 {r.idle} 个，未买入{" "}
+                  {r.windows.filter((x) => x.first < 0).length} 个，退出后未买回{" "}
+                  {r.windows.filter((x) => x.unbought).length} 个。
                 </p>
                 <h3>稳定性与压力测试</h3>
                 <p>
@@ -293,6 +361,8 @@ export default function Details({ result, r, index, choose, close, compare }) {
                         usd(w.spent) +
                         " · 总费用 " +
                         usd(w.fees) +
+                        " · 现金收益 " +
+                        usd(w.interest) +
                         " · 清仓前现金 " +
                         usd(w.left),
                     ],

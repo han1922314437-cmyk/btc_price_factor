@@ -1,3 +1,4 @@
+import { holdingMonths } from "./term.mjs";
 import { rules, decide } from "./rules.mjs";
 import { rank, summarize } from "./score.mjs";
 export function replay(
@@ -19,28 +20,12 @@ export function replay(
     b > a
   ))
     throw Error("资产或日期范围无效");
+  const dailyFactor = (1 + (r.apr ?? 0)) ** (1 / 365);
+  let interest = 0, referenceUnits = 0;
   let cash = 1 - weight,
     units = weight / rows[a].p,
     basis = weight;
-  const s = {
-    band,
-    initial: cash,
-    open: rows[a].p,
-    high: 0,
-    level: 0,
-    stage: 0,
-    extra: 0,
-    sold: 0,
-    reserve: 0,
-    bottom: false,
-    rec: false,
-    cheap: false,
-    deep: false,
-    value: false,
-    two: false,
-    confirm: false,
-    after: false,
-  };
+  const s = initialState(cash, rows[a].p, band);
   let month = -1,
     peak = 1,
     dd = 0,
@@ -77,6 +62,12 @@ export function replay(
       y = rows[i - 1],
       ms = x.d.endsWith("-01");
     if (ms) month++;
+    if (i > a && dailyFactor !== 1) {
+      const before = cash;
+      cash *= dailyFactor;
+      interest += cash - before;
+      if (r.kind === "exit") s.reserve *= dailyFactor;
+    }
     const old = units * (i === a ? x.p : y.p),
       prior = old + cash,
       v = units * x.p;
@@ -167,6 +158,7 @@ export function replay(
         });
     }
     if (i < b) {
+      referenceUnits += 1 / x.p;
       exposure += (units * x.p) / nav;
       if (!units) empty++;
     }
@@ -175,7 +167,8 @@ export function replay(
     loss = Math.max(loss, 1 - nav);
     run = nav < peak ? run + 1 : 0;
     duration = Math.max(duration, run);
-    const ret = nav / last - 1,
+    // Day zero carries setup fees but no overnight cash return.
+    const ret = nav / last - (i === a ? 1 : dailyFactor),
       delta = ret - mean;
     mean += delta / (i - a + 1);
     m2 += delta * (ret - mean);
@@ -195,13 +188,19 @@ export function replay(
     duration,
     end: last,
     growth,
-    sharpe: m2 > 0 ? mean * Math.sqrt((365 * days) / m2) : null,
-    sortino: down > 0 ? mean * Math.sqrt((365 * (days + 1)) / down) : null,
-    calmar: dd ? growth / dd : null,
+    sharpe: exposure && m2 > 0 ? mean * Math.sqrt((365 * days) / m2) : null,
+    sortino: exposure && down > 0 ? mean * Math.sqrt((365 * (days + 1)) / down) : null,
+    calmar: exposure && dd ? growth / dd : null,
     exposure: exposure / days,
+    interest: interest * capital,
     fees: fees * capital,
     spent: spent * capital,
     avg: qty ? spent / qty : null,
+    // Existing BTC is valued at the start close, as in the account ledger.
+    entryDiscount: weight + spent > 0
+      ? 1 - ((weight + spent) / (weight / rows[a].p + qty)) * referenceUnits / days
+      : null,
+    profitShare: profit + negative > 0 ? profit / (profit + negative) : null,
     holding,
     left,
     low: spent && !unknown ? low / spent : null,
@@ -221,11 +220,17 @@ export function evaluate(
   weight,
   years,
   progress = (_msg) => {},
+  apr = 0,
 ) {
+  if (!Number.isFinite(apr) || apr < 0 || apr > 0.05)
+    throw Error("现金年化须在 0% 至 5% 之间");
   const starts = rows.flatMap((x, i) => (i && x.d.endsWith("-01") ? [i] : []));
-  const n = starts.length - years * 12;
+  const months = holdingMonths(years);
+  if (!months) throw Error("持有期限换算后须至少为 1 个月");
+  const n = starts.length - months;
   if (n <= 0) throw Error("没有完整的历史窗口");
-  const all = rules.map((r, j) => {
+  const all = rules.map((rule, j) => {
+    const r = { ...rule, apr };
     progress("正在回测投资策略 " + (j + 1) + " / " + rules.length);
     if (r.kind === "signal" && r.id !== "fixed" && !rows.some((x) => x.ready))
       return { ...r, windows: [] };
@@ -235,7 +240,7 @@ export function evaluate(
         rows,
         r,
         starts[k],
-        starts[k + years * 12],
+        starts[k + months],
         capital,
         weight,
       ];
@@ -264,4 +269,26 @@ export function evaluate(
   progress("正在生成综合评分");
   rank(all);
   return all.sort((a, b) => (a.place ?? Infinity) - (b.place ?? Infinity));
+}
+
+export function initialState(cash, price, band) {
+  return {
+    band,
+    initial: cash,
+    open: price,
+    high: 0,
+    level: 0,
+    stage: 0,
+    extra: 0,
+    sold: 0,
+    reserve: 0,
+    bottom: false,
+    rec: false,
+    cheap: false,
+    deep: false,
+    value: false,
+    two: false,
+    confirm: false,
+    after: false,
+  };
 }

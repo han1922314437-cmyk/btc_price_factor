@@ -1,15 +1,22 @@
 export const dimensions = [
-  ["风险调整后收益", 30, { sharpe: 1, sortino: 1, calmar: 1 }],
-  ["绝对收益", 25, { growth: 1 }],
+  ["风险调整后收益", 20, { sharpe: 1, sortino: 1, calmar: 1 }],
+  ["绝对收益", 20, { growth: 1 }],
   ["极端风险控制", 20, { dd: -1, loss: -1 }],
-  ["跨起点稳定性", 15, { positive: 1 }],
+  ["跨起点稳定性", 10, { beatCash: 1 }],
   ["资金恢复能力", 10, { duration: -1 }],
+  ["建仓质量", 8, { entryDiscount: 1 }],
+  ["资金使用效率", 7, { utilization: 1 }],
+  ["交易质量", 5, { win: 1, profitShare: 1 }],
 ];
 export function median(xs) {
   const v = xs.filter(Number.isFinite).sort((a, b) => a - b);
   return v.length ? (v[v.length >> 1] + v[(v.length - 1) >> 1]) / 2 : null;
 }
 export function rank(all) {
+  for (const x of all) {
+    x.place = x.score = null;
+    x.parts = [];
+  }
   const eligible = all.filter((x) =>
     dimensions.every(([, , keys]) =>
       Object.keys(keys).every((k) => Number.isFinite(x[k])),
@@ -57,8 +64,9 @@ export function rank(all) {
   return eligible;
 }
 export function summarize(r, windows) {
+  const held = windows.filter(w => w.exposure > 0);
   const med = (k) => median(windows.map((w) => w[k]));
-  const valid = windows.filter(
+  const valid = held.filter(
     (w) => w.sharpe != null && w.sortino != null && w.calmar != null,
   );
   const out = {
@@ -67,14 +75,17 @@ export function summarize(r, windows) {
     valid: valid.length,
     dd: Math.max(...windows.map((w) => w.dd)),
     loss: Math.max(...windows.map((w) => w.loss)),
+    idle: windows.length - held.length,
+    beatCash: windows.filter(w => w.growth > (r.apr ?? 0) + 1e-10).length / windows.length,
+    utilization: windows.reduce((sum,w) => sum + w.exposure, 0) / windows.length,
+    entryDiscount: med("entryDiscount"),
+    win: med("win"),
+    profitShare: med("profitShare"),
     positive: windows.filter((w) => w.end > 1).length / windows.length,
   };
   for (const k of [
     "growth",
-    "sharpe",
-    "sortino",
-    "calmar",
-    "duration",
+
     "stress",
     "stressDD",
     "mild",
@@ -82,5 +93,7 @@ export function summarize(r, windows) {
     "fees",
   ])
     out[k] = med(k);
+  for (const key of ["sharpe", "sortino", "calmar", "duration"])
+    out[key] = median(held.map(w => w[key]));
   return out;
 }

@@ -1,7 +1,8 @@
-import { weeklyData } from "../pressure";
+import { opening } from "./selection.mjs";
+import { weeklyData, PRESSURE_FACTOR } from "../pressure";
 import { freeze } from "./snapshot.mjs";
 import { evaluate } from "./account.mjs";
-self.onmessage = ({ data: { input, capital, weight, years } }) => {
+self.onmessage = ({ data: { input, capital, weight, years, apr } }) => {
   try {
     const today = new Date().toISOString().slice(0, 10);
     const weeks = weeklyData(
@@ -9,11 +10,42 @@ self.onmessage = ({ data: { input, capital, weight, years } }) => {
       today,
     );
     const rows = freeze(input, today, weeks.ratios);
-    const all = evaluate(rows, capital, weight, years, (progress: string) =>
-      self.postMessage({ progress }),
+    const prepared = rows.map((x) => ({
+      ...x,
+      pressure:
+        x.rp > 0 &&
+        x.weekly > 0 &&
+        x.p <= Math.min(PRESSURE_FACTOR * x.rp, x.p / x.weekly),
+    }));
+    const all = evaluate(
+      prepared,
+      capital,
+      weight,
+      years,
+      (progress: string) => self.postMessage({ progress }),
+      apr,
     );
+    const x = prepared.at(-1);
     self.postMessage({
+      market: {
+        date: x.d,
+        price: x.p,
+        ma: x.ma,
+        rp: x.rp,
+        hits: x.hits,
+        count: x.count,
+        confirm: x.confirm,
+        partial: x.missing,
+        pressure:
+          x.weekly > 0 && x.rp > 0
+            ? Math.min(x.rp * PRESSURE_FACTOR, x.p / x.weekly) / x.p - 1
+            : null,
+      },
+      actions: Object.fromEntries(
+        all.map((r) => [r.id, opening(r, prepared, weight)]),
+      ),
       all,
+      prices: rows.map((x) => x.p),
       dates: rows.map((x) => x.d),
       missing: rows.filter((x) => !x.ready).length,
       partial: rows.filter((x) => x.missing).length,

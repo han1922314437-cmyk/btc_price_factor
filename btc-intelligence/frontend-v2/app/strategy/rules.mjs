@@ -1,3 +1,4 @@
+import { variants, g13Order, g13Guide } from "./g13.mjs";
 import { defaults, labels } from "./cash.mjs";
 export const rules = [];
 function add(id, name, summary, kind, params = {}, source = "资产配置") {
@@ -151,6 +152,29 @@ for (const [id, name, cond] of [
     "新增实验",
   );
 }
+for (const [id, title, days] of variants) {
+  add(
+    id,
+    id + " " + title,
+    "按趋势使用 50% 或 80% 风险预算，底部增强 15%～50%。" +
+      (days ? "复苏确认后增加 20% 预算，持续 " + days + " 天。" : ""),
+    "signal",
+    { g13: true, days },
+    "历史验证中",
+  );
+}
+for (const r of rules) {
+  r.category =
+    (r.kind === "signal" && r.id !== "fixed" && !r.g13) ||
+    (r.kind === "wait" && r.depth >= 0.5)
+      ? "极端市场周期"
+      : r.g13 ||
+          r.kind === "ladder" ||
+          r.kind === "exit" ||
+          (r.kind === "wait" && r.depth > 0)
+        ? "市场机会增强"
+        : "日常投资";
+}
 export function explain(r) {
   const { id, kind } = r,
     rows = [];
@@ -208,7 +232,8 @@ export function explain(r) {
           : swing,
       id === "Q1-50" ? "季调" : "月调",
     );
-  if (kind === "signal") {
+  if (r.g13) g13Guide(r.days, line);
+  else if (kind === "signal") {
     line("基础规则", swing, "月初或增量变化");
     line("执行条件", r.summary, r.plan > 1 ? "退出后可重启" : "每阶段一次");
     if (r.plan) {
@@ -251,6 +276,7 @@ export function explain(r) {
 // Order amounts are fractions of initial capital. State is private to one window.
 export function decide(r, s, x, y, z, day, month, ms, prior, old, cash, v) {
   const { id, kind } = r;
+  if (r.g13) return g13Order(r, s, x, y, day, ms, prior, old, cash, v);
   if (kind === "wait") return x.dd + 1e-12 >= r.depth ? cash : 0;
   if (kind === "dca") return ms && month < r.n ? s.initial / r.n : 0;
   const target = (w) => w * (cash + v) - v;

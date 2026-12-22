@@ -5,7 +5,7 @@ import legacy from "../../public/js/replay.js";
 import { freeze } from "../app/strategy/snapshot.mjs";
 import { rules, explain } from "../app/strategy/rules.mjs";
 import { replay, evaluate } from "../app/strategy/account.mjs";
-import { rank } from "../app/strategy/score.mjs";
+import { rank, summarize, dimensions } from "../app/strategy/score.mjs";
 import { simulate, defaults } from "../app/strategy/cash.mjs";
 const read = (f) => JSON.parse(fs.readFileSync("../public/" + f + ".json"));
 const prices = read("research/replay");
@@ -34,7 +34,7 @@ test("legacy 37 rules, every complete 3y window", () => {
   }
 });
 test("cash, holdings and mixed, five terms, repeatability", () => {
-  assert.equal(new Set(rules.map((x) => x.id)).size, 50);
+  assert.equal(new Set(rules.map((x) => x.id)).size, 53);
   for (const r of rules) assert.ok(explain(r).length);
   for (const [years, weight] of [
     [1, 0],
@@ -132,7 +132,7 @@ test("untriggered, zero assets, gaps, ties, no lookahead", () => {
   assert.equal(w.win, null);
   assert.throws(() => replay(rows, by("B1"), 1, 30, 0, 0));
   assert.throws(() => freeze({ prices: [prices[0], prices[2]] }, "9999-01-01"));
-  const x = { ...replay(rows, by("B1"), 1, 180, 100000, 0), positive: 1 };
+  const x = summarize(by("B1"), [replay(rows, by("B1"), 1, 180, 100000, 0)]);
   assert.equal(rank([x]).length, 0);
   assert.equal(rank([x, { ...x }])[0].score, 50);
   const r = by("Cash1");
@@ -169,3 +169,149 @@ test(
     }
   },
 );
+import { g13Order } from "../app/strategy/g13.mjs";
+test("G13 risk budget, renewal, expiry, reset and pressure", () => {
+  for (const [id, days] of [
+    ["G13-A", 0],
+    ["G13-B", 90],
+    ["G13-C", 30],
+  ]) {
+    const state = { band: 0.01 };
+    const step = (day, y = {}) =>
+      g13Order(
+        by(id),
+        state,
+        { vol: 0.5 },
+        { p: 100, ma: 110, ...y },
+        day,
+        true,
+        1,
+        0,
+        1,
+        0,
+      );
+    eq(step(0, { hits: 2 }), 0.26);
+    eq(step(1, { hits: 3, confirm: true }), days ? 0.4 : 0.32);
+    eq(step(2, { confirm: true }), days ? 0.4 : 0.32);
+    if (days) {
+      eq(step(1 + days), 0.4);
+      eq(step(2 + days), 0.32);
+    }
+    eq(step(100, { rank: 91 }), 0.2);
+    eq(step(101, { pressure: true }), 0.4);
+  }
+});
+test("cash interest, APR bounds and category membership", () => {
+  const x = replay(rows, { ...by("W70"), apr: 0.03 }, 1, 30, 100000, 0);
+  eq(x.end, 1.03 ** (29 / 365));
+  eq(x.interest, 100000 * (x.end - 1));
+  for (const invalid of [-0.01, 0.051, NaN])
+    assert.throws(() => evaluate(rows, 100000, 0, 3, undefined, invalid));
+  assert.equal(new Set(rules.map((r) => r.category)).size, 3);
+  assert.equal(by("G13-B").category, "市场机会增强");
+  assert.equal(by("Swing").category, "日常投资");
+  assert.equal(by("W70").category, "极端市场周期");
+});
+
+test("cash-only windows do not improve risk ratios or beat cash", () => {
+  const rule = { ...by("W70"), apr: 0.03 };
+  const idle = replay(rows, rule, 1, 30, 100000, 0);
+  assert.equal(idle.exposure, 0);
+  assert.ok(Math.abs(idle.growth - rule.apr) < 1e-10);
+  for (const k of ["sharpe", "sortino", "calmar", "entryDiscount", "win"])
+    assert.equal(idle[k], null);
+  const held = replay(rows, rule, 1, 30, 100000, 0.5);
+  assert.equal(held.first, -1);
+  assert.ok(held.exposure > 0 && Number.isFinite(held.sharpe));
+  const mix = summarize(rule, [idle, held]);
+  assert.equal(mix.idle, 1);
+  assert.equal(mix.sharpe, held.sharpe);
+  assert.equal(mix.duration, held.duration);
+  assert.equal(mix.utilization, held.exposure / 2);
+  assert.equal(mix.beatCash, held.growth > rule.apr ? 0.5 : 0);
+  const cash = summarize(rule, [idle]);
+  assert.equal(cash.beatCash, 0);
+  assert.equal(rank([cash, mix, { ...mix }]).length, 2);
+  assert.equal(cash.place, null);
+});
+
+test("eight dimensions sum to 100 and stability compares against cash", () => {
+  assert.deepEqual(
+    dimensions.map((d) => d[1]),
+    [20, 20, 20, 10, 10, 8, 7, 5],
+  );
+  const w = replay(rows, by("B1"), 1, 180, 100000, 0);
+  const x = summarize({ apr: 0.03 }, [w]);
+  const [higher, lower] = rank([
+    { ...x, beatCash: 0 },
+    { ...x, beatCash: 1 },
+  ]);
+  assert.equal(higher.parts.length, 8);
+  assert.equal(higher.score - lower.score, 10);
+  assert.equal(higher.score, 55);
+});
+
+import { picks, opening } from "../app/strategy/selection.mjs";
+test("category picks respect inclusive risk caps, exclusions and empty groups", () => {
+  const a = { ...by("W70"), place: 1, dd: 0.76 },
+    b = { ...by("G13-B"), place: 2, dd: 0.3 },
+    c = { ...by("Swing"), place: 3, dd: 0.18 };
+  assert.deepEqual(picks([b, c, a, { ...a, place: null, dd: 0 }], 0.3), [
+    c,
+    b,
+    undefined,
+  ]);
+  assert.deepEqual(picks([a, b, c], 0), [undefined, undefined, undefined]);
+  assert.equal(picks([c, b, a], 1)[2], a);
+  assert.equal(opening(by("W70"), rows.slice(0, 2), 0), "等待回撤条件");
+  assert.equal(opening(by("B1"), rows.slice(0, 2), 0), "模拟首日加仓");
+});
+
+import { history, weaknesses } from "../app/strategy/comparison.mjs";
+test("comparison matches ledger, drawdown, exposure, cost and cash baseline", () => {
+  const result = {
+    capital: 100000,
+    weight: 0.25,
+    apr: 0.03,
+    prices: rows.map((x) => x.p),
+    dates: rows.map((x) => x.d),
+  };
+  for (const rule of rules) {
+    if (rule.kind === "signal" && !rows.some((x) => x.ready)) continue;
+    const w = replay(
+      rows,
+      { ...rule, apr: result.apr },
+      1,
+      1097,
+      result.capital,
+      result.weight,
+    );
+    const h = history(result, w);
+    eq(h.gain.at(-1), w.end - 1);
+    eq(Math.min(...h.drawdown), -w.dd);
+    eq(h.allocation.reduce((a, b) => a + b, 0) / (w.b - w.a), w.exposure);
+    assert.equal(h.cost.at(-1), null);
+    if (w.holding) eq(h.cost.at(-2), w.holding);
+    for (const entry of w.log)
+      eq(h.allocation[result.dates.indexOf(entry.date) - w.a], entry.w);
+    const cash = history(result, w, true);
+    eq(cash.gain.at(-1), 1.03 ** ((w.b - w.a) / 365) - 1);
+    assert.ok(cash.cost.every((v) => v === null));
+    assert.ok(cash.allocation.every((v) => v === 0));
+    const r = { windows: [w] };
+    assert.match(weaknesses(r, r, r)[1], /有 0 个/);
+  }
+});
+
+import { holdingMonths } from "../app/strategy/term.mjs";
+test("fractional years resolve to complete calendar months", () => {
+  assert.deepEqual([0.01,0.1,0.25,0.5,0.8,1.5,3].map(holdingMonths), [0,1,3,6,10,18,36]);
+  assert.throws(() => evaluate(rows,100000,0,0.01), /至少/);
+  const all = evaluate(rows,100000,0,0.5,undefined,0.03);
+  const month = d => Number(d.slice(0,4))*12 + Number(d.slice(5,7));
+  assert.ok(all[0].windows.length);
+  for(const r of all) for(const w of r.windows){
+    assert.equal(month(w.finish)-month(w.start),6);
+    assert.ok(w.start.endsWith("-01") && w.finish.endsWith("-01"));
+  }
+});

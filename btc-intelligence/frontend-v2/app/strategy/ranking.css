@@ -625,3 +625,80 @@ body:has(.ranking) {
     }
   }
 }
+.ranking .categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #e4e7ec;
+}
+.ranking .categories button {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #627086;
+}
+.ranking .categories button[aria-pressed="true"] {
+  color: #192335;
+  font-weight: 600;
+  border-color: #f7931a;
+}
+@media (max-width: 600px) {
+  .ranking .categories {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+  }
+  .ranking form label {
+    font-size: 12px;
+  }
+}
+
+.ranking #list select {
+  width: auto;
+}
+.ranking .comparison-title {
+  scroll-margin-top: 110px;
+  margin: 18px 0;
+}
+@media (max-width: 800px) {
+  .ranking #list .flex {
+    gap: 8px;
+  }
+}
+.ranking .dimension-score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.ranking .dimension-score span {
+  width: 52px;
+}
+.ranking .dimension-score meter {
+  width: clamp(58px, 10vw, 130px);
+  height: 12px;
+}
+.ranking .dimension-score meter::-webkit-meter-bar {
+  background: #edf0f4;
+  border: none;
+}
+.ranking .dimension-score meter::-webkit-meter-optimum-value {
+  background: #f7931a;
+  border-radius: 6px;
+}
+.ranking .dimension-score meter::-moz-meter-bar {
+  background: #f7931a;
+}
+
+.ranking input.holding-years {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.ranking input.holding-years::-webkit-inner-spin-button,
+.ranking input.holding-years::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
