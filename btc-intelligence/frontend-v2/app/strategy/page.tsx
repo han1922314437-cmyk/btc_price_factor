@@ -336,7 +336,7 @@ function Results({ result, stale }) {
               <span className="idname">
                 {r.g13 ? (
                   <>
-                    {r.name.replace(r.id + " ", "")}{" "}
+                    {r.name.replace(r.id + " ", "")}{r.g15 ? " · 历史验证中 " : " "}
                     <span className="strategy-code">{r.id}</span>
                   </>
                 ) : (

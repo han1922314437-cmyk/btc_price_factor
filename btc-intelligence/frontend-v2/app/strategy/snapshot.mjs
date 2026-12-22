@@ -14,6 +14,16 @@ export function freeze(input, today, weekly = new Map()) {
   );
   const source = prices.filter((x) => x[0] < today);
   const prepared = full ? prepare([source, b, r], defaults) : [];
+  function average(j, days) {
+    if (j < days - 1) return null;
+    let sum = 0;
+    for (let i = j - days + 1; i <= j; i++) {
+      const close = r.data[i]?.[0];
+      if (!(close > 0)) return null;
+      sum += close;
+    }
+    return sum / days;
+  }
   const rows = source.map(([d, p, impact, dd, vol, trend, cross], i) => {
     if (
       !(
@@ -49,6 +59,8 @@ export function freeze(input, today, weekly = new Map()) {
       confirm: events.has(j),
       rp: costs.get(d),
       ma: v?.[11],
+      ma50: v ? average(j, 50) : null,
+      ma100: v ? average(j, 100) : null,
       weekly: weekly.get(d),
       ready: hits != null && v?.[13] != null && costs.get(d) > 0 && v?.[2] > 0,
     };

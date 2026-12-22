@@ -4,7 +4,7 @@ export const variants = [
   ["G13-B", "底部＋90 天复苏增强", 90],
   ["G13-C", "底部＋30 天复苏增强", 30],
 ];
-export function g13Order(r, s, x, y, day, ms, prior, old, cash, v) {
+export function g13Factor(r, s, y, day) {
   if (!day) {
     s.cycle = 0;
     s.until = 0;
@@ -20,10 +20,14 @@ export function g13Order(r, s, x, y, day, ms, prior, old, cash, v) {
   if (y.hits >= 2) s.cycle = Math.max(s.cycle, y.hits === 3 ? 0.3 : 0.15);
   if (y.pressure) s.cycle = 0.5;
   if (r.days && y.confirm) s.until = day + r.days;
-  const factor = Math.min(
+  return Math.min(
     1,
     (up ? 0.8 : 0.5) + s.cycle + (day < s.until ? 0.2 : 0),
   );
+}
+
+export function g13Order(r, s, x, y, day, ms, prior, old, cash, v) {
+  const factor = g13Factor(r, s, y, day);
   const changed = s.factor !== factor;
   s.factor = factor;
   if (!ms && !changed) return 0;
@@ -32,7 +36,7 @@ export function g13Order(r, s, x, y, day, ms, prior, old, cash, v) {
     ? target * (cash + v) - v
     : 0;
 }
-export function g13Guide(days, line) {
+export function g13Guide(days, line, coreOnly = false) {
   line("风险预算 B", "取 50% 与 20% ÷ 前日 30 天年化波动率的较小值", "调仓时");
   line(
     "前日收盘高于 200 日均线",
@@ -60,6 +64,7 @@ export function g13Guide(days, line) {
     "清除增强和预警，再处理当日新信号。分位不含当日，至少 365 个有效样本",
     "可重启",
   );
+  if (coreOnly) return;
   line(
     "月初或合计使用比例变化",
     "BTC 目标 = B × 使用比例之和（最高 100%），其余为现金。例：B 为 40%，使用 80% 时目标为 32%",

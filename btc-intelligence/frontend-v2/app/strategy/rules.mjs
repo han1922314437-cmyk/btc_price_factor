@@ -1,3 +1,4 @@
+import { g15Order, g15Guide } from "./g15.mjs";
 import { variants, g13Order, g13Guide } from "./g13.mjs";
 import { defaults, labels } from "./cash.mjs";
 export const rules = [];
@@ -163,6 +164,18 @@ for (const [id, title, days] of variants) {
     "历史验证中",
   );
 }
+for (const capped of [false, true]) {
+  const id = capped ? "G15-G" : "G15-F";
+  add(
+    id,
+    id + (capped ? " 统一风险预算" : " 完整周期增强"),
+    "80% 核心资金，20% 等待底部信号。高估后分档减仓，按估值和时间回补。" +
+      (capped ? "合计目标仓位受风险预算限制。" : ""),
+    "signal",
+    { g13: true, g15: true, days: 90, capped },
+    "历史验证中",
+  );
+}
 for (const r of rules) {
   r.category =
     (r.kind === "signal" && r.id !== "fixed" && !r.g13) ||
@@ -232,7 +245,8 @@ export function explain(r) {
           : swing,
       id === "Q1-50" ? "季调" : "月调",
     );
-  if (r.g13) g13Guide(r.days, line);
+  if (r.g15) g15Guide(r, line);
+  else if (r.g13) g13Guide(r.days, line);
   else if (kind === "signal") {
     line("基础规则", swing, "月初或增量变化");
     line("执行条件", r.summary, r.plan > 1 ? "退出后可重启" : "每阶段一次");
@@ -276,6 +290,7 @@ export function explain(r) {
 // Order amounts are fractions of initial capital. State is private to one window.
 export function decide(r, s, x, y, z, day, month, ms, prior, old, cash, v) {
   const { id, kind } = r;
+  if (r.g15) return g15Order(r, s, x, y, day, ms, prior, old, cash, v);
   if (r.g13) return g13Order(r, s, x, y, day, ms, prior, old, cash, v);
   if (kind === "wait") return x.dd + 1e-12 >= r.depth ? cash : 0;
   if (kind === "dca") return ms && month < r.n ? s.initial / r.n : 0;

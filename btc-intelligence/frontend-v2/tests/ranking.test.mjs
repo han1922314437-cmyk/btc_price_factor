@@ -34,7 +34,7 @@ test("legacy 37 rules, every complete 3y window", () => {
   }
 });
 test("cash, holdings and mixed, five terms, repeatability", () => {
-  assert.equal(new Set(rules.map((x) => x.id)).size, 53);
+  assert.equal(new Set(rules.map((x) => x.id)).size, 55);
   for (const r of rules) assert.ok(explain(r).length);
   for (const [years, weight] of [
     [1, 0],
@@ -315,3 +315,26 @@ test("fractional years resolve to complete calendar months", () => {
     assert.ok(w.start.endsWith("-01") && w.finish.endsWith("-01"));
   }
 });
+
+test("G15 candidate allocation, budget cap, cuts and independent recovery", () => {
+  for (const id of ["G15-F", "G15-G"]) {
+    const rule = by(id);
+    assert.equal(rule.category, "市场机会增强");
+    assert.equal(rule.source, "历史验证中");
+    assert.ok(explain(rule).length >= 8);
+    const state = { band: 0.01 };
+    const step = (day, rank, hits = 0, confirm = false) =>
+      g15Order(rule, state, { vol: 0.5 },
+        { p: 70, ma50: 100, ma100: 90, ma: 80, rank, hits, confirm },
+        day, true, 1, 0, 1, 0);
+    eq(step(0, 30, 2), 0.308);
+    eq(step(1, 30, 2, true), rule.capped ? 0.4 : 0.472);
+    eq(step(2, 81), 0.204);
+    eq(step(3, 81), 0.136);
+    eq(step(4, 81), 0.068);
+    eq(step(5, 50), 0.17);
+    eq(step(92, 55), 0.156);
+    eq(step(94, 55), 0.208);
+  }
+});
+import { g15Order } from "../app/strategy/g15.mjs";
