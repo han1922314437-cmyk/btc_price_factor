@@ -288,13 +288,14 @@ body:has(.ranking) {
     width: 100%;
     color: #202c40;
     transition:
-      box-shadow 0.2s,
-      border-color 0.2s;
+      transform 200ms ease,
+      box-shadow 200ms ease,
+      border-color 200ms ease;
   }
   button.rank:hover,
   button.rank:focus-visible {
     box-shadow: 0 5px 18px #2434500e;
-    border-color: #efa241;
+    border-color: #fed7aa;
     outline: none;
   }
   .rank.head {
@@ -314,6 +315,14 @@ body:has(.ranking) {
     font-size: 16px;
     font-weight: 650;
     display: block;
+  }
+  .rank .strategy-code {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #687487;
+    white-space: nowrap;
   }
   .rank small {
     display: block;
@@ -346,7 +355,7 @@ body:has(.ranking) {
   .rank.first {
     border-color: #efc990;
     background: linear-gradient(95deg, #fffbf3, #fff 49%);
-    box-shadow: inset 3px 0 #f79b22;
+    position: relative;
   }
   .first .num,
   .first .mark {
@@ -356,7 +365,8 @@ body:has(.ranking) {
     background: #ef9417;
   }
   .rank .more {
-    font-size: 13px;
+    justify-self: end;
+    transition: color 200ms ease;
     color: #546b8b;
   }
   .rank:hover .more {
@@ -866,4 +876,32 @@ body:has(.ranking) {
 }
 @media (prefers-reduced-motion: reduce) {
   .ranking #sortbar .drawdown-filter { --dd-motion: 0s ease; }
+}
+
+.ranking .leader-light {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  pointer-events: none;
+}
+.ranking .leader-light rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  animation: rank-light 8s linear infinite;
+}
+.ranking .leader-light rect:nth-child(2) { animation-delay: -0.45s; }
+.ranking .leader-light rect:nth-child(3) { animation-delay: -0.75s; }
+@keyframes rank-light {
+  to { stroke-dashoffset: -100; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ranking button.rank:hover { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ranking .leader-light { display: none; }
 }

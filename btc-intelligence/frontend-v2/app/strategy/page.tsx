@@ -1,5 +1,13 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import {
+  current,
+  fingerprint,
+  readSetting,
+  saveSetting,
+  snapshot,
+  ttl,
+} from "./rankingCache";
 import { holdingMonths } from "./term.mjs";
 import { useLive } from "../Live";
 import { loadRanking } from "./loadRanking";
@@ -30,21 +38,68 @@ function Assets({ busy, run, dirty }) {
         ? "等待 BTC 估值价格"
         : "";
   const pnl = price !== "" && q ? +btc * (q.value - Number(price)) : null;
+  const form = useRef<HTMLFormElement>(null);
+  const [ready, init] = useState(false);
+  const started = useRef(false);
+  const previous = useRef("");
+  useEffect(() => {
+    const values = readSetting("assets");
+    if (
+      Array.isArray(values) &&
+      values.length === 5 &&
+      values.every((x) => typeof x === "string")
+    ) {
+      c(values[0]);
+      b(values[1]);
+      p(values[2]);
+      setApr(values[3]);
+      y(values[4]);
+    }
+    init(true);
+  }, []);
+  const params = JSON.stringify([cash, btc, price, apr, years]);
+  const valid =
+    ready && cash !== "" && !!months && !warning && apr !== "" && btc !== "";
+  function submit(manual: boolean) {
+    if (!valid || !form.current?.checkValidity()) return;
+    previous.current = params;
+    started.current = true;
+    saveSetting("started", true);
+    run(
+      { capital: total, weight: w, years: +years, apr: +apr / 100, quote: q },
+      params,
+      manual,
+    );
+  }
+  useEffect(() => {
+    if (!ready) return;
+    saveSetting("assets", [cash, btc, price, apr, years]);
+    if (
+      !valid ||
+      (!started.current && !readSetting("started")) ||
+      previous.current === params
+    )
+      return;
+    const timer = setTimeout(
+      () => {
+        if (previous.current !== params) submit(false);
+      },
+      started.current ? 700 : 0,
+    );
+    return () => clearTimeout(timer);
+  }, [params, ready, valid]);
   return (
     <section aria-label="我的资产">
       <form
+        ref={form}
         className="flex"
-        onChange={dirty}
+        onChange={() => {
+          previous.current = "";
+          dirty();
+        }}
         onSubmit={(e) => {
           e.preventDefault();
-          if (cash !== "" && months && !warning)
-            run({
-              capital: total,
-              weight: w,
-              years: +years,
-              apr: +apr / 100,
-              quote: q,
-            });
+          submit(true);
         }}
       >
         <label>
@@ -142,13 +197,25 @@ function Assets({ busy, run, dirty }) {
   );
 }
 function Results({ result, stale }) {
-  const [category, setCategory] = useState("全部策略");
+  const [prefs] = useState(() => readSetting("prefs", true));
+  const [category, setCategory] = useState(
+    categories.includes(prefs?.category) ? prefs.category : "全部策略",
+  );
   const [expanded, setExpanded] = useState(false);
-  const [limit, setLimit] = useState("30"),
-    [custom, setCustom] = useState("25"),
-    [sort, order] = useState(0),
+  const [limit, setLimit] = useState(
+      ["10", "20", "30", "40", "50", "100", "custom"].includes(prefs?.limit)
+        ? prefs.limit
+        : "30",
+    ),
+    [custom, setCustom] = useState(
+      typeof prefs?.custom === "string" ? prefs.custom : "25",
+    ),
+    [sort, order] = useState([0, 1, 2].includes(prefs?.sort) ? prefs.sort : 0),
     [modal, open] = useState<any>(),
     [selected, select] = useState(null);
+  useEffect(() => {
+    saveSetting("prefs", { category, limit, custom, sort }, true);
+  }, [category, limit, custom, sort]);
   const { all } = result;
   const pool = all.filter(
     (x) => category === "全部策略" || x.category === category,
@@ -164,12 +231,7 @@ function Results({ result, stale }) {
   const rows = filtered
     .slice()
     .sort(
-      (a, b) =>
-        [
-          a.place - b.place,
-          b.growth - a.growth,
-          a.dd - b.dd,
-        ][sort],
+      (a, b) => [a.place - b.place, b.growth - a.growth, a.dd - b.dd][sort],
     );
   const unranked = pool.filter((x) => !x.place);
   return (
@@ -266,18 +328,20 @@ function Results({ result, stale }) {
         {(expanded ? rows : rows.slice(0, 3)).map((r) => (
           <button
             key={r.id}
-            className={"rank " + (r === best ? "first" : "")}
+            className={"rank " + (r.place === 1 ? "first" : "")}
             onClick={() => open(r)}
           >
             <span className="num">{String(r.place).padStart(2, "0")}</span>
             <span className="info">
               <span className="idname">
-                {r.name}
-                {r.g13
-                  ? " · 历史验证中"
-                  : r.source === "新增实验"
-                    ? " · 实验"
-                    : ""}
+                {r.g13 ? (
+                  <>
+                    {r.name.replace(r.id + " ", "")}{" "}
+                    <span className="strategy-code">{r.id}</span>
+                  </>
+                ) : (
+                  r.name + (r.source === "新增实验" ? " · 实验" : "")
+                )}
               </span>
               <small>{r.summary}</small>
             </span>
@@ -300,7 +364,46 @@ function Results({ result, stale }) {
                 <u style={{ width: r.score + "%" }} />
               </span>
             </span>
-            <span className="more">详情</span>
+            <span className="more">
+              <span className="sr-only">查看详情</span>
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="none"
+              >
+                <path
+                  d="M6.75 3.75 12 9l-5.25 5.25"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            {r.place === 1 && (
+              <svg className="leader-light" aria-hidden="true" fill="none">
+                <rect
+                  pathLength="100"
+                  rx="12"
+                  stroke="#F9CA78"
+                  strokeDasharray="15 85"
+                />
+                <rect
+                  pathLength="100"
+                  rx="12"
+                  stroke="#F5A329"
+                  strokeDasharray="8 92"
+                />
+                <rect
+                  pathLength="100"
+                  rx="12"
+                  stroke="#FFEAC2"
+                  strokeDasharray="3 97"
+                />
+              </svg>
+            )}
           </button>
         ))}
       </div>
@@ -366,26 +469,73 @@ export default function Strategy() {
     [stale, mark] = useState(false);
   const task = useRef<Worker | null>(null),
     abort = useRef<AbortController | null>(null);
-  useEffect(
-    () => () => {
-      task.current?.terminate();
-      abort.current?.abort();
-    },
-    [],
-  );
-  async function run(config) {
+  const expiry = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function stop() {
+    abort.current?.abort();
+    task.current?.terminate();
+    if (expiry.current) clearTimeout(expiry.current);
+  }
+  useEffect(() => stop, []);
+  async function run(config, params, manual) {
+    stop();
     work(true);
     mark(false);
     say("正在检查 BTC 价格");
     const controller = (abort.current = new AbortController());
+    const signal = controller.signal;
+    const schedule = (saved: number) => {
+      expiry.current = setTimeout(
+        () => run(config, params, false),
+        Math.max(0, saved + ttl - Date.now()),
+      );
+    };
+    let restored = false;
     try {
-      const input = await loadRanking(say, controller.signal);
-      controller.signal.throwIfAborted();
+      const cached = manual ? null : await snapshot();
+      signal.throwIfAborted();
+      if (current(cached, params)) {
+        restored = true;
+        set(cached.result);
+        work(false);
+        say("已恢复上次回测，正在核对数据…");
+      }
+      const input = await loadRanking((message) => {
+        if (!signal.aborted && !restored) say(message);
+      }, signal);
+      signal.throwIfAborted();
+      const digest = await fingerprint(input).catch(() => null);
+      signal.throwIfAborted();
+      if (
+        restored &&
+        digest &&
+        digest === cached.digest &&
+        current(cached, params)
+      ) {
+        schedule(cached.saved);
+        say(
+          "已恢复上次回测 · 数据截至 " +
+            cached.result.dates.at(-1) +
+            (config.weight ? " · 保留上次 BTC 估值，重新运行可更新" : ""),
+        );
+        return;
+      }
+      if (restored && cached.result.dates.at(-1) > input.prices.at(-1)?.[0]) {
+        schedule(cached.saved);
+        say(
+          "新读取的日线较旧，保留上次回测 · 数据截至 " +
+            cached.result.dates.at(-1),
+        );
+        return;
+      }
+      work(true);
       say("正在对齐日线和市场信号");
       const data: any = await new Promise((resolve, reject) => {
         const worker = (task.current = new Worker(
           new URL("./ranking.worker.ts", import.meta.url),
         ));
+        signal.addEventListener("abort", () => reject(signal.reason), {
+          once: true,
+        });
         worker.onmessage = ({ data }) =>
           data.progress
             ? say(data.progress)
@@ -395,6 +545,7 @@ export default function Strategy() {
         worker.onerror = (e) => reject(Error(e.message || "回测线程启动失败"));
         worker.postMessage({ input, ...config });
       });
+      signal.throwIfAborted();
       const warnings = [...input.warnings];
       if (data.missing) warnings.push(data.missing + " 天联合信号不完整");
       if (input.prices.at(-1)[0] > data.dates.at(-1))
@@ -404,26 +555,46 @@ export default function Strategy() {
           "复苏更新 " + new Date(input.recovery.updated).toLocaleString(),
         );
       if (data.partial) warnings.push(data.partial + " 天部分读数缺失");
-      set({
+      const next = {
         ...data,
         ...config,
         mode: input.mode,
         checked: input.checked,
         warnings,
         key: Date.now(),
-      });
+      };
+      set(next);
+      schedule(next.key);
       say("");
+      if (digest)
+        void snapshot({ params, digest, saved: next.key, result: next });
     } catch (e) {
-      say("本次未完成 · " + String(e));
+      if (signal.aborted) return;
+      say(
+        restored
+          ? "无法核对最新数据，当前显示上次回测"
+          : "本次未完成 · " + String(e),
+      );
       mark(true);
     } finally {
-      task.current?.terminate();
-      work(false);
+      if (!signal.aborted) {
+        task.current?.terminate();
+        work(false);
+      }
     }
   }
   return (
     <main className="ranking">
-      <Assets busy={busy} run={run} dirty={() => mark(true)} />
+      <Assets
+        busy={busy}
+        run={run}
+        dirty={() => {
+          stop();
+          work(false);
+          say("");
+          mark(true);
+        }}
+      />
       <p role="status">{msg}</p>
       {result && (
         <Results key={result.key} result={result} stale={stale || busy} />
