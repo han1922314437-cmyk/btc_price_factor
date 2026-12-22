@@ -369,18 +369,19 @@ body:has(.ranking) {
     flex-wrap: wrap;
     margin-bottom: 20px;
   }
-  #sortbar button {
+  #sortbar > button {
     padding: 6px 14px;
     color: #627086;
     background: transparent;
     border: none;
     font-size: 13px;
   }
-  #sortbar button.active {
+  #sortbar > button.active {
     background: #202d42;
     color: white;
   }
-  #sortbar small {
+  #sortbar .risk-filter {
+    justify-content: flex-end;
     margin-left: auto;
   }
   .rank label {
@@ -429,11 +430,7 @@ body:has(.ranking) {
     .rank strong {
       font-size: 16px;
     }
-    #sortbar small {
-      margin: 7px 0 0;
-      width: 100%;
-    }
-    #sortbar button {
+    #sortbar > button {
       padding: 6px 10px;
     }
   }
@@ -550,7 +547,7 @@ body:has(.ranking) {
     form button {
       width: 100%;
     }
-    #list .flex {
+    #sortbar .risk-filter {
       gap: 6px;
     }
     .hero .stats {
@@ -656,15 +653,12 @@ body:has(.ranking) {
   }
 }
 
-.ranking #list select {
-  width: auto;
-}
 .ranking .comparison-title {
   scroll-margin-top: 110px;
   margin: 18px 0;
 }
 @media (max-width: 800px) {
-  .ranking #list .flex {
+  .ranking #sortbar .risk-filter {
     gap: 8px;
   }
 }
@@ -701,4 +695,175 @@ body:has(.ranking) {
 .ranking input.holding-years::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+.ranking .strategy-category {
+  position: relative;
+}
+.ranking .strategy-category [role="tooltip"] {
+  left: 0;
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: min(280px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 8%);
+  color: #243045;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  visibility: hidden;
+}
+.ranking .strategy-category [data-below="true"] {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+.ranking .strategy-category [data-mode] {
+  display: block;
+  visibility: visible;
+}
+.ranking .strategy-category [data-mode="hover"] {
+  transition: visibility 0s 300ms;
+}
+
+.ranking #sortbar .drawdown-filter {
+  position: relative;
+  --dd-orange: #ea7800;
+  --dd-motion: 150ms ease;
+}
+.ranking #sortbar .dd-trigger,
+.ranking #sortbar .dd-menu button {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  white-space: nowrap;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  transition:
+    background-color var(--dd-motion),
+    color var(--dd-motion),
+    border-color var(--dd-motion),
+    box-shadow var(--dd-motion);
+}
+.ranking #sortbar .dd-trigger {
+  gap: 12px;
+  min-width: 192px;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+}
+.ranking #sortbar .dd-line {
+  width: 1px;
+  height: 16px;
+  background: #fed7aa;
+  transition: background-color var(--dd-motion);
+}
+.ranking #sortbar .dd-trigger b {
+  min-width: 49px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ranking #sortbar .dd-trigger :is(b, svg) {
+  color: var(--dd-orange);
+  transition:
+    transform var(--dd-motion),
+    color var(--dd-motion);
+}
+.ranking #sortbar .dd-trigger[data-active="false"] {
+  --dd-orange: #64748b;
+  background: #f8fafc;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+.ranking #sortbar .dd-trigger[data-active="false"] .dd-line {
+  background: #e2e8f0;
+}
+.ranking #sortbar .dd-trigger:hover {
+  border-color: #f7931a;
+}
+.ranking #sortbar .dd-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.ranking #sortbar .drawdown-filter button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #fed7aa80;
+}
+.ranking #sortbar .dd-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 100%;
+  padding: 6px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgb(15 23 42 / 3%), 0 10px 28px rgb(15 23 42 / 8%);
+  transform: translateY(-4px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform var(--dd-motion),
+    opacity var(--dd-motion),
+    visibility var(--dd-motion);
+}
+.ranking #sortbar .dd-menu[aria-hidden="false"] {
+  transform: translateY(0);
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.ranking #sortbar .dd-menu button {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 12px;
+  color: #334155;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.ranking #sortbar .dd-menu button:hover {
+  background: #f8fafc;
+}
+.ranking #sortbar .dd-menu button[aria-selected="true"] {
+  background: #fff7ed;
+  color: #bf5b00;
+  font-weight: 600;
+}
+
+.ranking #sortbar .dd-trigger[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px rgb(247 147 26 / 9%);
+}
+.ranking #sortbar .dd-menu button:last-child {
+  position: relative;
+  margin-top: 9px;
+}
+.ranking #sortbar .dd-menu button:last-child::before {
+  content: "";
+  position: absolute;
+  inset: -5px 10px auto;
+  height: 1px;
+  background: #edf0f4;
+}
+.ranking #sortbar .dd-menu button[aria-selected="true"] svg {
+  color: var(--dd-orange);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ranking #sortbar .drawdown-filter { --dd-motion: 0s ease; }
 }

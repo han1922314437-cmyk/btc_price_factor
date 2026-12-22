@@ -5,6 +5,8 @@ import { useLive } from "../Live";
 import { loadRanking } from "./loadRanking";
 import { usd, pct, num, shade } from "./format";
 import { categories, eligible } from "./selection.mjs";
+import DrawdownFilter from "./DrawdownFilter";
+import CategoryButton from "./CategoryButton";
 import Equity from "./Equity";
 import Details from "./Details";
 import "./ranking.css";
@@ -167,7 +169,6 @@ function Results({ result, stale }) {
           a.place - b.place,
           b.growth - a.growth,
           a.dd - b.dd,
-          b.sharpe - a.sharpe,
         ][sort],
     );
   const unranked = pool.filter((x) => !x.place);
@@ -183,24 +184,45 @@ function Results({ result, stale }) {
           策略排名 · {rows.length} / {all.length}
         </h2>
         <div className="flex">
-          可接受最大回撤{" "}
-          <select
-            aria-label="最大回撤"
+          <button onClick={() => open("score")}>评分说明</button>
+        </div>
+      </div>
+      <div className="categories" role="group" aria-label="策略分类">
+        {["全部策略", ...categories].map((name) => (
+          <CategoryButton
+            key={name}
+            name={name}
+            selected={name === category}
+            onSelect={() => {
+              setCategory(name);
+              select(null);
+              setExpanded(false);
+            }}
+          />
+        ))}
+      </div>
+      <div id="sortbar">
+        {["综合评分", "年化收益", "回撤最小"].map((s, i) => (
+          <button
+            key={s}
+            className={i === sort ? "active" : ""}
+            onClick={() => {
+              order(i);
+              setExpanded(false);
+            }}
+          >
+            {s}
+          </button>
+        ))}
+        <div className="flex risk-filter">
+          <DrawdownFilter
             value={limit}
-            onChange={(e) => {
-              setLimit(e.target.value);
+            onChange={(next) => {
+              setLimit(next);
               setExpanded(false);
               select(null);
             }}
-          >
-            <option value="100">不限</option>
-            {[10, 20, 30, 40, 50].map((n) => (
-              <option key={n} value={n}>
-                ≤ {n}%
-              </option>
-            ))}
-            <option value="custom">自定义</option>
-          </select>
+          />
           {limit === "custom" && (
             <div>
               <input
@@ -220,40 +242,9 @@ function Results({ result, stale }) {
               %
             </div>
           )}
-          <button onClick={() => open("score")}>评分说明</button>
         </div>
       </div>
       {!valid && <p>请输入 0 至 100 之间的百分比。</p>}
-      <div className="categories" role="group" aria-label="策略分类">
-        {["全部策略", ...categories].map((name) => (
-          <button
-            type="button"
-            key={name}
-            aria-pressed={name === category}
-            onClick={() => {
-              setCategory(name);
-              select(null);
-              setExpanded(false);
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <div id="sortbar">
-        {["综合评分", "年化收益", "回撤最小", "夏普比率"].map((s, i) => (
-          <button
-            key={s}
-            className={i === sort ? "active" : ""}
-            onClick={() => {
-              order(i);
-              setExpanded(false);
-            }}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
       {!best ? (
         <section>没有符合条件的策略，请放宽最大回撤筛选或检查数据。</section>
       ) : (
