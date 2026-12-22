@@ -49,8 +49,9 @@ export default function Equity({ result, main, index, choose }) {
       });
   }, [result, main, index, w]);
   const active = curves.filter((r) => !hidden.includes(r.id));
+  const lastDay = Math.max(...curves.map((c) => c.data.nav.length)) - 1;
   const pos =
-    hover != null && hover >= 0 && hover <= w.b - w.a
+    hover != null && hover >= 0 && hover <= lastDay
       ? hover
       : w.b - w.a - Number(view === "allocation" || view === "cost");
   const empty = active.every((r) => r.data[view].every((x) => x == null));
@@ -67,15 +68,19 @@ export default function Equity({ result, main, index, choose }) {
       xAxis: {
         type: "category",
         boundaryGap: false,
-        data: result.dates.slice(w.a, w.b + 1),
+        data: result.dates.slice(w.a, w.a + lastDay + 1),
         axisTick: { show: false },
         axisLabel: { hideOverlap: true },
       },
       yAxis: {
         type: "value",
         scale: true,
-        min: ({min}: {min:number}) => Math.max(view==="gain" || view==="drawdown" ? -1 : 0, min - Math.abs(min)*0.03),
-        max: view==="allocation"?1:view==="drawdown"?0:undefined,
+        min: ({ min }: { min: number }) =>
+          Math.max(
+            view === "gain" || view === "drawdown" ? -1 : 0,
+            min - Math.abs(min) * 0.03,
+          ),
+        max: view === "allocation" ? 1 : view === "drawdown" ? 0 : undefined,
         position: "right",
         axisLabel: {
           formatter: (x: number) =>
@@ -138,6 +143,13 @@ export default function Equity({ result, main, index, choose }) {
   }, [result, main, index, hidden, view]);
   return (
     <section>
+      {!!result.target && (
+        <p>
+          {w.hit ? "达标退出" : "到期未达标"} · 持有 {w.b - w.a} 天 · 净盈亏{" "}
+          {usd((w.end - 1) * result.capital)}
+          。各策略按同一目标独立结束，曲线止于各自退出日。
+        </p>
+      )}
       <div className="row">
         <div className="categories" role="group" aria-label="回测指标">
           {(Object.keys(views) as (keyof typeof views)[]).map((k) => (

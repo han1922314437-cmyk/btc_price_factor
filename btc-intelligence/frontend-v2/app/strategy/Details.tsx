@@ -93,6 +93,13 @@ export default function Details({ result, r, index, choose, close, compare }) {
   const history = r?.windows.map((x) => [
     x.start,
     x.finish,
+    ...(result.target
+      ? [
+          x.hit ? "达标" : "到期未达标",
+          x.b - x.a,
+          usd((x.end - 1) * result.capital),
+        ]
+      : []),
     usd(x.end * result.capital),
     pct(x.growth),
     pct(-x.dd),
@@ -104,6 +111,7 @@ export default function Details({ result, r, index, choose, close, compare }) {
   const heads = [
     "起点",
     "期末",
+    ...(result.target ? ["退出原因", "持有天数", "净盈亏"] : []),
     "净值",
     "年化",
     "回撤",
@@ -125,6 +133,11 @@ export default function Details({ result, r, index, choose, close, compare }) {
           <h2>{r?.name || "评分说明"}</h2>
           <button onClick={close}>关闭</button>
         </div>
+        {!!result.target && !r && (
+          <p>
+            目标模式按达成率降序排列，同率依次比较达标中位天数、最深回撤、综合分。各策略独立退出，八维评分仅供参考。短期年化可能显著放大收益。
+          </p>
+        )}
         {!r ? (
           <Method result={result} />
         ) : (
@@ -133,7 +146,12 @@ export default function Details({ result, r, index, choose, close, compare }) {
               <small>
                 {r.source} ·{" "}
                 {r.place
-                  ? "总榜 #" + r.place + " · " + r.score.toFixed(1) + " 分"
+                  ? "总榜 #" +
+                    r.place +
+                    " · " +
+                    (result.target
+                      ? "目标达成率 " + pct(r.rate)
+                      : r.score.toFixed(1) + " 分")
                   : "数据不足，暂不参与排名"}
               </small>
               {w && (
@@ -143,6 +161,25 @@ export default function Details({ result, r, index, choose, close, compare }) {
               )}
             </div>
             <p>{r.summary}</p>
+            {w && !!result.target && (
+              <>
+                <h3>目标净值 {usd(result.capital * (1 + result.target))}</h3>
+                <p>
+                  {r.hits} / {r.windows.length} 个窗口达标 · 用时中位数{" "}
+                  {r.typical ?? "—"} 天 · 最快 {r.fastest ?? "—"} 天
+                </p>
+                <p>
+                  达标前最深回撤 {r.hitDD == null ? "—" : pct(-r.hitDD)} ·
+                  未达标平均收益 {pct(r.missReturn)} · 本金亏损窗口占比{" "}
+                  {pct(r.lossRate)}
+                </p>
+                <p>
+                  所选窗口 {w.start} 至 {w.finish} · {w.b - w.a} 天 ·{" "}
+                  {w.hit ? "达标退出" : "到期未达标"} · 净盈亏{" "}
+                  {usd((w.end - 1) * result.capital)}
+                </p>
+              </>
+            )}
             {w && (
               <>
                 <h3>执行条件与历史弱点</h3>
@@ -181,7 +218,9 @@ export default function Details({ result, r, index, choose, close, compare }) {
                 单日达标使用复苏八项中至少五项，正式确认直接使用复苏页事件。近
                 180 日曾 MVRV &lt; 1 或近 90 日曾相对 90 日高点回撤 ≥
                 20%，对应模型连续 7 日达标，在第 7 日确认。同一模型间隔超过 30
-                天且需重新满足前提。缺项不推定触发。每个窗口独立开始。{!r.g15 && "实验室按底部、复苏、高估、跌破顺序每日最多推进一步。"}
+                天且需重新满足前提。缺项不推定触发。每个窗口独立开始。
+                {!r.g15 &&
+                  "实验室按底部、复苏、高估、跌破顺序每日最多推进一步。"}
               </p>
             )}
             <p>

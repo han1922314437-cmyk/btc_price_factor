@@ -1,6 +1,6 @@
 import { holdingMonths } from "./term.mjs";
 import { rules, decide } from "./rules.mjs";
-import { rank, summarize } from "./score.mjs";
+import { rank, summarize, median } from "./score.mjs";
 export function replay(
   rows,
   r,
@@ -53,10 +53,13 @@ export function replay(
     down = 0,
     cycle = 0,
     closed = 0;
-  const log = [],
-    days = b - a,
+  let hit = false;
+  const daysLimit = b - a,
     path =
-      multiplier === 1 && band === 0.01 ? new Float64Array(days + 1) : null;
+      multiplier === 1 && band === 0.01 ? new Float64Array(daysLimit + 1) : null;
+  const log = [];
+  const feeFor = (amount, impact) =>
+    amount * (0.001 + impact * Math.sqrt(amount * capital)) * multiplier;
   for (let i = a; i <= b; i++) {
     const x = rows[i],
       y = rows[i - 1],
@@ -71,6 +74,11 @@ export function replay(
     const old = units * (i === a ? x.p : y.p),
       prior = old + cash,
       v = units * x.p;
+    // Compare the net liquidation value before any discretionary trade.
+    if (r.target && i > a && cash + v - feeFor(v, x.impact) >= 1 + r.target) {
+      hit = true;
+      b = i;
+    }
     if (i === b) {
       holding = units ? basis / units : null;
       left = cash * capital;
@@ -94,10 +102,7 @@ export function replay(
             v,
           );
     const q = Math.min(cash, Math.max(-v, raw));
-    const fee =
-      Math.abs(q) *
-      (0.001 + x.impact * Math.sqrt(Math.abs(q) * capital)) *
-      multiplier;
+    const fee = feeFor(Math.abs(q), x.impact);
     if (!Number.isFinite(fee) || (q && fee >= Math.abs(q)))
       throw Error("成交冲击超出模型可用范围，请检查资产规模");
     fees += fee;
@@ -149,7 +154,7 @@ export function replay(
           w: (units * x.p) / nav,
           reason:
             i === b
-              ? "期末清仓"
+              ? (hit ? "目标达成清仓" : "期末清仓")
               : i === a
                 ? "起始配置"
                 : q > 0
@@ -175,13 +180,15 @@ export function replay(
     down += Math.min(0, ret) ** 2;
     last = nav;
   }
+  const days = b - a;
   const growth = last ** (365 / days) - 1;
   return {
     start: rows[a].d,
     finish: rows[b].d,
     a,
     b,
-    path,
+    hit,
+    path: path && hit ? path.slice(0, days + 1) : path,
     log,
     dd,
     loss,
@@ -221,7 +228,10 @@ export function evaluate(
   years,
   progress = (_msg) => {},
   apr = 0,
+  target = 0,
 ) {
+  if (!Number.isFinite(target) || target < 0 || (target && 1 + target === 1))
+    throw Error("盈利目标无效");
   if (!Number.isFinite(apr) || apr < 0 || apr > 0.05)
     throw Error("现金年化须在 0% 至 5% 之间");
   const starts = rows.flatMap((x, i) => (i && x.d.endsWith("-01") ? [i] : []));
@@ -230,7 +240,7 @@ export function evaluate(
   const n = starts.length - months;
   if (n <= 0) throw Error("没有完整的历史窗口");
   const all = rules.map((rule, j) => {
-    const r = { ...rule, apr };
+    const r = { ...rule, apr, target };
     progress("正在回测投资策略 " + (j + 1) + " / " + rules.length);
     if (r.kind === "signal" && r.id !== "fixed" && !rows.some((x) => x.ready))
       return { ...r, windows: [] };
@@ -257,9 +267,10 @@ export function evaluate(
     const mid = windows[Math.floor(n / 2)];
     // One-at-a-time changes on the middle window. Never feed these into rank().
     const check = (band) =>
-      replay(rows, r, mid.a, mid.b, capital, weight, 1, band).growth;
+      replay(rows, r, mid.a, starts[Math.floor(n / 2) + months], capital, weight, 1, band).growth;
     return {
       ...summary,
+      ...(target ? goalStats(windows) : {}),
       sensitivity:
         r.kind === "signal" || r.kind === "reb" || r.id === "S12-M20"
           ? [mid.start, check(0.005), mid.growth, check(0.02)]
@@ -268,6 +279,13 @@ export function evaluate(
   });
   progress("正在生成综合评分");
   rank(all);
+  if (target) {
+    // Retain the original eight-factor score only as a secondary reference.
+    all.filter(x => x.windows.length).sort((a,b) =>
+      b.rate - a.rate || (a.typical ?? Infinity) - (b.typical ?? Infinity)
+      || a.dd - b.dd || (b.score ?? -1) - (a.score ?? -1)
+    ).forEach((x,i) => { x.place = i + 1; });
+  }
   return all.sort((a, b) => (a.place ?? Infinity) - (b.place ?? Infinity));
 }
 
@@ -290,5 +308,19 @@ export function initialState(cash, price, band) {
     two: false,
     confirm: false,
     after: false,
+  };
+}
+
+export function goalStats(windows) {
+  const days = windows.filter(w => w.hit).map(w => w.b - w.a);
+  const misses = windows.filter(w => !w.hit);
+  return {
+    hits: days.length,
+    rate: days.length / windows.length,
+    typical: median(days),
+    fastest: days.length ? Math.min(...days) : null,
+    hitDD: days.length ? Math.max(...windows.filter(w => w.hit).map(w => w.dd)) : null,
+    missReturn: misses.length ? misses.reduce((n,w) => n + w.end - 1, 0) / misses.length : null,
+    lossRate: windows.filter(w => w.end < 1).length / windows.length,
   };
 }

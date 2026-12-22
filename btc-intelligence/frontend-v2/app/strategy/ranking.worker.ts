@@ -2,7 +2,7 @@ import { opening } from "./selection.mjs";
 import { weeklyData, PRESSURE_FACTOR } from "../pressure";
 import { freeze } from "./snapshot.mjs";
 import { evaluate } from "./account.mjs";
-self.onmessage = ({ data: { input, capital, weight, years, apr } }) => {
+self.onmessage = ({ data: { input, capital, weight, years, apr, target } }) => {
   try {
     const today = new Date().toISOString().slice(0, 10);
     const weeks = weeklyData(
@@ -24,6 +24,7 @@ self.onmessage = ({ data: { input, capital, weight, years, apr } }) => {
       years,
       (progress: string) => self.postMessage({ progress }),
       apr,
+      target,
     );
     const x = prepared.at(-1);
     self.postMessage({

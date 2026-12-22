@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useId, useEffect, useState, useRef } from "react";
 import {
   current,
   fingerprint,
@@ -18,6 +18,7 @@ import CategoryButton from "./CategoryButton";
 import Equity from "./Equity";
 import Details from "./Details";
 import "./ranking.css";
+import "./configuration.css";
 
 function Assets({ busy, run, dirty }) {
   const { q } = useLive();
@@ -26,6 +27,11 @@ function Assets({ busy, run, dirty }) {
     [price, p] = useState(""),
     [apr, setApr] = useState("3"),
     [years, y] = useState("");
+  const [goal, setGoal] = useState("term");
+  const [targets, setTargets] = useState({ usd: "", pct: "" });
+  const amount = goal === "term" ? "" : targets[goal];
+  const [nativeError, setNativeError] = useState("");
+  const targeting = goal !== "term";
   const months = holdingMonths(+years);
   const value = +btc ? (q ? +btc * q.value : NaN) : 0,
     total = +cash + value,
@@ -46,7 +52,7 @@ function Assets({ busy, run, dirty }) {
     const values = readSetting("assets");
     if (
       Array.isArray(values) &&
-      values.length === 5 &&
+      [5, 7].includes(values.length) &&
       values.every((x) => typeof x === "string")
     ) {
       c(values[0]);
@@ -54,26 +60,53 @@ function Assets({ busy, run, dirty }) {
       p(values[2]);
       setApr(values[3]);
       y(values[4]);
+      setGoal(values[5] ?? "term");
+      const saved = readSetting("goalInputs");
+      setTargets({
+        usd: values[5] === "usd" ? values[6] : (saved?.usd ?? ""),
+        pct: values[5] === "pct" ? values[6] : (saved?.pct ?? ""),
+      });
     }
     init(true);
   }, []);
-  const params = JSON.stringify([cash, btc, price, apr, years]);
+  const target = !targeting ? 0 : +amount / (goal === "usd" ? total : 100);
+  const assets = [cash, btc, price, apr, years, goal, amount];
+  const params = JSON.stringify(assets);
+  useEffect(() => {
+    const invalid =
+      form.current?.querySelector<HTMLInputElement>("input:invalid");
+    setNativeError(invalid?.validationMessage || "");
+  }, [params]);
   const valid =
-    ready && cash !== "" && !!months && !warning && apr !== "" && btc !== "";
+    ready &&
+    (!targeting || (Number.isFinite(target) && 1 + target > 1)) &&
+    cash !== "" &&
+    !!months &&
+    !warning &&
+    apr !== "" &&
+    btc !== "";
   function submit(manual: boolean) {
     if (!valid || !form.current?.checkValidity()) return;
     previous.current = params;
     started.current = true;
     saveSetting("started", true);
     run(
-      { capital: total, weight: w, years: +years, apr: +apr / 100, quote: q },
+      {
+        capital: total,
+        weight: w,
+        years: +years,
+        apr: +apr / 100,
+        quote: q,
+        target,
+      },
       params,
       manual,
     );
   }
   useEffect(() => {
     if (!ready) return;
-    saveSetting("assets", [cash, btc, price, apr, years]);
+    saveSetting("assets", assets);
+    saveSetting("goalInputs", targets);
     if (
       !valid ||
       (!started.current && !readSetting("started")) ||
@@ -88,114 +121,344 @@ function Assets({ busy, run, dirty }) {
     );
     return () => clearTimeout(timer);
   }, [params, ready, valid]);
+  function changed() {
+    previous.current = "";
+    dirty();
+  }
+  function reset() {
+    changed();
+    c("");
+    b("0");
+    p("");
+    setApr("3");
+    y("");
+    setGoal("term");
+    setTargets({ usd: "", pct: "" });
+  }
+  const priced =
+    cash !== "" &&
+    btc !== "" &&
+    +btc >= 0 &&
+    +cash >= 0 &&
+    Number.isFinite(total);
+  const goalName = goal === "usd" ? "目标净盈利" : "目标收益率";
+  const message =
+    cash === "" || +cash < 0
+      ? "请填写非负的可投入现金"
+      : btc === "" || +btc < 0
+        ? "请填写非负的 BTC 持仓"
+        : warning ||
+          (+btc > 0 && +price < 0
+            ? "持仓均价不能为负数"
+            : apr === "" || +apr < 0 || +apr > 5
+              ? "现金年化收益率须在 0% 至 5% 之间"
+              : targeting && !(+amount > 0)
+                ? "请填写大于 0 的" + goalName
+                : !months
+                  ? "请填写有效期限，换算后至少为 1 个月"
+                  : nativeError);
   return (
-    <section aria-label="我的资产">
+    <div className="lab">
+      <div className="labHeader">
+        <h1>策略实验室</h1>
+        <button type="button" onClick={reset}>
+          ↺ 重置
+        </button>
+      </div>
       <form
         ref={form}
-        className="flex"
-        onChange={() => {
-          previous.current = "";
-          dirty();
-        }}
+        aria-label="我的资产"
+        onChange={changed}
         onSubmit={(e) => {
           e.preventDefault();
-          submit(true);
+          if (!busy) submit(true);
         }}
       >
-        <label>
-          可投入现金 · USD
-          <input
-            type="number"
-            value={cash}
-            placeholder="请输入金额"
-            min="0"
-            step="any"
-            required
-            onChange={(e) => c(e.target.value)}
-          />
-        </label>
-        <label>
-          已有持仓 · BTC
-          <input
-            type="number"
-            value={btc}
-            min="0"
-            step="0.00000001"
-            required
-            onChange={(e) => b(e.target.value)}
-          />
-        </label>
-        <label>
-          持仓均价 · USD（选填）
-          <input
-            type="number"
-            value={price}
-            min="0"
-            step="any"
-            placeholder="填写后计算浮盈亏"
-            onChange={(e) => p(e.target.value)}
-          />
-        </label>
-        <label>
-          计划持有期限（年）
-          <input
-            className="holding-years"
-            type="number"
-            min="0"
-            step="any"
-            inputMode="decimal"
-            required
-            placeholder="例如 0.5"
-            value={years}
-            onChange={(e) => y(e.target.value)}
-          />
-        </label>
-        <label>
-          现金年化（%）
-          <input
-            type="number"
-            min="0"
-            max="5"
-            step="0.01"
-            required
-            value={apr}
-            onChange={(e) => setApr(e.target.value)}
-          />
-        </label>
-        <button
-          className="primary"
-          disabled={busy || cash === "" || !months || !!warning}
-        >
-          {busy ? "回测中…" : "运行策略回测"}
-        </button>
+        <div className="block">
+          <h2>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <rect x="2" y="5" width="20" height="16" rx="4" />
+              <path d="M21 11h-6a2 2 0 0 0 0 4h6M4 5l13-3v3" />
+            </svg>
+            资产配置
+          </h2>
+          <div className="fields">
+            <Field
+              label="可投入现金"
+              unit="USD"
+              value={cash}
+              set={c}
+              placeholder="请输入金额"
+            />
+            <Field
+              label="已有持仓"
+              unit="BTC"
+              step="0.00000001"
+              value={btc}
+              set={b}
+            />
+            <Field
+              label="持仓均价"
+              unit="USD"
+              value={price}
+              set={p}
+              disabled={+btc <= 0}
+              required={false}
+              placeholder="选填"
+              tip="每枚 BTC 的平均买入成本，仅用于计算浮动盈亏"
+            />
+            <Field
+              label="现金年化收益率"
+              unit="%"
+              value={apr}
+              set={setApr}
+              max="5"
+              step="0.01"
+              tip="未投入 BTC 的现金预计每年获得的利息比例"
+            />
+          </div>
+          <div className="overview">
+            <div>
+              <small>总资产</small>
+              <div className="btc-metric">{priced ? usd(total) : "—"}</div>
+            </div>
+            <div>
+              <div className="line">
+                <span className="key">BTC {priced ? usd(value) : "—"}</span>
+                <span className="key cashKey">
+                  现金 {priced ? usd(+cash) : "—"}
+                </span>
+              </div>
+              <div className="track">
+                <div
+                  className="bar"
+                  style={{ width: (priced ? w : 0) * 100 + "%" }}
+                />
+              </div>
+              <div className="line">
+                <small>{priced && allocated ? pct(w) : "—"}</small>
+                <small>{priced && allocated ? pct(1 - w) : "—"}</small>
+              </div>
+            </div>
+            <div>
+              <small>浮动盈亏</small>
+              <div
+                className="profit"
+                style={{
+                  color:
+                    +btc <= 0 || pnl == null
+                      ? "#667183"
+                      : pnl >= 0
+                        ? "#07815d"
+                        : "#c34645",
+                }}
+              >
+                {+btc <= 0
+                  ? "暂无持仓"
+                  : price === ""
+                    ? "未填写成本"
+                    : pnl == null
+                      ? "—"
+                      : (pnl > 0 ? "+" : pnl < 0 ? "−" : "") +
+                        usd(Math.abs(pnl))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <hr />
+        <div className="block">
+          <div className="line goal">
+            <h2>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="5" />
+                <path d="M12 12L22 2" />
+              </svg>
+              投资目标
+            </h2>
+            <div className="tabs" role="group" aria-label="投资目标">
+              {Object.entries({
+                term: "持有期限",
+                usd: "目标盈利",
+                pct: "目标收益率",
+              }).map(([id, title]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={goal === id}
+                  onClick={() => {
+                    if (goal !== id) {
+                      changed();
+                      setGoal(id);
+                    }
+                  }}
+                >
+                  {title}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="targets">
+            {targeting && (
+              <Field
+                label={goalName}
+                unit={goal === "usd" ? "USD" : "%"}
+                min="0.01"
+                step="0.01"
+                value={amount}
+                set={(v: string) => setTargets({ ...targets, [goal]: v })}
+                placeholder={goal === "usd" ? "例如 30000" : "例如 30"}
+              />
+            )}
+            <Period
+              years={years}
+              setYears={(v: string) => {
+                if (v !== years) {
+                  changed();
+                  y(v);
+                }
+              }}
+              targeting={targeting}
+            />
+            <button
+              type="submit"
+              className={busy ? "run busy" : "run"}
+              disabled={busy || !valid || !!message}
+              aria-describedby="lab-msg"
+            >
+              {busy ? "正在回测…" : "运行策略回测　→"}
+            </button>
+          </div>
+          <div className="note">
+            <span>
+              {months
+                ? (targeting ? "最长回测 " : "按 ") +
+                  months +
+                  " 个月" +
+                  (targeting ? "，首次达标即结束" : "回测") +
+                  (Math.abs(+years * 12 - months) > 1e-9
+                    ? "（四舍五入到整月）"
+                    : "")
+                : "请输入持有期限"}
+            </span>
+            <span className="message" id="lab-msg" role="status">
+              {message}
+            </span>
+          </div>
+          <details>
+            <summary>回测规则　·　含现金利息，扣除交易费用和冲击成本</summary>
+            <p>
+              以起始总资产为本金，已有持仓按运行时市值占比映射。现金按年化{" "}
+              {pct(+apr / 100)} 逐日计息。
+              {targeting ? (
+                <>
+                  {allocated && target > 0 && (
+                    <>
+                      目标净值 {usd(total * (1 + target))}（净赚{" "}
+                      {usd(total * target)}，收益率 {pct(target)}）。
+                    </>
+                  )}
+                  每日收盘按扣除卖出费用后的净值判断{goalName}
+                  ，首次达标即清仓并结束，否则到期清仓。
+                </>
+              ) : (
+                "按计划持有期限回测，到期清仓，比较各策略表现。"
+              )}
+              仅用于历史回测。
+            </p>
+          </details>
+        </div>
       </form>
-      <p id="assets">
-        {years !== "" && (
-          <small aria-live="polite">
-            {months
-              ? "按 " +
-                months +
-                " 个月回测" +
-                (Math.abs(+years * 12 - months) > 1e-9
-                  ? "（四舍五入到整月）"
-                  : "")
-              : "换算后须至少为 1 个月"}
-            　
-          </small>
-        )}
-        总资产 <b>{cash === "" ? "—" : usd(total)}</b>
-        <span>
-          <em style={{ width: w * 100 + "%" }} />
-        </span>
-        BTC {usd(value)}（{allocated ? pct(w) : "—"}）　现金{" "}
-        {cash === "" ? "—" : usd(+cash)}（{allocated ? pct(1 - w) : "—"}
-        ）　浮动盈亏{" "}
-        <b className={shade(pnl)}>{price === "" ? "暂无成本数据" : usd(pnl)}</b>
-      </p>
-      <b className="down">{warning}</b>
-    </section>
+    </div>
   );
 }
+
+function Field({
+  label,
+  unit,
+  set,
+  tip = "",
+  ...props
+}: {
+  label: string;
+  unit: string;
+  set: (v: string) => void;
+  tip?: string;
+} & React.InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId();
+  return (
+    <div>
+      <div className="label">
+        <label htmlFor={id}>{label}</label>
+        {tip && (
+          <button
+            type="button"
+            className="tip"
+            aria-label={label + "说明"}
+            aria-describedby={id + "-tip"}
+          >
+            ⓘ
+            <span role="tooltip" id={id + "-tip"}>
+              {tip}
+            </span>
+          </button>
+        )}
+      </div>
+      <div className="field">
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          required
+          min="0"
+          step="any"
+          {...props}
+          onChange={(e) => set(e.target.value)}
+        />
+        {unit}
+      </div>
+    </div>
+  );
+}
+
+function Period({ years, setYears, targeting }) {
+  return (
+    <div className="duration">
+      <label htmlFor="lab-years">
+        {targeting ? "最长持有期限" : "计划持有期限"}
+      </label>
+      <div className="period">
+        <div className="quick">
+          {[0.5, 1, 2, 3, 5].map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={+years === n}
+              onClick={() => setYears(String(n))}
+            >
+              {n === 0.5 ? "6个月" : n + "年"}
+            </button>
+          ))}
+        </div>
+        <div className="field">
+          <input
+            id="lab-years"
+            aria-label="自定义期限（年）"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="any"
+            required
+            value={years}
+            onChange={(e) => setYears(e.target.value)}
+          />
+          年
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Results({ result, stale }) {
   const [prefs] = useState(() => readSetting("prefs", true));
   const [category, setCategory] = useState(
@@ -216,7 +479,7 @@ function Results({ result, stale }) {
   useEffect(() => {
     saveSetting("prefs", { category, limit, custom, sort }, true);
   }, [category, limit, custom, sort]);
-  const { all } = result;
+  const { all, target } = result;
   const pool = all.filter(
     (x) => category === "全部策略" || x.category === category,
   );
@@ -231,7 +494,15 @@ function Results({ result, stale }) {
   const rows = filtered
     .slice()
     .sort(
-      (a, b) => [a.place - b.place, b.growth - a.growth, a.dd - b.dd][sort],
+      (a, b) =>
+        [
+          a.place - b.place,
+          target
+            ? (a.typical ?? Infinity) - (b.typical ?? Infinity) ||
+              a.place - b.place
+            : b.growth - a.growth,
+          a.dd - b.dd,
+        ][sort],
     );
   const unranked = pool.filter((x) => !x.place);
   return (
@@ -264,7 +535,10 @@ function Results({ result, stale }) {
         ))}
       </div>
       <div id="sortbar">
-        {["综合评分", "年化收益", "回撤最小"].map((s, i) => (
+        {(target
+          ? ["达成率", "达标最快", "回撤最小"]
+          : ["综合评分", "年化收益", "回撤最小"]
+        ).map((s, i) => (
           <button
             key={s}
             className={i === sort ? "active" : ""}
@@ -314,10 +588,10 @@ function Results({ result, stale }) {
           {[
             "总榜",
             "策略与执行规则",
-            "年化收益中位数",
+            target ? "目标达成率" : "年化收益中位数",
             "最深回撤",
-            "夏普中位数",
-            "综合评分 / 100",
+            target ? "达标中位天数" : "夏普中位数",
+            target ? "本金亏损比例" : "综合评分 / 100",
             "",
           ].map((k) => (
             <span key={k}>{k}</span>
@@ -336,7 +610,8 @@ function Results({ result, stale }) {
               <span className="idname">
                 {r.g13 ? (
                   <>
-                    {r.name.replace(r.id + " ", "")}{r.g15 ? " · 历史验证中 " : " "}
+                    {r.name.replace(r.id + " ", "")}
+                    {r.g15 ? " · 历史验证中 " : " "}
                     <span className="strategy-code">{r.id}</span>
                   </>
                 ) : (
@@ -346,24 +621,49 @@ function Results({ result, stale }) {
               <small>{r.summary}</small>
             </span>
             <span>
-              <label>年化中位数</label>
-              <strong className={shade(r.growth)}>{pct(r.growth)}</strong>
+              {target ? (
+                <>
+                  <label>达成率</label>
+                  <strong>{pct(r.rate)}</strong>
+                </>
+              ) : (
+                <>
+                  <label>年化中位数</label>
+                  <strong className={shade(r.growth)}>{pct(r.growth)}</strong>
+                </>
+              )}
             </span>
             <span>
               <label>最深回撤</label>
               <strong className="down">{pct(-r.dd)}</strong>
             </span>
             <span>
-              <label>夏普中位数</label>
-              <strong>{num(r.sharpe)}</strong>
+              {target ? (
+                <>
+                  <label>达标中位天数</label>
+                  <strong>{r.typical ?? "—"}</strong>
+                </>
+              ) : (
+                <>
+                  <label>夏普中位数</label>
+                  <strong>{num(r.sharpe)}</strong>
+                </>
+              )}
             </span>
-            <span className="points">
-              <label>综合评分</label>
-              <b className="mark">{r.score.toFixed(1)}</b>
-              <span className="meter">
-                <u style={{ width: r.score + "%" }} />
+            {target ? (
+              <span>
+                <label>本金亏损比例</label>
+                <strong>{pct(r.lossRate)}</strong>
               </span>
-            </span>
+            ) : (
+              <span className="points">
+                <label>综合评分</label>
+                <b className="mark">{r.score.toFixed(1)}</b>
+                <span className="meter">
+                  <u style={{ width: r.score + "%" }} />
+                </span>
+              </span>
+            )}
             <span className="more">
               <span className="sr-only">查看详情</span>
               <svg
