@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import legacy from "../../public/js/replay.js";
 import { freeze } from "../app/strategy/snapshot.mjs";
-import { rules, explain } from "../app/strategy/rules.mjs";
+import { rules, explain, decide } from "../app/strategy/rules.mjs";
 import { replay, evaluate } from "../app/strategy/account.mjs";
 import { rank, summarize, dimensions } from "../app/strategy/score.mjs";
 import { simulate, defaults } from "../app/strategy/cash.mjs";
@@ -18,7 +18,9 @@ const rows = freeze(data, "9999-01-01");
 const eq = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, a + " != " + b);
 const by = (id) => rules.find((x) => x.id === id);
 test("legacy 37 rules, every complete 3y window", () => {
-  const codes = rules.filter((x) => x.source === "资产配置").map((x) => x.id);
+  const codes = rules
+    .filter((x) => x.source === "资产配置" && !(x.kind === "wait" && x.depth > 0.7))
+    .map((x) => x.id);
   assert.equal(codes.length, 37);
   const old = legacy(prices, 100000, 3, 2, codes);
   for (const x of old) {
@@ -34,7 +36,7 @@ test("legacy 37 rules, every complete 3y window", () => {
   }
 });
 test("cash, holdings and mixed, five terms, repeatability", () => {
-  assert.equal(new Set(rules.map((x) => x.id)).size, 55);
+  assert.equal(new Set(rules.map((x) => x.id)).size, 60);
   for (const r of rules) assert.ok(explain(r).length);
   for (const [years, weight] of [
     [1, 0],
@@ -338,3 +340,14 @@ test("G15 candidate allocation, budget cap, cuts and independent recovery", () =
   }
 });
 import { g15Order } from "../app/strategy/g15.mjs";
+
+test("deep drawdowns wait until the threshold then invest all remaining cash", () => {
+  for (const n of [75, 80, 85, 90, 95]) {
+    const r = by("W" + n);
+    assert.equal(r.category, "极端市场周期");
+    const order = (dd) => decide(r, {}, { dd }, {}, {}, 1, 0, false, 1, 0, 0.8, 1);
+    assert.equal(order(n / 100 - 0.0001), 0);
+    assert.equal(order(n / 100), 0.8);
+    assert.equal(order(n / 100 + 0.01), 0.8);
+  }
+});

@@ -8,7 +8,7 @@ function add(id, name, summary, kind, params = {}, source = "资产配置") {
 add("B1", "立即满仓", "起始日投入全部可用现金，持有至期末。", "wait", {
   depth: 0,
 });
-for (let n = 10; n <= 70; n += 10)
+for (const n of [10, 20, 30, 40, 50, 60, 70, 75, 80, 85, 90, 95])
   add(
     "W" + n,
     "回撤 " + n + "% 满仓",

@@ -1,3 +1,4 @@
+import DailyStart from "./DailyStart";
 import { usd, pct } from "./format";
 const options = [
   ["typical", "典型表现", "这套策略通常情况下的表现"],
@@ -5,7 +6,7 @@ const options = [
   ["best", "最佳表现", "历史上收益最好的投资周期"],
   ["worst", "最差表现", "历史上收益最差的投资周期"],
   ["drawdown", "最大回撤", "历史上投资过程最艰难的时期"],
-  ["custom", "自定义区间", "查看指定历史时期的投资表现"],
+  ["custom", "自定义区间", "选择任意有效历史日期开始回测"],
 ];
 export default function WindowBar({
   result,
@@ -14,9 +15,12 @@ export default function WindowBar({
   choose,
   mode,
   switchMode,
+  daily,
+  stale,
+  onRun,
 }) {
   const { capital, target } = result;
-  const w = main.windows[index],
+  const w = daily?.[main.id] ?? main.windows[index],
     n = main.windows.length;
   const hits = main.windows.filter((x) => x.hit).length;
   const tips = {
@@ -37,7 +41,7 @@ export default function WindowBar({
         : "未达标窗口中期末收益率最低"
       : "年化收益率最低",
     drawdown: "历史上资产回撤幅度最大的回测窗口",
-    custom: "手动选择的历史回测窗口",
+    custom: "选择任意有效历史日期开始回测",
   };
   const signed = (v, fmt) => (v > 0 ? "+" : "") + fmt(v);
   const metrics = w
@@ -73,29 +77,42 @@ export default function WindowBar({
         ))}
       </div>
       <div className="window-dates">
-        <select
-          aria-label="回测区间"
-          value={index}
-          onChange={(e) => choose(+e.target.value)}
-        >
-          {main.windows.map((x, i) => (
-            <option key={x.start} value={i}>
-              {x.start} 至 {x.finish}
-            </option>
-          ))}
-        </select>
-        <small>共 {n} 个回测窗口</small>
-        {!!target && (
+        {mode === "custom" ? (
+          <DailyStart
+            result={result}
+            windowData={w}
+            onRun={onRun}
+            stale={stale}
+          />
+        ) : (
+          <>
+            <select
+              aria-label="回测区间"
+              value={index}
+              onChange={(e) => choose(+e.target.value)}
+            >
+              {main.windows.map((x, i) => (
+                <option key={x.start} value={i}>
+                  {x.start} 至 {x.finish}
+                </option>
+              ))}
+            </select>
+            <small>共 {n} 个回测窗口</small>
+          </>
+        )}
+        {!daily && !!target && (
           <small>
             整体目标达成率 {pct(hits / n)}（{hits}/{n}）
           </small>
         )}
       </div>
-      <small aria-live="polite">
-        {!!target && !hits && "历史窗口均未达标 · "}
-        {w ? tips[mode] : "暂无有效窗口"}
-        {target ? "。各策略从同一天开始，独立达标退出。" : "。"}
-      </small>
+      {(mode !== "custom" || !w) && (
+        <small aria-live="polite">
+          {mode !== "custom" && !!target && !hits && "历史窗口均未达标 · "}
+          {w ? tips[mode] : "暂无有效窗口"}
+          {target ? "。各策略从同一天开始，独立达标退出。" : "。"}
+        </small>
+      )}
       <dl>
         {metrics.map(([name, value]) => (
           <div key={name}>

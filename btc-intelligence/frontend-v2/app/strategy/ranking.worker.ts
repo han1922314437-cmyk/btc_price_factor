@@ -29,6 +29,7 @@ self.onmessage = ({ data: { input, capital, weight, years, apr, target } }) => {
     );
     const x = prepared.at(-1);
     self.postMessage({
+      dailyRows: prepared,
       phases: prepared.map((_, i) => regimeAt(prepared, i)),
       market: {
         date: x.d,

@@ -266,7 +266,7 @@ body:has(.ranking) {
   #count {
     font-size: 22px;
   }
-  #list button {
+  #list .score-help {
     background: transparent;
     border: none;
     color: #516683;
@@ -986,7 +986,7 @@ body:has(.ranking) {
  padding:6px 14px;color:#52647d;font-size:14px;line-height:20px;
 }
 .ranking .window-switch button:hover {background:white}
-.ranking .window-switch [aria-pressed=true] {background:#fff7ed;border-color:#f7931a;color:#ab5106;font-weight:600}
+.ranking .window-switch button[aria-pressed=true] {background:#fff7ed;border-color:#f7931a;color:#ab5106;font-weight:600}
 .ranking .window-dates {display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:14px 0 6px}
 .ranking .window-dates select {max-width:100%;width:auto;font-size:14px}
 .ranking .window-bar dl {display:flex;flex-wrap:wrap;gap:10px 32px;margin:16px 0;font-variant-numeric:tabular-nums}
@@ -997,4 +997,44 @@ body:has(.ranking) {
  .ranking .window-switch button {padding:6px 1px;font-size:13px}
  .ranking .window-bar dl {gap:10px 16px}
  .ranking .window-bar dl div {min-width:26%}
+}
+
+.ranking .window-bar .daily-start {
+ display:flex; align-items:center; flex-wrap:wrap; gap:10px 18px;
+ margin:0; padding:0; border:0; background:transparent; box-shadow:none;
+}
+.ranking .daily-start label {display:flex;align-items:center;gap:10px}
+.ranking .daily-start input {width:auto;max-width:100%;height:38px}
+.ranking .daily-start span {color:#52647d;font-size:14px}
+.ranking .daily-start button {
+ background:#192335;color:white;padding:7px 16px;border-radius:9px;
+ font-size:14px;min-height:38px;
+}
+.ranking .daily-start button:disabled {opacity:.5;cursor:not-allowed}
+
+.ranking #list { scroll-margin-top: 110px; }
+.ranking .rank .interval-facts { display:block; margin-top:4px; color:#52647d; }
+.ranking .rank-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ranking .window-switch.rank-scope {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 260px;
+}
+.ranking .rank-scope button { padding-inline: 2px; }
+@media (max-width: 720px) {
+  .ranking #list:has(.rank-scope) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 0;
+  }
+  .ranking .rank-actions { display: contents; }
+  .ranking #list:has(.rank-scope) #count { min-height: 42px; display: flex; align-items: center; }
+  .ranking .window-switch.rank-scope {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }

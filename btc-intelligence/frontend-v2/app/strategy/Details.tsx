@@ -167,7 +167,15 @@ function Method({ result }) {
     </>
   );
 }
-export default function Details({ result, r, index, choose, close, compare }) {
+export default function Details({
+  daily,
+  result,
+  r,
+  index,
+  choose,
+  close,
+  compare,
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialog.current;
@@ -177,8 +185,9 @@ export default function Details({ result, r, index, choose, close, compare }) {
   const hold = result.all.find((x) => x.id === "B1");
   const dca = result.all.find((x) => x.id === "D12");
   const baseHold = (x) => hold.windows.find((h) => h.a === x.a).end - 1;
-  const w = r?.windows[index],
-    base = result.all.find((x) => x.id === "D12").windows[index];
+  const custom = daily?.[r?.id];
+  const w = custom ?? r?.windows[index],
+    base = daily?.D12 ?? result.all.find((x) => x.id === "D12").windows[index];
   const history = r?.windows.map((x) => [
     x.start,
     x.finish,
@@ -229,6 +238,33 @@ export default function Details({ result, r, index, choose, close, compare }) {
         )}
         {!r ? (
           <Method result={result} />
+        ) : r.interval ? (
+          <>
+            <div className="row">
+              <small>
+                区间排名 #{r.place} · {w.start} 至 {w.finish} · {w.b - w.a} 天
+                {result.target ? (w.hit ? " · 已达标" : " · 未达标") : ""}
+              </small>
+              <button className="primary" onClick={compare}>
+                在主图对比
+              </button>
+            </div>
+            <p>
+              期末资产 {usd(w.end * result.capital)} · 累计收益 {pct(w.end - 1)}{" "}
+              · 年化收益 {pct(w.growth)} · 最大回撤 {pct(-w.dd)} · 夏普比率{" "}
+              {num(w.sharpe)}
+            </p>
+            <p>
+              交易 {w.log.length} 次 · 费用 {usd(w.fees)} · 现金利息{" "}
+              {usd(w.interest)}
+            </p>
+            <Ledger w={w} />
+            <h3>交易规则</h3>
+            <Table
+              head={["触发条件", "资金分配与执行", "重复规则"]}
+              rows={explain(r)}
+            />
+          </>
         ) : (
           <>
             <div className="row">
@@ -441,9 +477,14 @@ export default function Details({ result, r, index, choose, close, compare }) {
                 <div className="row">
                   <h3>辅助分析 · 不计分</h3>
                   <select
-                    value={index}
+                    value={custom ? "daily" : index}
                     onChange={(e) => choose(+e.target.value)}
                   >
+                    {custom && (
+                      <option value="daily">
+                        {w.start} 至 {w.finish} · 自定义
+                      </option>
+                    )}
                     {r.windows.map((x, i) => (
                       <option key={i} value={i}>
                         {x.start} 至 {x.finish}
@@ -502,30 +543,7 @@ export default function Details({ result, r, index, choose, close, compare }) {
                   Factor
                   比较总额，期望为净盈亏除以周期数。平均买价含费且不计转入持仓，低估买入按前收盘低于实现价格的买入金额占比计算。
                 </p>
-                <h3>历史交易记录</h3>
-                <Table
-                  head={[
-                    "日期",
-                    "动作",
-                    "成交价",
-                    "订单 USD",
-                    "费用",
-                    "BTC 仓位",
-                    "现金",
-                    "净值",
-                  ]}
-                  rows={w.log.map((t) => [
-                    t.date,
-                    t.reason,
-                    usd(t.p),
-                    usd(t.amount),
-                    usd(t.fee),
-                    pct(t.w),
-                    usd(t.cash),
-                    usd(t.nav),
-                  ])}
-                />
-                {!w.log.length && <p>窗口内没有交易。</p>}
+                <Ledger w={w} />
                 <div className="row">
                   <h3>历史回测表现</h3>
                   <button
@@ -548,5 +566,36 @@ export default function Details({ result, r, index, choose, close, compare }) {
         )}
       </div>
     </dialog>
+  );
+}
+
+function Ledger({ w }) {
+  return (
+    <>
+      <h3>历史交易记录</h3>
+      <Table
+        head={[
+          "日期",
+          "动作",
+          "成交价",
+          "订单 USD",
+          "费用",
+          "BTC 仓位",
+          "现金",
+          "净值",
+        ]}
+        rows={w.log.map((t) => [
+          t.date,
+          t.reason,
+          usd(t.p),
+          usd(t.amount),
+          usd(t.fee),
+          pct(t.w),
+          usd(t.cash),
+          usd(t.nav),
+        ])}
+      />
+      {!w.log.length && <p>窗口内没有交易。</p>}
+    </>
   );
 }

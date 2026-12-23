@@ -15,6 +15,8 @@ import { usd, pct, num, shade } from "./format";
 import { categories, eligible } from "./selection.mjs";
 import DrawdownFilter from "./DrawdownFilter";
 import CategoryButton from "./CategoryButton";
+import { intervalRank } from "./intervalRank.mjs";
+import { endDate } from "./dailyWindow.mjs";
 import WindowBar from "./WindowBar";
 import { selectWindow } from "./windows.mjs";
 import Equity from "./Equity";
@@ -482,37 +484,55 @@ function Results({ result, stale }) {
     saveSetting("prefs", { category, limit, custom, sort }, true);
   }, [category, limit, custom, sort]);
   const { all, target } = result;
-  const pool = all.filter(
+  const [mode, setMode] = useState("typical");
+  const [start, setStart] = useState("");
+  const [daily, setDaily] = useState(null);
+  const [interval, setIntervalView] = useState(false);
+  const [localSort, setLocalSort] = useState(0);
+  const scoped = interval && daily;
+  const board = scoped ? intervalRank(all, daily, target, localSort) : all;
+  function changeScope(active) {
+    setIntervalView(active);
+    select(null);
+    setExpanded(false);
+  }
+  const pool = board.filter(
     (x) => category === "全部策略" || x.category === category,
   );
   const ranked = pool.filter((x) => x.place);
-  const [mode, setMode] = useState("typical");
-  const [start, setStart] = useState("");
   const value = limit === "custom" ? custom : limit;
   const valid = value !== "" && +value >= 0 && +value <= 100;
   const cap = valid ? +value / 100 : -1;
   const filtered = eligible(ranked, cap);
   const best = filtered[0];
-  const main = filtered.find((x) => x.id === selected) || best;
-  const indexFor = (strategy) => selectWindow(strategy?.windows ?? [], !!target, mode, start);
+  const main =
+    filtered.find((x) => x.id === selected) ||
+    best ||
+    (scoped ? board[0] : null);
+  const indexFor = (strategy) =>
+    selectWindow(strategy?.windows ?? [], !!target, mode, start);
   const index = indexFor(main);
   function choose(strategy, i) {
+    setIntervalView(false);
+    setDaily(null);
     setStart(strategy.windows[i].start);
     setMode("custom");
   }
-  const rows = filtered
-    .slice()
-    .sort(
-      (a, b) =>
-        [
-          a.place - b.place,
-          target
-            ? (a.typical ?? Infinity) - (b.typical ?? Infinity) ||
-              a.place - b.place
-            : b.growth - a.growth,
-          a.dd - b.dd,
-        ][sort],
-    );
+  const rows = scoped
+    ? filtered
+    : filtered
+        .slice()
+        .sort(
+          (a, b) =>
+            [
+              a.place - b.place,
+              target
+                ? (a.typical ?? Infinity) - (b.typical ?? Infinity) ||
+                  a.place - b.place
+                : b.growth - a.growth,
+              a.dd - b.dd,
+            ][sort],
+        );
   const unranked = pool.filter((x) => !x.place);
   return (
     <>
@@ -525,11 +545,36 @@ function Results({ result, stale }) {
         <h2 id="count">
           策略排名 · {rows.length} / {all.length}
         </h2>
-        <div className="flex">
-          <button onClick={() => open("score")}>评分说明</button>
+        <div className="rank-actions">
+          {!scoped && (
+            <button className="score-help" onClick={() => open("score")}>
+              评分说明
+            </button>
+          )}
+          {daily && (
+            <div
+              className="window-switch rank-scope"
+              role="group"
+              aria-label="排名范围"
+            >
+              <button aria-pressed={!scoped} onClick={() => changeScope(false)}>
+                全部历史排名
+              </button>
+              <button aria-pressed={!!scoped} onClick={() => changeScope(true)}>
+                自定义区间排名
+              </button>
+            </div>
+          )}
         </div>
       </div>
-      <small>基于全部历史回测窗口的综合表现进行排名。</small>
+      {scoped && (
+        <small role="status">
+          {start} 至 {endDate(start, holdingMonths(result.years))} ·{" "}
+          {target
+            ? "各策略达标即退出，未达标持有至期末。"
+            : "按单个区间的实际表现比较。"}
+        </small>
+      )}
       <div className="categories" role="group" aria-label="策略分类">
         {["全部策略", ...categories].map((name) => (
           <CategoryButton
@@ -545,15 +590,22 @@ function Results({ result, stale }) {
         ))}
       </div>
       <div id="sortbar">
-        {(target
-          ? ["达成率", "达标最快", "回撤最小"]
-          : ["综合评分", "年化收益", "回撤最小"]
+        {(scoped
+          ? target
+            ? ["达标优先", "累计收益", "回撤最小", "夏普比率"]
+            : ["累计收益", "年化收益", "回撤最小", "夏普比率"]
+          : target
+            ? ["达成率", "达标最快", "回撤最小"]
+            : ["综合评分", "年化收益", "回撤最小"]
         ).map((s, i) => (
           <button
             key={s}
-            className={i === sort ? "active" : ""}
+            className={i === (scoped ? localSort : sort) ? "active" : ""}
             onClick={() => {
-              order(i);
+              if (scoped) {
+                setLocalSort(i);
+                select(null);
+              } else order(i);
               setExpanded(false);
             }}
           >
@@ -595,15 +647,26 @@ function Results({ result, stale }) {
         <section>没有符合条件的策略，请放宽最大回撤筛选或检查数据。</section>
       ) : (
         <div className="rank head">
-          {[
-            "总榜",
-            "策略与执行规则",
-            target ? "目标达成率" : "年化收益中位数",
-            "最深回撤",
-            target ? "达标中位天数" : "夏普中位数",
-            target ? "本金亏损比例" : "综合评分 / 100",
-            "",
-          ].map((k) => (
+          {(scoped
+            ? [
+                "区间",
+                "策略与执行规则",
+                target ? "达标状态" : "累计收益",
+                "最大回撤",
+                target ? "持有天数" : "年化收益",
+                "夏普比率",
+                "",
+              ]
+            : [
+                "总榜",
+                "策略与执行规则",
+                target ? "目标达成率" : "年化收益中位数",
+                "最深回撤",
+                target ? "达标中位天数" : "夏普中位数",
+                target ? "本金亏损比例" : "综合评分 / 100",
+                "",
+              ]
+          ).map((k) => (
             <span key={k}>{k}</span>
           ))}
         </div>
@@ -629,50 +692,92 @@ function Results({ result, stale }) {
                 )}
               </span>
               <small>{r.summary}</small>
-            </span>
-            <span>
-              {target ? (
-                <>
-                  <label>达成率</label>
-                  <strong>{pct(r.rate)}</strong>
-                </>
-              ) : (
-                <>
-                  <label>年化中位数</label>
-                  <strong className={shade(r.growth)}>{pct(r.growth)}</strong>
-                </>
+              {scoped && (
+                <small className="interval-facts">
+                  期末 {usd(result.capital * r.interval.end)} · 交易{" "}
+                  {r.interval.log.length} 次
+                  {target ? " · 收益 " + pct(r.interval.end - 1) : ""}
+                </small>
               )}
             </span>
-            <span>
-              <label>最深回撤</label>
-              <strong className="down">{pct(-r.dd)}</strong>
-            </span>
-            <span>
-              {target ? (
-                <>
-                  <label>达标中位天数</label>
-                  <strong>{r.typical ?? "—"}</strong>
-                </>
-              ) : (
-                <>
-                  <label>夏普中位数</label>
-                  <strong>{num(r.sharpe)}</strong>
-                </>
-              )}
-            </span>
-            {target ? (
-              <span>
-                <label>本金亏损比例</label>
-                <strong>{pct(r.lossRate)}</strong>
-              </span>
-            ) : (
-              <span className="points">
-                <label>综合评分</label>
-                <b className="mark">{r.score.toFixed(1)}</b>
-                <span className="meter">
-                  <u style={{ width: r.score + "%" }} />
+            {scoped ? (
+              <>
+                <span>
+                  <label>{target ? "达标状态" : "累计收益"}</label>
+                  <strong className={target ? "" : shade(r.interval.end - 1)}>
+                    {target
+                      ? r.interval.hit
+                        ? "已达标"
+                        : "未达标"
+                      : pct(r.interval.end - 1)}
+                  </strong>
                 </span>
-              </span>
+                <span>
+                  <label>最大回撤</label>
+                  <strong className="down">{pct(-r.dd)}</strong>
+                </span>
+                <span>
+                  <label>{target ? "持有天数" : "年化收益"}</label>
+                  <strong>
+                    {target
+                      ? r.interval.b - r.interval.a
+                      : pct(r.interval.growth)}
+                  </strong>
+                </span>
+                <span className="points">
+                  <label>夏普比率</label>
+                  <strong>{num(r.interval.sharpe)}</strong>
+                </span>
+              </>
+            ) : (
+              <>
+                <span>
+                  {target ? (
+                    <>
+                      <label>达成率</label>
+                      <strong>{pct(r.rate)}</strong>
+                    </>
+                  ) : (
+                    <>
+                      <label>年化中位数</label>
+                      <strong className={shade(r.growth)}>
+                        {pct(r.growth)}
+                      </strong>
+                    </>
+                  )}
+                </span>
+                <span>
+                  <label>最深回撤</label>
+                  <strong className="down">{pct(-r.dd)}</strong>
+                </span>
+                <span>
+                  {target ? (
+                    <>
+                      <label>达标中位天数</label>
+                      <strong>{r.typical ?? "—"}</strong>
+                    </>
+                  ) : (
+                    <>
+                      <label>夏普中位数</label>
+                      <strong>{num(r.sharpe)}</strong>
+                    </>
+                  )}
+                </span>
+                {target ? (
+                  <span>
+                    <label>本金亏损比例</label>
+                    <strong>{pct(r.lossRate)}</strong>
+                  </span>
+                ) : (
+                  <span className="points">
+                    <label>综合评分</label>
+                    <b className="mark">{r.score.toFixed(1)}</b>
+                    <span className="meter">
+                      <u style={{ width: r.score + "%" }} />
+                    </span>
+                  </span>
+                )}
+              </>
             )}
             <span className="more">
               <span className="sr-only">查看详情</span>
@@ -738,21 +843,53 @@ function Results({ result, stale }) {
           ))}
         </details>
       )}
-      {best && (
+      {(best || (scoped && all.some((r) => daily[r.id]))) && (
         <>
-          <h2 className="comparison-title">历史回测 · {main.name}</h2>
-          <WindowBar result={result} main={main} index={index} mode={mode}
+          <h2 className="comparison-title">
+            历史回测 · {main.name}
+            {!best && "（筛选外）"}
+          </h2>
+          <WindowBar
+            result={result}
+            main={main}
+            index={index}
+            mode={mode}
+            daily={daily}
+            stale={stale}
+            onRun={(date, windows) => {
+              setStart(date);
+              setDaily(windows);
+              setLocalSort(0);
+              changeScope(true);
+              requestAnimationFrame(() =>
+                document
+                  .getElementById("list")
+                  ?.scrollIntoView({ block: "start" }),
+              );
+            }}
             choose={(i) => choose(main, i)}
             switchMode={(next) => {
+              if (next === mode) return;
+              setIntervalView(false);
+              setDaily(null);
               if (next === "custom") choose(main, Math.max(0, index));
               else setMode(next);
             }}
           />
-          {index >= 0 && <Equity result={result} main={main} key={main.id} index={index} />}
+          {index >= 0 && (
+            <Equity
+              daily={daily}
+              result={result}
+              main={main}
+              key={main.id}
+              index={index}
+            />
+          )}
         </>
       )}
       {modal && (
         <Details
+          daily={daily}
           r={modal === "score" ? null : modal}
           result={result}
           index={Math.max(0, indexFor(modal))}

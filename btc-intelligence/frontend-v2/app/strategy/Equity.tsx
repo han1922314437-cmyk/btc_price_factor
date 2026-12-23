@@ -16,11 +16,11 @@ ec.use([
   CanvasRenderer,
   LineChart,
 ]);
-export default function Equity({ result, main, index }) {
+export default function Equity({ result, main, index, daily }) {
   const el = useRef<HTMLDivElement>(null);
   const [hidden, toggle] = useState<string[]>([]);
   const [hover, inspect] = useState<number | null>(null);
-  const w = main.windows[index];
+  const w = daily?.[main.id] ?? main.windows[index];
   const views = {
     nav: "资产净值",
     gain: "累计收益",
@@ -39,7 +39,7 @@ export default function Equity({ result, main, index }) {
     return benchmarks
       .filter(([id], i) => !i || id !== main.id)
       .map(([id, name, color]) => {
-        const window = result.all.find((r) => r.id === id).windows[index];
+        const window = daily?.[id] ?? result.all.find((r) => r.id === id).windows[index];
         return {
           id,
           name,
@@ -47,7 +47,7 @@ export default function Equity({ result, main, index }) {
           data: history(result, window),
         };
       });
-  }, [result, main, index, w]);
+  }, [result, main, index, w, daily]);
   const active = curves.filter((r) => !hidden.includes(r.id));
   const lastDay = Math.max(...curves.map((c) => c.data.nav.length)) - 1;
   const pos =
@@ -140,7 +140,7 @@ export default function Equity({ result, main, index }) {
       obs.disconnect();
       c.dispose();
     };
-  }, [result, main, index, hidden, view]);
+  }, [result, main, index, hidden, view, daily]);
   return (
     <section>
       <div className="row">

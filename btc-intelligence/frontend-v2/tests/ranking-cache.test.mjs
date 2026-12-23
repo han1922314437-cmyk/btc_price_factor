@@ -7,13 +7,16 @@ test("same session result requires matching rules and inputs and expires after 2
     version: process.env.NEXT_PUBLIC_RANKING_VERSION,
     params: "a",
     saved: 100,
-    result: { all: [{}] },
+    result: { all: [{}], dates: ["a","b"], dailyRows: [{d:"a"},{d:"b"}] },
   };
   assert.ok(current(entry, "a", 100 + ttl - 1));
   assert.ok(!current(entry, "a", 100 + ttl));
   assert.ok(!current(entry, "a", 99));
   assert.ok(!current(entry, "b", 100));
   assert.ok(!current({ ...entry, version: "old-rules" }, "a", 100));
+  for (const dailyRows of [undefined, [], [{d:"a"}], [{d:"b"},{d:"a"}]]) {
+    assert.equal(current({...entry, result:{...entry.result,dailyRows}}, "a", 100), false);
+  }
   assert.ok(!current(null, "a", 100));
 });
 

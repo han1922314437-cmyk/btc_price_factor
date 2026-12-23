@@ -1,3 +1,4 @@
+import { hasDailyData } from "./dailyData.mjs";
 export const ttl = 86400000;
 const version = process.env.NEXT_PUBLIC_RANKING_VERSION;
 const prefix = "btc:strategy:v1:";
@@ -29,7 +30,8 @@ export function current(entry: any, params: string, now = Date.now()) {
     entry.params === params &&
     entry.saved <= now &&
     now - entry.saved < ttl &&
-    !!entry.result?.all?.length
+    !!entry.result?.all?.length &&
+    hasDailyData(entry.result)
   );
 }
 export async function fingerprint(input: any) {
