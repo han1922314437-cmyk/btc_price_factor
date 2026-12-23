@@ -1,0 +1,10 @@
+p='study.cjs'
+s=open(p).read().replace("S8:'回调确认加3个百分点'","S8:'回调确认加3个百分点',early:'同底部单日确认',half:'底部仅加1.5个百分点',one:'固定加1个百分点',flat30:'月调30%'")
+s=s.replace("mode==='old'?sign:","(mode==='old'||mode==='early')?sign:").replace("mode==='fixed'?1:","mode==='one'?1/3:mode==='half'?+bot/2:mode==='fixed'?1:").replace("const w=Math.min(.5,","const w=mode==='flat30'?.3:Math.min(.5,").replace("['Swing','fixed','old','wait','M20','D12','S7']","['Swing','fixed','old','wait','M20','D12','S7','early','one','half','flat30']")
+s=s.replace(" if(bottom)boost=5\n if(confirm)boost=1\n","").replace("const changed=pre!==+bot+ +sign+ +deep+ +pull+ +rec","").replace(",pre=+bot+ +sign+ +deep+ +pull+ +rec","")
+s=s.replace("if(cost===1&&delay===1&&!exclude){","if(cost===1&&delay===1&&!exclude){")
+s=s.replace("const summary=[],detail=[],groups=[],tape=[]","const summary=[],detail=[],groups=[],tape=[]")
+s=s.replace("const output=", "const output=")
+s=s.replace("const code=base", "const code=base")
+s=s.replace("const args=[data","const args=[data")
+open(p,'w').write(s)

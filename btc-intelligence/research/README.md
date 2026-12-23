@@ -2,6 +2,8 @@
 
 本目录只用于历史回测研究，不接入自动交易，不改变 BTC Intelligence 的页面展示。
 
+**[投资策略研究档案 · G15-F 手册、分行情回测与 G16 实验](strategy-studies/README.md)**
+
 **[第一阶段研究总结 · E-001 至 E-060](RESEARCH_SUMMARY_V1.md)**
 
 [E-040 至 E-046 研究结论](CALENDAR_FINDINGS.md) · [下载后离线查看交互报告](results/calendar_20261216T030452412963Z.html)

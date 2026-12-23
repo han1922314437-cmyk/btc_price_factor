@@ -1,0 +1,44 @@
+{
+  "hash": {
+    "../public/research/replay.json": "6b288d0b085517fcdc134aa98ba8e5cbac37e73db737f44bab962b69cc346d31",
+    "../public/data/local/series/bottom_history.json": "e18fbdabba85766e1b29c129a5f65475f3221abb1726a581b04e5189dc9fa650",
+    "../public/data/local/series/recovery.json": "8a48e9cf7f3a4541cb1d4acdbdddd2792bf47af9a48715e9b4eb5ff04b140b7c",
+    "../public/js/replay.js": "5662eaeae507d6e486a5f013592eec00d1b8dc65c7416d8dacb9296996f1c873"
+  },
+  "names": {
+    "Swing": "原底仓＋趋势",
+    "B1": "一次买入",
+    "D12": "12月定投",
+    "D36": "36月定投",
+    "M20": "月调20%",
+    "M50": "月调50%",
+    "fixed": "固定加3个百分点",
+    "old": "旧联合加仓",
+    "new": "七天确认联合加仓",
+    "wait": "固定等30天再加仓",
+    "S1": "底部买入",
+    "S2": "深熊确认买入",
+    "S3": "底部30/达标30/确认40",
+    "S4": "回调确认买入",
+    "S5": "增强12月定投",
+    "S6": "事件加仓20/35/50/40",
+    "S7": "复苏后才加3个百分点",
+    "S8": "回调确认加3个百分点",
+    "early": "同底部单日确认",
+    "half": "底部仅加1.5个百分点",
+    "one": "固定加1个百分点",
+    "flat30": "月调30%",
+    "pullOnly": "仅回调确认20→40",
+    "deepOnly": "仅深熊确认20→50",
+    "botOnly": "仅底部20→35",
+    "cal": "每年首三个月40%其余20%"
+  },
+  "start": "2016-02-29",
+  "end": "2026-12-13",
+  "missing": [
+    "2022-07-18",
+    "2026-12-13"
+  ],
+  "filled": 968,
+  "rows": 7332
+}
