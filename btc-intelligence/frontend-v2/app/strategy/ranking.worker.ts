@@ -1,3 +1,4 @@
+import { regimeAt } from "./regimes.mjs";
 import { opening } from "./selection.mjs";
 import { weeklyData, PRESSURE_FACTOR } from "../pressure";
 import { freeze } from "./snapshot.mjs";
@@ -28,6 +29,7 @@ self.onmessage = ({ data: { input, capital, weight, years, apr, target } }) => {
     );
     const x = prepared.at(-1);
     self.postMessage({
+      phases: prepared.map((_, i) => regimeAt(prepared, i)),
       market: {
         date: x.d,
         price: x.p,

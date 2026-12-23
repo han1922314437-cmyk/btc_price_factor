@@ -16,7 +16,7 @@ ec.use([
   CanvasRenderer,
   LineChart,
 ]);
-export default function Equity({ result, main, index, choose }) {
+export default function Equity({ result, main, index }) {
   const el = useRef<HTMLDivElement>(null);
   const [hidden, toggle] = useState<string[]>([]);
   const [hover, inspect] = useState<number | null>(null);
@@ -143,13 +143,6 @@ export default function Equity({ result, main, index, choose }) {
   }, [result, main, index, hidden, view]);
   return (
     <section>
-      {!!result.target && (
-        <p>
-          {w.hit ? "达标退出" : "到期未达标"} · 持有 {w.b - w.a} 天 · 净盈亏{" "}
-          {usd((w.end - 1) * result.capital)}
-          。各策略按同一目标独立结束，曲线止于各自退出日。
-        </p>
-      )}
       <div className="row">
         <div className="categories" role="group" aria-label="回测指标">
           {(Object.keys(views) as (keyof typeof views)[]).map((k) => (
@@ -162,17 +155,6 @@ export default function Equity({ result, main, index, choose }) {
             </button>
           ))}
         </div>
-        <select
-          aria-label="回测区间"
-          value={index}
-          onChange={(e) => choose(+e.target.value)}
-        >
-          {main.windows.map((x, i) => (
-            <option key={i} value={i}>
-              {x.start} 至 {x.finish}
-            </option>
-          ))}
-        </select>
       </div>
       <div className="legend">
         <b>{result.dates[w.a + pos]}</b>

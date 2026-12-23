@@ -1,3 +1,4 @@
+import { byRegime } from "./regimes.mjs";
 import { weaknesses } from "./comparison.mjs";
 import { useEffect, useRef } from "react";
 import { dimensions, median } from "./score.mjs";
@@ -24,6 +25,94 @@ function Table({ head, rows }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+function RegimePerformance({ result, strategy }) {
+  const phases = result.phases ?? [];
+  const current = phases.at(-1);
+  const stats = byRegime(strategy.windows, phases);
+  const match = stats.find((s) => s.name === current);
+  const skipped =
+    strategy.windows.length - stats.reduce((sum, s) => sum + s.n, 0);
+  const goal = !!result.target;
+  return (
+    <div className="regime-analysis">
+      <h3>不同市场环境下的表现</h3>
+      <p>
+        {result.market.date} ·{" "}
+        {match ? (
+          <>
+            <b>当前行情 · {current}</b>
+            {match.n ? (
+              <>
+                　同类入场共 {match.n} 个窗口，
+                {goal ? "目标达成率" : "累计收益中位数"}为{" "}
+                {pct(goal ? match.hitRate : match.gain)}，最深回撤为{" "}
+                {pct(match.drawdown)}。
+              </>
+            ) : (
+              "　没有同类入场窗口。"
+            )}
+            {match.n > 0 && match.n < 12 && "同类样本较少，结果仅供参考。"}
+          </>
+        ) : (
+          "历史数据不足，无法判断当前行情。"
+        )}
+      </p>
+      <div className="scroll">
+        <table aria-label="按入场行情对比历史窗口">
+          <thead>
+            <tr>
+              {[
+                "入场行情",
+                "窗口数",
+                "收益中位数",
+                "最深回撤",
+                "正收益率",
+                ...(goal ? ["达成率"] : []),
+              ].map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {stats.map((s) => (
+              <tr key={s.name} data-current={current === s.name}>
+                <th scope="row">
+                  {s.name}
+                  {current === s.name && " · 当前"}
+                </th>
+                <td>{s.n}</td>
+                <td data-metric="收益中位数">{pct(s.gain)}</td>
+                <td data-metric="最深回撤">{pct(s.drawdown)}</td>
+                <td data-metric="正收益率">{pct(s.positive)}</td>
+                {goal && <td data-metric="达成率">{pct(s.hitRate)}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        按入场前一天的行情分组。收益为实际退出时的累计收益，正收益率为最终赚钱的窗口占比。窗口可能重叠，分组不影响总榜或买卖规则。
+        {skipped > 0 && <>另有 {skipped} 个窗口因数据不足未分组。</>}
+      </p>
+      <details>
+        <summary>六种行情如何划分？</summary>
+        <p>
+          先看震荡。200 日均线较 30 天前变化不超过 ±2%，且价格偏离均线不超过
+          ±10%，归为震荡。
+        </p>
+        <p>
+          其余日期，价格在均线或以上且均线上升，归为上涨。若较最近 30
+          天最高收盘价回落至少
+          10%，单列为上涨中回调。价格在均线或以上但均线未升，归为反弹。
+        </p>
+        <p>
+          价格低于均线时，均线仍在上升归为转弱，否则归为下跌。均线方向均与 30
+          天前比较，转弱和反弹不代表趋势已反转。
+        </p>
+      </details>
     </div>
   );
 }
@@ -193,6 +282,7 @@ export default function Details({ result, r, index, choose, close, compare }) {
                 ))}
               </>
             )}
+            {w && <RegimePerformance result={result} strategy={r} />}
             <h3>交易规则</h3>
             <Table
               head={["触发条件", "资金分配与执行", "重复规则"]}

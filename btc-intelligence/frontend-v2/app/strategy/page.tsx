@@ -15,6 +15,8 @@ import { usd, pct, num, shade } from "./format";
 import { categories, eligible } from "./selection.mjs";
 import DrawdownFilter from "./DrawdownFilter";
 import CategoryButton from "./CategoryButton";
+import WindowBar from "./WindowBar";
+import { selectWindow } from "./windows.mjs";
 import Equity from "./Equity";
 import Details from "./Details";
 import "./ranking.css";
@@ -484,13 +486,20 @@ function Results({ result, stale }) {
     (x) => category === "全部策略" || x.category === category,
   );
   const ranked = pool.filter((x) => x.place);
-  const [index, choose] = useState((ranked[0]?.windows.length || 1) - 1);
+  const [mode, setMode] = useState("typical");
+  const [start, setStart] = useState("");
   const value = limit === "custom" ? custom : limit;
   const valid = value !== "" && +value >= 0 && +value <= 100;
   const cap = valid ? +value / 100 : -1;
   const filtered = eligible(ranked, cap);
   const best = filtered[0];
   const main = filtered.find((x) => x.id === selected) || best;
+  const indexFor = (strategy) => selectWindow(strategy?.windows ?? [], !!target, mode, start);
+  const index = indexFor(main);
+  function choose(strategy, i) {
+    setStart(strategy.windows[i].start);
+    setMode("custom");
+  }
   const rows = filtered
     .slice()
     .sort(
@@ -520,6 +529,7 @@ function Results({ result, stale }) {
           <button onClick={() => open("score")}>评分说明</button>
         </div>
       </div>
+      <small>基于全部历史回测窗口的综合表现进行排名。</small>
       <div className="categories" role="group" aria-label="策略分类">
         {["全部策略", ...categories].map((name) => (
           <CategoryButton
@@ -731,21 +741,22 @@ function Results({ result, stale }) {
       {best && (
         <>
           <h2 className="comparison-title">历史回测 · {main.name}</h2>
-          <Equity
-            result={result}
-            main={main}
-            key={main.id}
-            index={index}
-            choose={choose}
+          <WindowBar result={result} main={main} index={index} mode={mode}
+            choose={(i) => choose(main, i)}
+            switchMode={(next) => {
+              if (next === "custom") choose(main, Math.max(0, index));
+              else setMode(next);
+            }}
           />
+          {index >= 0 && <Equity result={result} main={main} key={main.id} index={index} />}
         </>
       )}
       {modal && (
         <Details
           r={modal === "score" ? null : modal}
           result={result}
-          index={index}
-          choose={choose}
+          index={Math.max(0, indexFor(modal))}
+          choose={(i) => choose(modal, i)}
           close={() => open(null)}
           compare={() => {
             setCategory("全部策略");

@@ -905,3 +905,96 @@ body:has(.ranking) {
 @media (prefers-reduced-motion: reduce) {
   .ranking .leader-light { display: none; }
 }
+
+.ranking .regime-analysis table :is(th, td) {
+  padding: 10px 7px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ranking .regime-analysis table th:first-child {
+  text-align: left;
+}
+.ranking .regime-analysis tbody th {
+  font-weight: 500;
+  color: inherit;
+  background: inherit;
+}
+.ranking .regime-analysis tr[data-current="true"] > * {
+  background: #fff7ed;
+  color: #9c5000;
+  font-weight: 600;
+}
+.ranking .regime-analysis .scroll + p {
+  font-size: 12px;
+  color: #687487;
+}
+@media (max-width: 600px) {
+  .ranking .regime-analysis table,
+  .ranking .regime-analysis tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .ranking .regime-analysis thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ranking .regime-analysis tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    padding: 8px 4px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .ranking .regime-analysis tbody tr:has(td:last-child:nth-child(6)) {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+  .ranking .regime-analysis tbody tr[data-current="true"] {
+    background: #fff7ed;
+  }
+  .ranking .regime-analysis tbody tr :is(th,td) {
+    padding: 3px 0;
+    font-size: 12px;
+    border: 0;
+  }
+  .ranking .regime-analysis tbody th:first-child {
+    grid-column: 1 / -2;
+    font-weight: 600;
+  }
+  .ranking .regime-analysis tbody td:nth-child(2)::after {content: " 个窗口"}
+  .ranking .regime-analysis td[data-metric] {text-align: center}
+  .ranking .regime-analysis td[data-metric]::before {
+    display: block;
+    content: attr(data-metric);
+    font-weight: 400;
+    font-size: 11px;
+    color: #687487;
+  }
+}
+
+.ranking .regime-analysis .scroll { max-height: none; height: auto; }
+
+.ranking .window-bar {margin:14px 0 16px}
+.ranking .window-switch {
+ display:inline-flex;max-width:100%;gap:2px;padding:4px;border-radius:12px;background:#edf0f4
+}
+.ranking .window-switch button {
+ border:1px solid transparent;background:transparent;border-radius:9px;
+ padding:6px 14px;color:#52647d;font-size:14px;line-height:20px;
+}
+.ranking .window-switch button:hover {background:white}
+.ranking .window-switch [aria-pressed=true] {background:#fff7ed;border-color:#f7931a;color:#ab5106;font-weight:600}
+.ranking .window-dates {display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:14px 0 6px}
+.ranking .window-dates select {max-width:100%;width:auto;font-size:14px}
+.ranking .window-bar dl {display:flex;flex-wrap:wrap;gap:10px 32px;margin:16px 0;font-variant-numeric:tabular-nums}
+.ranking .window-bar dt {font-size:13px;color:#687487}
+.ranking .window-bar dd {font-weight:650;font-size:17px;margin:0;overflow-wrap:anywhere}
+@media(max-width:720px){
+ .ranking .window-switch {display:grid;grid-template-columns:repeat(3,1fr)}
+ .ranking .window-switch button {padding:6px 1px;font-size:13px}
+ .ranking .window-bar dl {gap:10px 16px}
+ .ranking .window-bar dl div {min-width:26%}
+}
