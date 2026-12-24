@@ -22,7 +22,7 @@ export function g13Factor(r, s, y, day) {
   if (r.days && y.confirm) s.until = day + r.days;
   return Math.min(
     1,
-    (up ? 0.8 : 0.5) + s.cycle + (day < s.until ? 0.2 : 0),
+    (up ? (s.params?.up ?? 0.8) : (s.params?.down ?? 0.5)) + s.cycle + (day < s.until ? 0.2 : 0),
   );
 }
 
@@ -37,12 +37,18 @@ export function g13Order(r, s, x, y, day, ms, prior, old, cash, v) {
     : 0;
 }
 export function g13Guide(days, line, coreOnly = false) {
+  g13BudgetGuide(line);
+  g13SignalGuide(days, line, coreOnly);
+}
+function g13BudgetGuide(line) {
   line("风险预算 B", "取 50% 与 20% ÷ 前日 30 天年化波动率的较小值", "调仓时");
   line(
     "前日收盘高于 200 日均线",
     "使用 B 的 80%，其余情况使用 50%",
     "每日判断",
   );
+}
+export function g13SignalGuide(days, line, coreOnly = true) {
   line(
     "底部同日满足 2 项或 3 项",
     "额外使用 B 的 15% 或 30%，只保留较高档",

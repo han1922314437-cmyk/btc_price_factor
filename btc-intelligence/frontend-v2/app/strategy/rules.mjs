@@ -168,13 +168,22 @@ for (const capped of [false, true]) {
   const id = capped ? "G15-G" : "G15-F";
   add(
     id,
-    id + (capped ? " 统一风险预算" : " 完整周期增强"),
+    capped ? id + " 统一风险预算" : "WK·全周期动态配置策略",
     "80% 核心资金，20% 等待底部信号。高估后分档减仓，按估值和时间回补。" +
       (capped ? "合计目标仓位受风险预算限制。" : ""),
     "signal",
     { g13: true, g15: true, days: 90, capped },
     "历史验证中",
   );
+}
+for (const [id, title, modules, summary] of [
+  ["F36", "稳健版", "", "70% 核心资金，30% 等待底部。按趋势使用 80% 或 40% 的风险预算。"],
+  ["F36-C", "趋势增强版", "C", "根据 200 日均线方向和价格偏离程度调整趋势仓位。"],
+  ["F36-ABC", "风险控制版", "ABC", "根据估值、底部信号和价格趋势调整目标波动率、预算上限及趋势仓位。"],
+  ["F36-E", "自适应版", "ABCD", "在风险控制版基础上，根据估值和复苏信号调整核心资金与机会资金比例。"],
+]) {
+  add(id, "WK·全周期配置（" + title + "）", summary, "signal",
+    { g13: true, g15: true, days: 90, modules }, "历史验证中");
 }
 for (const r of rules) {
   r.category =

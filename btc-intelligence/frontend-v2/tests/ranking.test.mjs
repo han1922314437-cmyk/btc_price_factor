@@ -36,7 +36,7 @@ test("legacy 37 rules, every complete 3y window", () => {
   }
 });
 test("cash, holdings and mixed, five terms, repeatability", () => {
-  assert.equal(new Set(rules.map((x) => x.id)).size, 60);
+  assert.equal(new Set(rules.map((x) => x.id)).size, 64);
   for (const r of rules) assert.ok(explain(r).length);
   for (const [years, weight] of [
     [1, 0],
@@ -350,4 +350,41 @@ test("deep drawdowns wait until the threshold then invest all remaining cash", (
     assert.equal(order(n / 100), 0.8);
     assert.equal(order(n / 100 + 0.01), 0.8);
   }
+});
+
+import { f36Params } from "../app/strategy/g15.mjs";
+
+test("F36 candidates keep their signal category and exit independently at a goal", () => {
+  for (const [id, modules] of [["F36", ""], ["F36-C", "C"], ["F36-ABC", "ABC"], ["F36-E", "ABCD"]]) {
+    const r = by(id);
+    assert.equal(r.modules, modules);
+    assert.equal(r.category, "市场机会增强");
+    assert.equal(r.source, "历史验证中");
+    assert.ok(explain(r).flat().some(x => x.includes("核心比例")));
+    const term = replay(rows, r, 13, 743, 100000, 0);
+    const goal = replay(rows, { ...r, target: 0.05 }, 13, 743, 100000, 0);
+    assert.ok(goal.hit && goal.b < term.b && goal.end >= 1.05);
+  }
+});
+
+test("F36 percentile boundaries, recovery priority and trend thresholds", () => {
+  const params = y => f36Params("ABCD", { ma: 100, ...y }, false);
+  eq(params({rank: 20}).vol, 0.15);
+  eq(params({rank: 80}).vol, 0.10);
+  eq(params({rank: 80, hits: 2}).cap, 0.60);
+  eq(params({rank: 19}).base, 0.60);
+  eq(params({rank: 19, confirm: true}).base, 0.80);
+  eq(params({p: 105, slope: 0.1}).up, 0.8);
+  eq(params({p: 106, slope: 0.1}).up, 0.9);
+  eq(params({p: 94, slope: -0.1}).down, 0.3);
+  eq(params({p: 94, slope: null}).down, 0.4);
+});
+
+test("F36-E holds parameters until month start while monitoring daily signals", () => {
+  const s = { band: 0.01 };
+  const step = (day, ms, rank) => g15Order(by("F36-E"), s, {vol: 0.5},
+    { rank, ma: 100, p: 110, slope: 0.1 }, day, ms, 1, 0, 1, 0);
+  eq(step(0, false, 10), 0.6 * 0.9 * 0.4);
+  eq(step(1, false, 40), 0);
+  eq(step(2, true, 40), 0.7 * 0.9 * 0.3);
 });

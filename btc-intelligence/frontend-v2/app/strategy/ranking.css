@@ -1038,3 +1038,24 @@ body:has(.ranking) {
     width: 100%;
   }
 }
+
+@scope (.ranking) {
+  button.rank.flagship {
+    background: linear-gradient(100deg, #fffbf3, #fff 85%);
+    border-color: #efc990;
+  }
+  .rank.flagship .flag-label {
+    color: #a55206;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .rank.flagship .flag-summary {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    margin-top: 10px;
+    color: #526176;
+    line-height: 1.6;
+  }
+}

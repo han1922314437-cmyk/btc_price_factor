@@ -59,6 +59,10 @@ export function freeze(input, today, weekly = new Map()) {
       confirm: events.has(j),
       rp: costs.get(d),
       ma: v?.[11],
+      // Use only the replay history, including its 30-day warm-up.
+      slope: i >= 30 && v?.[11] > 0 && r.data[j - 30]?.[11] > 0
+        ? v[11] / r.data[j - 30][11] - 1
+        : null,
       ma50: v ? average(j, 50) : null,
       ma100: v ? average(j, 100) : null,
       weekly: weekly.get(d),

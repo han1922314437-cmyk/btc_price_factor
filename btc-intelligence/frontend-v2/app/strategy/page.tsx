@@ -1,4 +1,5 @@
 "use client";
+import { comparison } from "./flagship.mjs";
 import { useId, useEffect, useState, useRef } from "react";
 import {
   current,
@@ -504,9 +505,11 @@ function Results({ result, stale }) {
   const valid = value !== "" && +value >= 0 && +value <= 100;
   const cap = valid ? +value / 100 : -1;
   const filtered = eligible(ranked, cap);
+  const flagship = board.find((r) => r.id === "F36-C" && r.place);
   const best = filtered[0];
   const main =
     filtered.find((x) => x.id === selected) ||
+    (flagship && selected === flagship.id ? flagship : null) ||
     best ||
     (scoped ? board[0] : null);
   const indexFor = (strategy) =>
@@ -533,6 +536,12 @@ function Results({ result, stale }) {
               a.dd - b.dd,
             ][sort],
         );
+  const others = rows.filter((r) => r !== flagship);
+  const visible = expanded ? others : others.slice(0, 3);
+  const flags = flagship ? [
+    !pool.includes(flagship) && "当前分类外",
+    valid && flagship.dd > cap && "超出回撤限制",
+  ].filter(Boolean) : [];
   const unranked = pool.filter((x) => !x.place);
   return (
     <>
@@ -643,7 +652,7 @@ function Results({ result, stale }) {
         </div>
       </div>
       {!valid && <p>请输入 0 至 100 之间的百分比。</p>}
-      {!best ? (
+      {!best && !flagship ? (
         <section>没有符合条件的策略，请放宽最大回撤筛选或检查数据。</section>
       ) : (
         <div className="rank head">
@@ -672,14 +681,18 @@ function Results({ result, stale }) {
         </div>
       )}
       <div id="cards">
-        {(expanded ? rows : rows.slice(0, 3)).map((r) => (
+        {!flagship && <small>旗舰策略 F36-C · 本次结果缺少有效排名，暂无法对照。</small>}
+        {(flagship ? [flagship, ...visible] : visible).map((r) => (
           <button
             key={r.id}
-            className={"rank " + (r.place === 1 ? "first" : "")}
+            className={"rank " + (r.place === 1 ? "first" : "") + (r === flagship ? " flagship" : "")}
             onClick={() => open(r)}
           >
             <span className="num">{String(r.place).padStart(2, "0")}</span>
             <span className="info">
+              {r === flagship && (
+                <small className="flag-label">旗舰策略 · 固定对照{flags.map((flag) => " · " + flag)}</small>
+              )}
               <span className="idname">
                 {r.g13 ? (
                   <>
@@ -797,6 +810,11 @@ function Results({ result, stale }) {
                 />
               </svg>
             </span>
+            {r === flagship && (
+              <small className="flag-summary">
+                {comparison(r, others[0], scoped, target, scoped ? localSort : sort)}
+              </small>
+            )}
             {r.place === 1 && (
               <svg className="leader-light" aria-hidden="true" fill="none">
                 <rect
@@ -822,7 +840,8 @@ function Results({ result, stale }) {
           </button>
         ))}
       </div>
-      {rows.length > 3 && (
+      {flagship && !best && valid && <p>当前筛选无匹配策略，仅展示旗舰策略供对照。</p>}
+      {others.length > 3 && (
         <button
           type="button"
           className="block mx-auto mt-4"
@@ -830,7 +849,7 @@ function Results({ result, stale }) {
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "收起" : `展开剩余 ${rows.length - 3} 个策略`}
+          {expanded ? "收起" : `展开剩余 ${others.length - 3} 个策略`}
         </button>
       )}
       {unranked.length > 0 && (
@@ -843,11 +862,11 @@ function Results({ result, stale }) {
           ))}
         </details>
       )}
-      {(best || (scoped && all.some((r) => daily[r.id]))) && (
+      {main && (
         <>
           <h2 className="comparison-title">
             历史回测 · {main.name}
-            {!best && "（筛选外）"}
+            {!filtered.includes(main) && "（筛选外）"}
           </h2>
           <WindowBar
             result={result}
