@@ -11,14 +11,14 @@ export default async function Page({
   const { slug } = await params,
     r = reports.find((x) => x.slug === slug)!;
   return (
-    <main>
+    <main className="dashboard-content">
       <a href="/v2/reports/">← 机构报告</a>
-      <div className="mt-8 ink">
+      <div className="mt-[var(--section)] ink">
         {r.org}　·　{r.date}
       </div>
       <h1 className="headline">{r.question}</h1>
       <p>{r.purpose}</p>
-      <article className="my-8">
+      <article className="my-[var(--section)]">
         <small>报告结论 · 截至发布日</small>
         <h3>{r.finding}</h3>
         <a href={r.url} target="_blank" rel="noopener noreferrer">

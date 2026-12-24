@@ -1,0 +1,189 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>图表组件 · 比特币研究</title><style id=theme>
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 4px;
+  --section: 16px;
+  --radius: 24px;
+  --metric: 28px;
+  --body: 14px;
+}
+@media (max-width: 640px) {
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 8px;
+  --section: 20px;
+  --radius: 14px;
+  --metric: 24px;
+  --body: 14px;
+}
+}
+
+:root { --metric: 28px; --body: 14px; }
+.btc-title { font: 600 26px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 42px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 19px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 28px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+:root { --metric: 24px; --body: 14px; }
+.btc-title { font: 600 22px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 34px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 17px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 24px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+}
+
+/* C 白底柔影 */
+:root {
+  --btc-background: #ffffff;
+  --btc-surface: #ffffff;
+  --btc-border-color: #dce1e8;
+  --btc-price-line: #f7931a;
+  --btc-ma200: #3268dc;
+  --btc-realized-price: #8553ca;
+  --btc-positive: #07815d;
+  --btc-negative: #c34645;
+  --btc-border-width: 0px;
+  --btc-shadow: 0 8px 28px 0px #192b461f;
+}
+.btc-page {background:var(--btc-background)}
+.btc-card {box-sizing:border-box; background:var(--btc-surface); padding:var(--pad); border-radius:var(--radius); border:var(--btc-border-width) solid var(--btc-border-color); box-shadow:var(--btc-shadow)}
+.btc-up {color:var(--btc-positive)}
+.btc-down {color:var(--btc-negative)}
+.ui{font:var(--fs)/1.45 Arial,"PingFang SC",sans-serif;color:#191e27}
+.ui *{box-sizing:border-box}
+.ui :is(button,select,input){font:inherit;color:inherit;accent-color:var(--accent)}
+.ui :is(button,select,input[type=checkbox],input[type=range]){cursor:pointer}
+.ui :is(button,.entry,select){border-radius:var(--round);height:var(--height);border:1px solid #dce1e8;background:white;padding:0 14px;transition:background .15s,box-shadow .15s,border-color .15s}
+.ui button{font-weight:600;white-space:nowrap}
+.ui .action,.ui .group .active{background:var(--accent);border-color:var(--accent);color:var(--fore)}
+.ui button:hover:not(:disabled),.ui .hover{background:var(--soft);border-color:var(--accent);color:var(--deep)}
+.ui .action:hover:not(:disabled),.ui .action.hover{background:var(--deep);color:var(--hover-text);border-color:var(--deep)}
+.ui button:active:not(:disabled),.ui .pressed{filter:brightness(.83);transform:translateY(1px)}
+.ui :is(button,input,select):focus-visible,.ui .focus,.ui .entry:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:2px}
+.ui button:disabled{cursor:not-allowed;opacity:.36}
+.ui .entry,.ui select{display:flex;width:100%;align-items:center;gap:6px;background:var(--field);border:var(--stroke);border-bottom:1px solid var(--edge);border-radius:var(--input-round);padding:0 12px;margin-top:7px;min-width:0}
+.ui .entry input{width:100%;min-width:0;border:none;background:none;outline:0!important;padding:0;font-variant-numeric:tabular-nums}
+.ui .entry:has(input:invalid){border:1px solid var(--btc-negative)}
+.ui .group{display:flex;gap:4px;flex-wrap:wrap}
+.ui .group button{border:1px solid transparent;color:#586579;padding:0 12px}
+.ui .group .active{background:var(--selected);color:var(--selected-text);border-radius:var(--tab-round);box-shadow:var(--underline)}
+.ui input[type=checkbox]{width:17px;height:17px;margin:0}
+.ui input[type=range]{width:100%;margin:10px 0}
+.ui input.switch{appearance:none;width:38px;height:22px;border-radius:22px;background:#cbd2dc;padding:3px;transition:background .15s}
+.ui .switch:before{content:"";display:block;background:white;width:16px;height:16px;border-radius:50%;box-shadow:0 1px 4px #15243930;transition:transform .15s}
+.ui .switch:checked{background:var(--accent)}
+.ui .switch:checked:before{transform:translateX(16px)}
+.ui .icon{width:var(--height);padding:0;font-size:19px}
+.ui .tip{position:relative;display:inline-flex}
+.ui .tip button{width:19px;height:19px;border-radius:50%;padding:0;font-size:12px;color:#667183}
+.ui .tip span{display:none;position:absolute;background:#192433;color:white;box-shadow:0 4px 18px #14213a18;top:26px;left:-110px;width:210px;z-index:3;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.6}
+.ui .tip:hover span,.ui .tip:focus-within span{display:block}
+
+.ui{--accent:#f7931a;--deep:#df7908;--soft:#fff4e5;--fore:white;--hover-text:white;--height:40px;--round:10px;--fs:14px;--stroke:1px solid #dce1e8;--edge:#dce1e8;--field:white;--input-round:10px;--selected:#f7931a;--selected-text:white;--tab-round:10px;--underline:none}
+.ui button{color:#374151}
+.ui .group button{color:#374151;height:36px;font-weight:500;border-color:#e2e6ec}
+.ui button:is(:hover,.hover):not(:disabled){background:#fff4e5;color:#c45d00;border-color:#ffd2a2}
+.ui :is(button.action,.group button.active),.ui :is(button.action,.group button.active):is(:hover,.hover):not(:disabled){background:#f7931a;color:white;border-color:#f7931a;font-weight:600}
+.ui button:is(:active,.pressed):not(:disabled),.ui button.action:is(:active,.pressed):not(:disabled),.ui .group button.active:active:not(:disabled){background:#df7908;color:white;border-color:#df7908;filter:none}
+.ui button.action:disabled:not(.busy),.ui button:disabled:not(.busy){color:#9ca3af;background:#f3f4f6;opacity:1;border-color:#f3f4f6}
+.ui button.busy:disabled{opacity:1;cursor:wait}
+.busy:before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border:2px solid white;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ui button:focus-visible,.ui button.focus{outline:3px solid #ffcf9c;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.busy:before{animation:none}}
+</style><style>
+*{box-sizing:border-box}body{margin:0;background:#fff}main,header{width:min(94%,1180px);margin:auto}header,.row,.tools,.keys{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{padding:17px 0;border-bottom:1px solid #e7eaf0}.logo{border-radius:50%;background:#f7931a;color:white;font:bold 23px/34px Arial;width:34px;text-align:center;transform:rotate(12deg)}.push{margin-left:auto}h1,h2,p{margin:0}.intro{margin:24px var(--margin) 17px}.pill{font-size:12px;background:#fff3df;color:#975000;padding:5px 10px;border-radius:30px}.ui .options{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin:0 var(--margin) 22px}.ui .options button{height:auto;text-align:left;display:flex;align-items:center;gap:14px;padding:13px;border-radius:15px}.options svg{width:64px;flex:none}.options small{display:block;margin-top:4px}.ui .options .picked{border:1px solid #f7931a;box-shadow:0 0 0 1px #f7931a;background:#fffaf4;color:#191e27}.btc-card{margin-inline:var(--margin)}.tools{gap:8px}.ui .tools button{font-size:13px;padding-inline:12px;height:34px}.ui .tools .group{gap:4px}.top{margin:4px 4px 15px}.strip{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:0 4px 9px}.strip strong{font-size:25px;letter-spacing:-.6px}.strip b{font-variant-numeric:tabular-nums}.ui .keys button{height:auto;min-height:42px;border:0;display:flex;align-items:center;gap:8px;padding:5px 8px;font-weight:400}.keys i{width:18px;height:3px;border-radius:6px}.keys button b{font-weight:600}.keys .off{opacity:.55;text-decoration:line-through}.plot{min-width:0;flex:1;position:relative}canvas{width:100%;height:340px;display:block;touch-action:pan-y}.chart{display:flex;flex-direction:column}.chart.side{flex-direction:row-reverse;gap:16px}.side .keys{flex-direction:column;align-items:stretch;justify-content:center;width:185px;border-left:1px solid #edf0f4;padding-left:12px}.ui .side .keys button{flex-wrap:wrap;text-align:left}.side .keys b{display:block;width:100%;font-size:20px;padding-left:26px}.bottom .keys{order:2;justify-content:center}.phase{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:10px 5px;font-size:12px;color:#465264}.phase i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.footer{border-top:1px solid #edf0f4;padding:12px 3px 0;margin-top:6px}.settings{margin:22px var(--margin) 30px;padding:16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:18px}.settings label{display:flex;gap:7px;align-items:center;font-size:13px}.settings input[type=range]{width:105px}.ui .settings button{height:34px;font-size:13px}#mvrv{height:108px}.sub{margin-top:8px;padding-top:10px;border-top:1px solid #e8ebf1}.ui .compact{height:34px;font-size:13px}.ui .keys{gap:6px}.tools select{width:auto;margin:0}.ui input{margin:0}#periodNote{font-size:13px}.locked{color:#a45400}.ui .options button:active{color:#191e27!important} [hidden]{display:none!important}
+@media(max-width:970px){.ui .options{grid-template-columns:repeat(2,1fr)}.tools{margin-left:0}.top{align-items:flex-start;flex-direction:column}.strip{gap:8px}.chart.side{flex-direction:column}.side .keys{flex-direction:row;width:auto;border:none;padding:0;justify-content:start}.side .keys b{font-size:14px;padding-left:0;width:auto}.ui .side .keys button{flex-direction:column;align-items:flex-start}.side .keys i{width:100%}}
+@media(max-width:640px){main,header{width:96%}header{padding:12px 8px}.ui .options svg{display:none}.ui .options button{padding:9px;white-space:normal;font-size:13px}.options small{font-size:11px}.ui .options{gap:8px}.ui .tools button{padding:0 8px}.ui .keys button{font-size:12px;min-height:30px;padding:3px 5px}.keys i{width:10px}.ui .keys{gap:3px}.strip strong{font-size:20px}.phase{gap:8px}.settings{gap:13px}.ui header button{padding:0 8px;height:34px;font-size:12px}header .btc-caption{display:none}.intro{margin-top:14px}canvas{height:265px}.footer .push{margin-left:0}}
+</style>
+<body class=ui><header><i class=logo>₿</i><b style="font-size:16px">比特币研究</b><span class=btc-caption> /　设计系统　 /　图表</span><button id=reset class=push>恢复默认</button><button class=action id=save>导出配置 ↓</button></header>
+<main><div class="row intro"><h1 class=btc-title>图表组件</h1><span class=pill>模拟数据</span><span class="btc-caption push">切换方案保留时间范围与指标选择</span></div>
+<div class=options id=options></div>
+<section class=btc-card><div class="row top"><h2 class=btc-heading>比特币价格与估值</h2><div class="tools push"><div id=period class=group></div><div id=scale class=group></div><button id=full>重置缩放</button></div></div>
+<div class=strip><span class=btc-caption id=date></span><strong id=price></strong><b id=change></b><span id=state class=pill></span><span class="btc-caption push" id=lock></span></div>
+<div class=chart id=chart><div class=keys id=keys></div><div class=plot><canvas id=plot tabindex=0 aria-label="价格图，左右方向键逐日查看，回车锁定，Esc 解除"></canvas><div class=sub hidden id=sub><div class=row><b>MVRV</b><span id=ratio></span><span class="btc-caption push">虚线参考值 1.0</span></div><canvas id=mvrv aria-label="MVRV 同步副图"></canvas></div></div></div>
+<div id=phase class=phase></div><div class="row footer"><span id=periodNote></span><span class="btc-caption push">点击锁定读数 · 横拖放大 · 双击复位</span></div>
+</section>
+<div class=settings><b>显示设置</b><label><input type=checkbox id=grid>网格线</label><label><input type=checkbox id=bands>市场区间</label><label><input type=checkbox id=area>价格渐变</label><label><input type=checkbox id=lower>MVRV 副图</label><label>线宽<input type=range min=1 max=4 step=.5 id=weight><output id=px></output></label></div>
+<p class=btc-caption style="margin:0 8px 30px" id=help></p></main>
+<script>
+const $=id=>document.getElementById(id),colors=['#F7931A','#3268DC','#8553CA'],names=['BTC 价格','200 日均线','实现价格'],phaseNames=['趋势强势','趋势调整','趋势弱势','潜在修复'],fills=['#e5f6ed','#fff3cf','#fce4e3','#e2eeff'],scheme=['纯净折线','渐变面积','市场区间','主副图联动'],desc=['顶部图例 · 白底','底部图例 · 橙色填充','四色分区 · 起止日期','侧边读数 · MVRV'],flags=['grid','bands','area','lower'],DAY=86400000,N=1461,origin=Date.UTC(2022,0,1)
+let seed=23
+function rnd(){seed=seed*16807%2147483647;return seed/2147483647-.5}
+const points=[47000,39400,21700,19800,16500,23700,29800,26700,41000,62000,56000,66500,94500,77000,106000,119000,84200]
+let prices=[],data=[],noise=0
+for(let i=-200;i<N;i++){let t=Math.max(0,i/(N-1)*16),j=Math.min(15,Math.floor(t));noise=.94*noise+.032*rnd();let v=(i<0?55000-8000*(i+200)/200:points[j]+(points[j+1]-points[j])*(t-j))*Math.exp(noise+.036*Math.sin(i/13)+.016*Math.cos(i/5));prices.push(v)
+if(i>=0){let ma=prices.slice(-200).reduce((a,b)=>a+b)/200,rp=24500-5000*Math.sin(i/216)+36000*(i/N)**2,phase=v>=ma?(v>=rp?0:3):(v>=rp?1:2);data.push({v:[v,ma,rp],phase,ratio:v/rp})}}
+const date=i=>new Date(origin+i*DAY).toISOString().slice(0,10),usd=n=>'$'+Math.round(n).toLocaleString('en-US')
+let style,lo,hi,log,visible,pin,hover,drag,brush,period,cache
+function buttons(id,labels,n,fn){$(id).replaceChildren(...labels.map((s,i)=>{let b=document.createElement('button');b.innerHTML=s;b.setAttribute('aria-pressed',i===n);b.className=i===n?'active':'';b.onclick=()=>fn(i);return b}))}
+function choose(i){style=i;flags.forEach((s,j)=>$(s).checked=[true,i===2,i===1,i===3][j]);$('chart').className='chart '+['','bottom','','side'][i];[...$('options').children].forEach((b,j)=>{b.classList.toggle('picked',i===j);b.setAttribute('aria-pressed',i===j)});draw()}
+scheme.forEach((s,i)=>{let b=document.createElement('button'),path='M2 29L10 23L15 25L22 13L28 18L38 10L43 15L51 6L56 9L62 3';b.innerHTML='<svg viewBox="0 0 64 38">'+(i===2?'<path fill="#fce4e3" d="M0 0h20v38H0Z"/><path fill="#e5f6ed" d="M20 0h44v38H20Z"/>':'')+'<path d="'+path+(i===1?'V36H2Z':'')+'" fill="'+(i===1?'#ffecd1':'none')+'" stroke="#f7931a" stroke-width="2"/><path d="M2 30 Q24 24 62 14" stroke="#3268dc" fill="none"/><path d="'+(i===3?'M2 36L13 31L22 34L32 29L42 33L58 27':'M2 33L62 24')+'" stroke="#8553ca" fill="none"/></svg><span>'+'ABCD'[i]+' · '+s+'<small class=btc-caption>'+desc[i]+'</small></span>';b.onclick=()=>choose(i);$('options').append(b)})
+function range(i){period=i;hi=N-1;lo=Math.max(0,N-[90,365,730,1095,N][i]);pin=hover=null;toolbar();draw()}
+function toolbar(){buttons('period',['90 天','1 年','2 年','3 年','全部'],period,range);buttons('scale',['线性','对数'],+log,i=>{log=!!i;toolbar();draw()})}
+function reset(){log=false;visible=[true,true,true];pin=hover=drag=brush=null;lo=0;hi=N-1;period=4;$('weight').value=2;toolbar();$('keys').replaceChildren(...names.map((s,i)=>{let b=document.createElement('button');b.innerHTML='<i style="background:'+colors[i]+'"></i>'+s+'<b></b>';b.onclick=()=>{visible[i]=!visible[i];draw()};return b}));choose(0)}
+function render(id,sub,idx){
+const el=$(id),w=el.clientWidth,h=el.clientHeight,dpr=Math.max(1.5,devicePixelRatio),ctx=el.getContext('2d');if(!w)return
+if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr)}
+ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='white';ctx.fillRect(0,0,w,h)
+let l=7,r=w-(w<500?53:67),top=12,bot=h-(sub?9:30),x=i=>l+(i-lo)*(r-l)/(hi-lo),trans=v=>log&&!sub?Math.log(v):v,inv=v=>log&&!sub?Math.exp(v):v
+let a=Infinity,b=-Infinity
+for(let i=lo;i<=hi;i++){let vals=sub?[data[i].ratio,1]:data[i].v.filter((v,k)=>visible[k]);a=Math.min(a,...vals);b=Math.max(b,...vals)}
+a=trans(a);b=trans(b);let pad=(b-a)*.075||1;a-=pad;b+=pad;if(!log||sub)a=Math.max(0,a)
+let y=v=>bot-(trans(v)-a)/(b-a)*(bot-top)
+if(!sub)cache={l,r}
+function line(x1,y1,x2,y2,c,d=[]){ctx.beginPath();ctx.setLineDash(d);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])}
+if(!sub&&$('bands').checked){for(let i=lo,j;i<=hi;i=j){j=i+1;while(j<=hi&&data[j].phase===data[i].phase)j++;ctx.fillStyle=fills[data[i].phase];ctx.fillRect(Math.max(l,x(i-.5)),top,Math.min(r,x(j-.5))-Math.max(l,x(i-.5)),bot-top)}}
+ctx.font='12px Arial';ctx.fillStyle='#667183';ctx.textAlign='left'
+let ticks=sub?2:w<500?4:6
+for(let i=0;i<=ticks;i++){let yy=bot-i*(bot-top)/ticks,v=inv(a+i*(b-a)/ticks)
+if($('grid').checked)line(l,yy,r,yy,'#dfe5ec',[3,4]);ctx.fillText(sub?v.toFixed(2):w<500?'$'+(v/1000).toFixed(1)+'k':usd(v),r+7,yy+4)}
+if(!sub){let num=Math.max(2,Math.floor((r-l)/115));for(let j=0;j<=num;j++){let i=Math.round(lo+j*(hi-lo)/num);ctx.textAlign=j===0?'left':j===num?'right':'center';ctx.fillText(date(i).slice(hi-lo<340?5:0,hi-lo<340?10:7),x(i),h-7)}}
+else line(l,y(1),r,y(1),'#8553ca',[4,4])
+for(let k of sub?[3]:[2,1,0]){if(!sub&&!visible[k])continue;let val=i=>sub?data[i].ratio:data[i].v[k],color=sub?'#8553CA':colors[k]
+let path=new Path2D();for(let i=lo;i<=hi;i++)path[i===lo?'moveTo':'lineTo'](x(i),y(val(i)))
+if(!k&&$('area').checked){let fill=new Path2D(path);fill.lineTo(r,bot);fill.lineTo(l,bot);let g=ctx.createLinearGradient(0,top,0,bot);g.addColorStop(0,'#f7931a50');g.addColorStop(1,'#f7931a03');ctx.fillStyle=g;ctx.fill(fill)}
+ctx.lineWidth=+$('weight').value*(k===0?1:.87);ctx.lineJoin='round';ctx.strokeStyle=color;ctx.stroke(path)}
+if(pin!==null||hover!==null)line(x(idx),top,x(idx),bot,'#6a7485',[4,3])
+for(let k of sub?[3]:[0,1,2]){if(!sub&&!visible[k])continue;ctx.beginPath();ctx.arc(x(idx),y(sub?data[idx].ratio:data[idx].v[k]),4.5,0,7);ctx.fillStyle=sub?'#8553ca':colors[k];ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='white';ctx.stroke()}
+if(drag!==null&&brush!==null){ctx.fillStyle='#3268dc24';ctx.fillRect(x(drag),top,x(brush)-x(drag),bot-top)}
+}
+function draw(){
+let i=pin??hover??hi,d=data[i],v=d.v[0],change=(v/(i?data[i-1].v[0]:prices[199])-1)*100
+$('date').textContent=date(i);$('price').textContent=usd(v);$('change').className=change>=0?'btc-up':'btc-down';$('change').textContent='单日 '+(change>0?'+':'')+change.toFixed(2)+'%'
+$('state').style.background=fills[d.phase];$('state').style.color='#354354';$('state').textContent=phaseNames[d.phase]
+$('lock').textContent=pin!==null?'读数已锁定 · 再次点击解锁':hover!==null?'跟随指针':'区间末日'
+$('sub').hidden=!$('lower').checked;$('ratio').textContent=d.ratio.toFixed(2);$('px').textContent=$('weight').value+'px'
+;[...$('keys').children].forEach((b,k)=>{b.querySelector('b').textContent=visible[k]?usd(d.v[k]):'已隐藏';b.classList.toggle('off',!visible[k]);b.setAttribute('aria-pressed',visible[k]);b.disabled=visible[k]&&visible.filter(Boolean).length===1})
+let start=i,end=i;while(start>0&&data[start-1].phase===d.phase)start--;while(end<N-1&&data[end+1].phase===d.phase)end++
+$('phase').hidden=!$('bands').checked
+$('periodNote').textContent=$('bands').checked?phaseNames[d.phase]+'　'+date(start)+' 至 '+date(end)+' · '+(end-start+1)+' 天':date(lo)+' 至 '+date(hi)+'　·　'+(hi-lo+1)+' 天'
+$('help').textContent='示例数据由程序生成，均线按 200 个模拟日收盘价计算，MVRV 为价格除以模拟实现价格。'+($('bands').checked?'区间按价格相对均线和实现价格的位置划分，起止日期按完整样本内连续同色区间统计。隐藏曲线不会改变分区。':'点击图例隐藏或恢复曲线。聚焦图表后可用左右方向键移动，按 Enter 锁定，Esc 解除。')
+render('plot',false,i);if(!$('sub').hidden)render('mvrv',true,i)
+}
+$('phase').innerHTML=phaseNames.map((s,i)=>'<span><i style="background:'+fills[i]+';border:1px solid #0001"></i>'+s+'</span>').join('')
+for(let id of ['plot','mvrv']){let c=$(id),get=e=>Math.max(lo,Math.min(hi,Math.round(lo+(e.clientX-c.getBoundingClientRect().left-cache.l)*(hi-lo)/(cache.r-cache.l))))
+c.onpointermove=e=>{if(drag!==null)brush=get(e);if(pin===null)hover=get(e);draw()}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=get(e);brush=null}
+c.onpointerup=e=>{if(drag===null)return;let j=get(e);if(Math.abs(j-drag)>=5){lo=Math.min(j,drag);hi=Math.max(j,drag);pin=hover=null;period=-1;toolbar()}else{pin=pin===null?j:null;hover=null}brush=drag=null;draw()}
+c.onpointercancel=()=>{drag=brush=hover=null;draw()};c.onpointerleave=()=>{hover=null;draw()};c.ondblclick=()=>range(4)
+}
+$('plot').onkeydown=e=>{let i=pin??hover??hi;if(e.key==='Escape')pin=hover=null;else if(e.key==='Enter'){pin=pin===null?i:null;hover=null}else if(['ArrowLeft','ArrowRight'].includes(e.key)){let j=Math.max(lo,Math.min(hi,i+(e.key==='ArrowLeft'?-1:1)));if(pin!==null)pin=j;else hover=j}else return;e.preventDefault();draw()}
+flags.concat('weight').forEach(k=>$(k).oninput=draw);$('full').onclick=()=>range(4);$('reset').onclick=reset
+function download(url,name){let a=document.createElement('a');a.href=url;a.download=name;a.click()}
+$('save').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify({scheme:scheme[style],brand:colors[0],lines:names.map((name,i)=>({name,color:colors[i],visible:visible[i]})),scale:log?'log':'linear',start:date(lo),end:date(hi),lineWidth:+$('weight').value,legend:['top','bottom','top','right'][style],...Object.fromEntries(flags.map(k=>[k,$(k).checked]))},null,2)],{type:'application/json'}));download(url,'btc-chart-'+'ABCD'[style]+'.json');setTimeout(()=>URL.revokeObjectURL(url),1500)}
+reset();new ResizeObserver(draw).observe($('plot'))
+</script></body></html>

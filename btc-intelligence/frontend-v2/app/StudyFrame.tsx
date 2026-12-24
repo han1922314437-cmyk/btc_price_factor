@@ -16,7 +16,18 @@ export default function StudyFrame({
       frame.style.height =
         Math.ceil(entry.target.getBoundingClientRect().height) + 2 + "px";
     });
+    // Same-origin study documents do not inherit the Dashboard CSS variables.
+    function syncSpacing() {
+      const root = frame?.contentDocument?.documentElement;
+      if (!root) return;
+      const theme = getComputedStyle(document.body);
+      for (const key of ["--gap", "--pad", "--section", "--margin"]) {
+        root.style.setProperty(key, theme.getPropertyValue(key));
+      }
+    }
+    window.addEventListener("resize", syncSpacing);
     function observeStudy() {
+      syncSpacing();
       observer.disconnect();
       const main = frame?.contentDocument?.querySelector("main");
       if (main) observer.observe(main, { box: "border-box" });
@@ -26,6 +37,7 @@ export default function StudyFrame({
     observeStudy();
     return () => {
       observer.disconnect();
+      window.removeEventListener("resize", syncSpacing);
       frame.removeEventListener("load", observeStudy);
     };
   }, []);

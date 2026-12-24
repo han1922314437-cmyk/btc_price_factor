@@ -1,0 +1,14 @@
+{
+  "scheme": "斑马纹表格",
+  "variant": "zebra",
+  "brand": "#F7931A",
+  "theme": "C",
+  "cellPaddingY": 15,
+  "pageSize": 5,
+  "sortBy": "综合评分",
+  "order": "desc",
+  "drawdownSort": "absolute",
+  "meters": true,
+  "colors": true,
+  "labels": true
+}

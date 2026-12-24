@@ -114,7 +114,7 @@ export function Directory({ factors }: { factors: Factor[] }) {
     <>
       {error && retry}
       {!data && !error && <p>读取中…</p>}
-      <div className={technical ? "technical-grid" : "grid md:grid-cols-2 gap-4 mb-8"}>
+      <div className={technical ? "technical-grid" : "grid md:grid-cols-2 gap-[var(--gap)] mb-[var(--section)]"}>
         {available.map((f) => {
           const r = data?.latest.factors[f.id];
           if (!data || r?.value == null) return null;
@@ -152,13 +152,13 @@ export function Observation({ id, name, unit, detail }: Item & {detail?: boolean
     day = r?.observation_at?.slice(0, 10) ?? last?.[0];
   if (val == null)
     return (
-      <article className="my-6">
+      <article className="my-[var(--section)]">
         <h3>暂无有效读数</h3>
         <p>{r?.reason || "当前数据源没有提供这一序列。"}</p>
       </article>
     );
   return (
-    <section className="my-7">
+    <section className="my-[var(--section)]">
       <div className="row">
         <div>
           <strong>{printValue(val, unit)}</strong>
@@ -191,7 +191,7 @@ export function ReportChart({ items }: { items: Item[] }) {
   const [item, set] = useState(items[0]);
   return (
     <>
-      <div className="flex flex-wrap gap-2 mt-6">
+      <div className="flex flex-wrap gap-2 mt-[var(--section)]">
         {items.map((x) => (
           <button
             className="chip"

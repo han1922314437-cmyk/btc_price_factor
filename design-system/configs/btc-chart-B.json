@@ -1,0 +1,30 @@
+{
+  "scheme": "渐变面积",
+  "brand": "#F7931A",
+  "lines": [
+    {
+      "name": "BTC 价格",
+      "color": "#F7931A",
+      "visible": true
+    },
+    {
+      "name": "200 日均线",
+      "color": "#3268DC",
+      "visible": true
+    },
+    {
+      "name": "实现价格",
+      "color": "#8553CA",
+      "visible": true
+    }
+  ],
+  "scale": "linear",
+  "start": "2022-01-01",
+  "end": "2025-12-31",
+  "lineWidth": 2,
+  "legend": "bottom",
+  "grid": true,
+  "bands": true,
+  "area": false,
+  "lower": true
+}

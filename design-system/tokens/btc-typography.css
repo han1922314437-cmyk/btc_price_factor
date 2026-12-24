@@ -1,0 +1,45 @@
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 4px;
+  --section: 16px;
+  --radius: 24px;
+  --metric: 28px;
+  --body: 14px;
+}
+@media (max-width: 640px) {
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 8px;
+  --section: 20px;
+  --radius: 14px;
+  --metric: 24px;
+  --body: 14px;
+}
+}
+
+:root { --metric: 28px; --body: 14px; }
+.btc-title { font: 600 26px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 42px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 19px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 28px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+:root { --metric: 24px; --body: 14px; }
+.btc-title { font: 600 22px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 34px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 17px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 24px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+}

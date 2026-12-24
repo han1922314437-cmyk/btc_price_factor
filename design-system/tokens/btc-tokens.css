@@ -1,0 +1,20 @@
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 4px;
+  --section: 16px;
+  --radius: 24px;
+  --metric: 28px;
+  --body: 14px;
+}
+@media (max-width: 640px) {
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 8px;
+  --section: 20px;
+  --radius: 14px;
+  --metric: 24px;
+  --body: 14px;
+}
+}

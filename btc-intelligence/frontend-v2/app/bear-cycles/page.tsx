@@ -125,10 +125,7 @@ export default function Page() {
               })}
             </div>
             <div className="row mb-3">
-              <small>
-                图例为整轮高点 → 低点 · 空心点标记窗口内低点 · 至少保留一条曲线
-              </small>
-              <button
+              <button className="ml-auto"
                 onClick={() => {
                   choose(null);
                   change(500);

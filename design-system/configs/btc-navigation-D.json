@@ -1,0 +1,13 @@
+{
+  "variant": "D",
+  "navigation": "可折叠侧栏",
+  "header": "常驻目录 · 图标收起",
+  "brand": "#F7931A",
+  "theme": "C",
+  "sidebarCollapsed": true,
+  "preview": "市场总览",
+  "crumb": false,
+  "subtitle": false,
+  "updated": false,
+  "sticky": true
+}

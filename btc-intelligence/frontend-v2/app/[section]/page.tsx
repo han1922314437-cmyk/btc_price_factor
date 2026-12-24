@@ -15,9 +15,9 @@ export default async function Page({
   const { section } = await params;
   if (section === "reports")
     return (
-      <main>
+      <main className="dashboard-content">
         <h1 className="headline">机构研究</h1>
-        <div className="grid md:grid-cols-2 gap-5">
+        <div className="grid md:grid-cols-2 gap-[var(--gap)]">
           {reports.map((r) => (
             <a
               key={r.slug}
@@ -39,7 +39,7 @@ export default async function Page({
   if (section === "framework") return <Atlas directions={directions()} />;
   const d = dimensions.find((d) => d.id === section)!;
   return (
-    <main>
+    <main className="dashboard-content">
       <h1 className="headline">{d.name_zh}</h1>
       <Directory
         factors={factors.filter((f) => f.dimension === section)}

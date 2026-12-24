@@ -11,9 +11,9 @@
       font-variant-numeric: tabular-nums;
     }
     main {
-      width: min(1220px, 93%);
+      width: 100%;
       margin: auto;
-      padding: 22px 0 60px;
+      padding: var(--section, 16px) var(--margin, 4px) 60px;
     }
     nav,
     .row,
@@ -86,13 +86,12 @@
     .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-      margin: 22px 0 30px;
+      gap: var(--gap, 12px);
     }
     .metrics {
       border: 1px solid #e7e9ed;
       border-radius: 15px;
-      padding: 18px 22px;
+      padding: var(--pad, 16px);
     }
     .dot {
       display: inline-block;
@@ -103,7 +102,7 @@
     }
     .toolbar {
       border-top: 1px solid #eee;
-      padding: 20px 0 9px;
+      padding: var(--section, 16px) 0 var(--gap, 12px);
     }
     .controls {
       display: flex;
@@ -176,7 +175,7 @@
     }
     .panel {
       border-top: 1px solid #eceff1;
-      padding: 12px 0;
+      padding: var(--gap, 12px) 0;
     }
     .panel button {
       width: 100%;
@@ -193,13 +192,13 @@
       color: #888;
     }
     .history {
-      padding-top: 27px;
+      padding-top: var(--section, 16px);
       border-top: 1px solid #eee;
-      margin-top: 12px;
+      margin-top: var(--gap, 12px);
     }
     .metrics {
       grid-template-columns: repeat(4, 1fr);
-      margin: 16px 0;
+      margin: var(--section, 16px) 0;
     }
     .metrics strong {
       font-size: 25px;
@@ -235,7 +234,7 @@
     }
     .signal-rationale strong { color: #191b1f; }
     .signal-rationale, details {
-      margin: 24px 0;
+      margin: var(--section, 16px) 0;
       line-height: 1.9;
       color: #606871;
     }
@@ -298,9 +297,7 @@
       .top {
         align-items: start;
       }
-      main {
-        padding-top: 12px;
-      }
+
     }
     .panel .row { gap: 6px; text-align: left; }
     .panel .row span { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -318,9 +315,11 @@
     }
     .signals {
       display:grid; grid-template-columns:repeat(3,1fr) clamp(92px,11%,124px);
-      align-items:center; height:86px; margin:14px 0; background:white;
+      align-items:center; height:86px; margin:var(--section, 16px) 0; background:white;
       font-variant-numeric:tabular-nums;
     }
+    /* Keep the transparent corners of rotated segments inside each dial. */
+    #ring, .signals .score { overflow: clip; }
     #ring {
       position:relative; display:grid; place-items:center;
       width:64px; height:64px; grid-column:4; grid-row:1; justify-self:end; margin-right:10px;
@@ -382,7 +381,7 @@
 
 /* Embedded study viewport equals the parent content width. */
 @media (min-width: 1200px) {
-  main { width: 100%; padding-inline: 2px; }
+
   body { font-size: 15px; }
   .btc-readout, .legend { font-size: 14px; }
 }

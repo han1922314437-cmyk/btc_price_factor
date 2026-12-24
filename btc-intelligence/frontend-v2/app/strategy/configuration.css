@@ -6,7 +6,7 @@
     sans-serif;
   font-variant-numeric: tabular-nums;
   color: #191e27;
-  margin-bottom: 16px;
+  margin-bottom: var(--section);
   h1 {
     font-size: 26px;
     font-weight: 600;
@@ -28,7 +28,7 @@
     background: white;
     border-radius: 24px;
     box-shadow: 0 8px 28px #192b461f;
-    padding: 16px;
+    padding: var(--pad);
   }
   .labHeader button {
     font-size: 13px;
@@ -119,7 +119,7 @@
     margin: 0;
   }
   .labHeader {
-    margin-bottom: 20px;
+    margin-bottom: var(--section);
   }
   small,
   .note,
@@ -169,8 +169,8 @@
   .targets {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 16px;
+    gap: var(--gap);
+    margin-top: var(--section);
   }
   label,
   .label {
@@ -214,14 +214,14 @@
   .overview {
     background: #f7f8fa;
     border-radius: 15px;
-    padding: 16px;
+    padding: var(--pad);
     align-items: center;
     grid-template-columns: 1.05fr 2fr 1fr;
-    gap: 24px;
+    gap: var(--gap);
   }
   .overview > div + div {
     border-left: 1px solid #dfe4eb;
-    padding-left: 24px;
+    padding-left: var(--gap);
   }
   .key {
     gap: 6px;
@@ -311,7 +311,7 @@
   hr {
     border: 0;
     border-top: 1px solid #e9edf1;
-    margin: 16px 4px;
+    margin: var(--section) 4px;
   }
   .note {
     margin-top: 10px;
@@ -350,7 +350,7 @@
     }
     .overview {
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: var(--gap);
     }
     .overview > div:nth-child(2) {
       grid-row: 2;
@@ -381,10 +381,10 @@
       gap: 3px;
     }
     .overview {
-      padding: 10px;
+      padding: var(--pad);
     }
     .overview > div + div {
-      padding-left: 9px;
+      padding-left: var(--gap);
     }
     .overview .line {
       flex-wrap: wrap;
@@ -408,7 +408,7 @@
   .period {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--gap);
     margin-top: 6px;
     max-width: 520px;
   }
@@ -525,7 +525,7 @@
   .fields > div:nth-child(3) .tip span {left: 50%; right:auto; transform:translateX(-50%)}
   .field input {height:100%}
   @media(max-width:700px) {
-    .targets {grid-template-columns: minmax(0,1fr) 96px; gap: 10px}
+    .targets {grid-template-columns: minmax(0,1fr) 96px; gap: var(--gap)}
     .duration,.period {display:contents}
     .duration label {grid-area:1/2; align-self:start; font-size:13px}
     .duration:first-child label {grid-area:1/1;align-self:center}

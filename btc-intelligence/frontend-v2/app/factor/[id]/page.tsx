@@ -15,7 +15,7 @@ export default async function Page({
   const f = factors.find((x) => x.id === id)!,
     d = dimensions.find((x) => x.id === f.dimension)!;
   return (
-    <main>
+    <main className="dashboard-content">
       <a href={"/v2/" + d.id + "/"}>← {d.name_zh}</a>
       <h1 className="headline">{f.name_zh}</h1>
       <p>{f.definition_zh}</p>
@@ -28,7 +28,7 @@ export default async function Page({
         <p>{f.reader_guide?.calculation}</p>
         <code className="break-words">{f.formula}</code>
       </details>
-      <div className="flex flex-wrap gap-2 my-5">
+      <div className="flex flex-wrap gap-2 my-[var(--section)]">
         {factors
           .filter((x) => f.related_factors?.includes(x.id))
           .map((x) => (

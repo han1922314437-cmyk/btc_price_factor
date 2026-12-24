@@ -1,0 +1,153 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>品牌橙 · 按钮预览</title><style id=theme>
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 4px;
+  --section: 16px;
+  --radius: 24px;
+  --metric: 28px;
+  --body: 14px;
+}
+@media (max-width: 640px) {
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 8px;
+  --section: 20px;
+  --radius: 14px;
+  --metric: 24px;
+  --body: 14px;
+}
+}
+
+:root { --metric: 28px; --body: 14px; }
+.btc-title { font: 600 26px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 42px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 19px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 28px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+:root { --metric: 24px; --body: 14px; }
+.btc-title { font: 600 22px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 34px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 17px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 24px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+}
+
+/* C 白底柔影 */
+:root {
+  --btc-background: #ffffff;
+  --btc-surface: #ffffff;
+  --btc-border-color: #dce1e8;
+  --btc-price-line: #f7931a;
+  --btc-ma200: #3268dc;
+  --btc-realized-price: #8553ca;
+  --btc-positive: #07815d;
+  --btc-negative: #c34645;
+  --btc-border-width: 0px;
+  --btc-shadow: 0 8px 28px 0px #192b461f;
+}
+.btc-page {background:var(--btc-background)}
+.btc-card {box-sizing:border-box; background:var(--btc-surface); padding:var(--pad); border-radius:var(--radius); border:var(--btc-border-width) solid var(--btc-border-color); box-shadow:var(--btc-shadow)}
+.btc-up {color:var(--btc-positive)}
+.btc-down {color:var(--btc-negative)}
+.ui{font:var(--fs)/1.45 Arial,"PingFang SC",sans-serif;color:#191e27}
+.ui *{box-sizing:border-box}
+.ui :is(button,select,input){font:inherit;color:inherit;accent-color:var(--accent)}
+.ui :is(button,select,input[type=checkbox],input[type=range]){cursor:pointer}
+.ui :is(button,.entry,select){border-radius:var(--round);height:var(--height);border:1px solid #dce1e8;background:white;padding:0 14px;transition:background .15s,box-shadow .15s,border-color .15s}
+.ui button{font-weight:600;white-space:nowrap}
+.ui .action,.ui .group .active{background:var(--accent);border-color:var(--accent);color:var(--fore)}
+.ui button:hover:not(:disabled),.ui .hover{background:var(--soft);border-color:var(--accent);color:var(--deep)}
+.ui .action:hover:not(:disabled),.ui .action.hover{background:var(--deep);color:var(--hover-text);border-color:var(--deep)}
+.ui button:active:not(:disabled),.ui .pressed{filter:brightness(.83);transform:translateY(1px)}
+.ui :is(button,input,select):focus-visible,.ui .focus,.ui .entry:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:2px}
+.ui button:disabled{cursor:not-allowed;opacity:.36}
+.ui .entry,.ui select{display:flex;width:100%;align-items:center;gap:6px;background:var(--field);border:var(--stroke);border-bottom:1px solid var(--edge);border-radius:var(--input-round);padding:0 12px;margin-top:7px;min-width:0}
+.ui .entry input{width:100%;min-width:0;border:none;background:none;outline:0!important;padding:0;font-variant-numeric:tabular-nums}
+.ui .entry:has(input:invalid){border:1px solid var(--btc-negative)}
+.ui .group{display:flex;gap:4px;flex-wrap:wrap}
+.ui .group button{border:1px solid transparent;color:#586579;padding:0 12px}
+.ui .group .active{background:var(--selected);color:var(--selected-text);border-radius:var(--tab-round);box-shadow:var(--underline)}
+.ui input[type=checkbox]{width:17px;height:17px;margin:0}
+.ui input[type=range]{width:100%;margin:10px 0}
+.ui input.switch{appearance:none;width:38px;height:22px;border-radius:22px;background:#cbd2dc;padding:3px;transition:background .15s}
+.ui .switch:before{content:"";display:block;background:white;width:16px;height:16px;border-radius:50%;box-shadow:0 1px 4px #15243930;transition:transform .15s}
+.ui .switch:checked{background:var(--accent)}
+.ui .switch:checked:before{transform:translateX(16px)}
+.ui .icon{width:var(--height);padding:0;font-size:19px}
+.ui .tip{position:relative;display:inline-flex}
+.ui .tip button{width:19px;height:19px;border-radius:50%;padding:0;font-size:12px;color:#667183}
+.ui .tip span{display:none;position:absolute;background:#192433;color:white;box-shadow:0 4px 18px #14213a18;top:26px;left:-110px;width:210px;z-index:3;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.6}
+.ui .tip:hover span,.ui .tip:focus-within span{display:block}
+
+.ui{--accent:#c85a00;--deep:#ad4e00;--soft:#fff4e5;--fore:white;--hover-text:white;--height:40px;--round:10px;--fs:14px;--stroke:1px solid #dce1e8;--edge:#dce1e8;--field:white;--input-round:10px;--selected:#c85a00;--selected-text:white;--tab-round:10px;--underline:none}
+.ui button{color:#374151}
+.ui .group button{color:#374151;height:36px;font-weight:500;border-color:#e2e6ec}
+.ui button:is(:hover,.hover):not(:disabled){background:#fff4e5;color:#c45d00;border-color:#ffd2a2}
+.ui :is(button.action,.group button.active),.ui :is(button.action,.group button.active):is(:hover,.hover):not(:disabled){background:#c85a00;color:white;border-color:#c85a00;font-weight:600}
+.ui button:is(:active,.pressed):not(:disabled),.ui button.action:is(:active,.pressed):not(:disabled),.ui .group button.active:active:not(:disabled){background:#ad4e00;color:white;border-color:#ad4e00;filter:none}
+.ui button.action:disabled:not(.busy),.ui button:disabled:not(.busy){color:#9ca3af;background:#f3f4f6;opacity:1;border-color:#f3f4f6}
+.ui button.busy:disabled{opacity:1;cursor:wait}
+.busy:before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border:2px solid white;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ui button:focus-visible,.ui button.focus{outline:3px solid #ffcf9c;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.busy:before{animation:none}}
+</style>
+<style>
+body{margin:0;padding:24px clamp(12px,2vw,28px)}main{margin-inline:var(--margin);display:grid;gap:var(--section)}main>*{min-width:0}.row,label.inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.push{margin-left:auto}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin:16px 0}.cols label{min-width:0}.pill{background:#fff2dd;color:#975003;padding:4px 9px;font-size:12px;border-radius:22px}.summary{margin-top:16px;border-top:1px solid #eceff3;padding-top:14px}.bar{background:#e9edf3;height:7px;border-radius:10px;overflow:hidden;margin:11px 0}.bar i{display:block;height:100%;background:var(--accent)}.muted{color:#657184;font-size:12px}#rows>div{padding:12px 0;border-top:1px solid #edf0f4;display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center}.key{display:inline-block;width:12px;height:3px;border-radius:4px}.tools{margin:16px 0}.plot{display:block;width:100%;height:135px}.states{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0}.states div{display:grid;gap:8px;text-align:center}p{margin:6px 0}.ui .error{color:var(--btc-negative)}[hidden]{display:none!important}
+@media(max-width:640px){body{padding:16px 6px}.cols{grid-template-columns:1fr}.ui .group button{padding:0 8px}.ui .group{gap:2px}.ui .group button{font-size:min(14px,var(--fs))}#rows>div{gap:7px;font-size:13px}.row{gap:7px}.ui .action{padding:0 10px}.ui .tip span{left:-130px}}
+</style>
+<style>
+main.ui{max-width:1060px;margin:24px auto 52px}.brand{max-width:1060px;margin:auto;display:flex;align-items:center;gap:10px;padding-bottom:15px;border-bottom:1px solid #eee;font:16px Arial,sans-serif}.brand i{background:#f7931a;font:bold 22px/32px Arial;color:white;text-align:center;width:32px;transform:rotate(12deg);border-radius:50%}.brand button{margin-left:auto;border:1px solid #ddd;border-radius:10px;background:white;padding:8px 12px;cursor:pointer}.ui .btc-card{padding:var(--pad)}.ui .states{justify-content:space-around}.ui .states button{min-width:102px}.ui #apply{min-width:110px}.ui .group{gap:7px}.ui #rows>div{grid-template-columns:1fr 76px 70px;text-align:right}.ui #rows>div span:first-child{text-align:left}.ui #rows b{justify-self:end}.ui #chart{height:184px}.ui .tip span{left:-125px}
+@media(max-width:640px){.brand{margin:0 8px}.brand span{display:none}.ui #cats{display:grid;grid-template-columns:1fr 1fr}.ui #config .row{gap:6px}.ui #config .inline{font-size:12px}.ui #config button{padding-inline:6px}.ui #apply{min-width:85px}.ui #config .tip button{padding:0}.ui #rows>div{grid-template-columns:1fr 64px 48px}.ui .states{display:grid;grid-template-columns:1fr 1fr}}
+</style><header class=brand><i>₿</i><b>比特币研究</b><span class=btc-caption> /　品牌橙按钮预览</span><button id=save>导出 CSS ↓</button></header><main class="ui btc-page">
+<div class=row><span class=btc-title>策略实验室</span><span class="pill push">交互示例 · 模拟数据</span></div>
+<form class="btc-card" id=config novalidate>
+<div class=row><span class=btc-heading>资产配置</span><button type=button class="icon push" id=clear title="重置资产配置" aria-label="重置资产配置">↺</button></div>
+<div class=cols><label>准备投入的资金<div class=entry><input type=number min=0 max=1000000000 step=any required value=100000 id=cash aria-label="准备投入的资金"><span class=muted>USD</span></div></label><label>现有持仓<div class=entry><input type=number min=0 max=21000000 step=any required value=0.5 id=btc aria-label="现有持仓"><span class=muted>BTC</span></div></label><label>计划持有时间<select id=term><option>1 年</option><option selected>3 年</option><option>5 年</option><option>10 年</option></select></label></div>
+<div class=row><label class=inline><input type=checkbox role=switch class=switch id=include checked>计入现有持仓</label><div class=tip><button type=button aria-describedby=tip>?</button><span id=tip>按每枚 62,480 美元的示例价格，将现有 BTC 折算后计入总资产。</span></div><button type=reset class=push>重置</button><button class=action id=apply>应用配置</button></div>
+<div class="row summary"><div><div class=btc-caption>模拟总资产</div><span id=total class=btc-metric></span></div><span id=result class="btc-caption push" role=status></span></div>
+</form>
+<section class=btc-card><div class=row><span class=btc-heading>策略筛选</span><span class=btc-caption id=count></span><button class=push id=unfilter>清除筛选</button></div>
+<div class="group tools" id=cats><button>全部</button><button>常规投资</button><button>信号加仓</button><button>等待信号买入</button></div>
+<div class=row><label for=risk>最大回撤上限</label><output class=push id=percent></output></div><input type=range min=5 max=60 step=5 value=40 id=risk>
+<div class="row btc-caption" style="margin-bottom:10px"><span>策略名称</span><span class=push>最大回撤　 综合评分</span></div><div id=rows></div></section>
+<section class=btc-card><div class=row><span class=btc-heading>价格与估值</span><div class="group push" id=period><button>30 天</button><button>90 天</button><button>1 年</button></div></div>
+<div class="row tools"><div class=row id=legend></div><div class="group push" id=scale><button>线性</button><button>对数</button></div></div><svg class=plot viewBox="0 0 600 150" preserveAspectRatio=none id=chart></svg><div class="row btc-caption"><span id=start></span><span class=push>今日</span></div></section>
+<section class=btc-card id=examples><div class=row><span class=btc-heading>按钮状态</span><span class=btc-caption>静态对照</span></div><div class=states id=buttons inert></div><button id=top>返回顶部 ↑</button></section>
+</main><script>
+const q=id=>document.getElementById(id);let cat=0,days=1,log=0;
+function calc(applied=false){let on=q('include').checked;q('btc').disabled=!on;let valid=q('config').checkValidity();q('apply').disabled=!valid
+q('total').textContent=valid?'$'+(+q('cash').value+(on?62480*q('btc').value:0)).toLocaleString('en-US',{maximumFractionDigits:2}):'—'
+q('result').textContent=valid?(applied?'已应用 · ':'预览 · ')+q('term').value+(on?' · 含持仓':' · 仅现金'):'请检查金额和持仓，输入有效的非负数';q('result').classList.toggle('error',!valid)}
+let timer;function stop(){clearTimeout(timer);q('apply').classList.remove('busy');q('apply').textContent='应用配置';calc()}
+q('config').oninput=stop;q('config').onsubmit=e=>{e.preventDefault();let b=q('apply');if(b.disabled)return;b.classList.add('busy');b.textContent='应用中';b.disabled=true;timer=setTimeout(()=>{stop();calc(true)},1100)};q('config').onreset=()=>setTimeout(stop,0);q('clear').onclick=()=>q('config').reset()
+const data=[['底仓＋信号加仓',2,27,92],['等待底部信号',3,18,87],['每月定投',1,39,81],['复苏信号加仓',2,29,78],['一次性买入',1,51,72]]
+function group(id,n){[...q(id).children].forEach((b,i)=>{b.classList.toggle('active',i===n);b.setAttribute('aria-pressed',i===n)})}
+function filter(){let cap=+q('risk').value;group('cats',cat);q('percent').textContent=cap+'%';let rows=data.filter(v=>(!cat||cat===v[1])&&v[2]<=cap);q('count').textContent=rows.length+' / 5 项';q('rows').innerHTML=rows.map(([n,c,r,s])=>'<div><span>'+n+'</span><span class=btc-down>−'+r+'%</span><b style="width:48px;text-align:right">'+s+'</b></div>').join('')||'<p class=btc-caption>暂无匹配策略，试试提高回撤上限。</p>'}
+;[...q('cats').children].forEach((b,i)=>b.onclick=()=>{cat=i;filter()});q('risk').oninput=filter;q('unfilter').onclick=()=>{cat=0;q('risk').value=60;filter()}
+let cols=['#f7931a','#3268dc','#8553ca']
+q('legend').innerHTML=['BTC 价格','200 日均线','实现价格'].map((n,i)=>'<label class=inline><input type=checkbox checked><i class=key style="background:'+cols[i]+'"></i>'+n+'</label>').join('')
+function plot(){group('period',days);q('start').textContent=['30 天前','90 天前','1 年前'][days]
+let boxes=[...q('legend').querySelectorAll('input')],num=boxes.filter(b=>b.checked).length
+q('chart').innerHTML=[25,75,125].map(y=>'<path d="M0 '+y+'H600" stroke="#eceef1"/>').join('')+boxes.map((b,k)=>{b.disabled=num===1&&b.checked;if(!b.checked)return '';let points=Array.from({length:220},(_,i)=>{let x=i/219,t=x*(days+1);let y=[93-54*x+13*Math.sin(10*t)+7*Math.sin(32*t)+4*Math.cos(234*t),70-36*x+6*Math.sin(t*5),131-17*x+2*Math.sin(t*6)][k];return x*600+','+(log?150-150*Math.log(1+(150-y)/30)/Math.log(6):y)});return '<polyline vector-effect="non-scaling-stroke" stroke-width="2" fill="none" stroke="'+cols[k]+'" points="'+points.join(' ')+'"/>'}).join('')}
+q('legend').onchange=plot;[...q('period').children].forEach((b,i)=>b.onclick=()=>{days=i;plot()})
+
+;[...q('scale').children].forEach((b,i)=>b.onclick=()=>{log=i;group('scale',i);plot()})
+group('scale',0);calc();filter();plot()
+q('buttons').innerHTML=['默认','悬停','按下','聚焦','禁用'].map((v,i)=>'<div><span class=muted>'+v+'</span>'+['action',''].map(k=>'<button class="'+k+' '+['','hover','pressed','focus',''][i]+'" '+(i===4?'disabled':'')+'>'+(k?'应用配置':'选择策略')+'</button>').join('')+'</div>').join('')
+q('top').onclick=()=>scrollTo({top:0,behavior:'smooth'})
+q('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([q('theme').textContent],{type:'text/css'}));a.download='btc-orange.css';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+</script></html>

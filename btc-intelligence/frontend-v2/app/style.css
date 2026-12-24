@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../../../design-system/tokens/btc-theme-C.css";
 body {
   width: min(92%, 1100px);
   margin: auto;
@@ -9,6 +10,18 @@ body {
     sans-serif;
   font-variant-numeric: tabular-nums;
 }
+.dashboard-content {
+  margin-inline: var(--margin);
+}
+.dashboard-content h2 { margin: var(--section) 0 var(--gap); }
+.dashboard-content h3 { margin-block: var(--gap); }
+.dashboard-content :is(article, .tile) { padding: var(--pad); }
+.dashboard-content details { padding-block: var(--section); }
+.dashboard-content .bar {
+  margin-top: var(--section);
+  padding-block: var(--gap);
+}
+.dashboard-content .row { gap: var(--gap); }
 nav,
 .brand,
 .row {
@@ -140,19 +153,19 @@ footer {
   font-size: clamp(30px, 4vw, 48px);
   letter-spacing: -0.035em;
   line-height: 1.3;
-  margin: 14px 0 32px;
+  margin: var(--gap) 0 var(--section);
 }
 .paper {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 30px;
+  padding: var(--pad);
 }
 .paper .row {
   width: 100%;
 }
 .paper p {
-  margin: 0 0 24px;
+  margin: 0 0 var(--section);
   flex: 1;
 }
 main h3 {
@@ -267,14 +280,13 @@ main h3 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: 14px;
-  margin-bottom: 32px;
+  gap: var(--gap);
+  margin-bottom: var(--section);
 }
 .tile.technical-card {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 12px;
-  padding: 15px 18px 12px;
+  gap: var(--gap);
   border-radius: 14px;
   border-color: #e4e4e7;
   background: white;
@@ -299,8 +311,7 @@ main h3 {
   padding-top: 10px;
 }
 @media (max-width: 700px) {
-  .technical-grid { gap: 8px; }
-  .tile.technical-card { padding: 10px; gap: 8px; }
+  .technical-body > * { min-width: 0; }
   .technical-title { font-size: clamp(12px, 3vw, 15px); }
   .technical-body b { font-size: clamp(16px, 4vw, 22px); }
   .technical-card small { font-size: clamp(11px, 2.5vw, 12px); }
@@ -310,10 +321,10 @@ main h3 {
 .btc-toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+  gap: var(--gap);
+  margin-top: var(--section);
   border-top: 1px solid #eee;
-  padding: 12px 0 8px;
+  padding: var(--gap) 0 8px;
 }
 .bar + .btc-toolbar { margin-top: 0; border-top: 0; padding-top: 0; }
 .btc-scale { display: flex; flex: none; gap: 4px; margin-left: auto; }
@@ -427,7 +438,7 @@ main h3 {
 .home-loading .btc-readout i { width: min(110px, 20%); height: 12px; border-radius: 4px; }
 .home-loading .btc-scale i { height: 28px; width: 94px; }
 .home-loading .loading-plot { background: #f6f7f9; border-radius: 10px; }
-.loading-keys { margin-top: 16px; gap: 16px; }
+.loading-keys { margin-top: var(--section); gap: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .home-loading i, .home-loading .loading-plot, .loading-quote strong {
     animation: home-breathe 1.6s ease-in-out infinite alternate;

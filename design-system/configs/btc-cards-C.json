@@ -1,0 +1,15 @@
+{
+  "layout": "C",
+  "card": "左右分栏",
+  "badge": "圆点文字",
+  "tooltip": "白色浮层",
+  "miniChartDays": 30,
+  "theme": "C",
+  "brand": "#F7931A",
+  "gap": 12,
+  "padding": 16,
+  "radius": {
+    "desktop": 24,
+    "mobile": 14
+  }
+}

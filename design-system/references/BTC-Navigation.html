@@ -1,0 +1,214 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>导航与页面头部 · 比特币研究</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;font:14px/1.5 Arial,"PingFang SC",sans-serif;color:#191e27}main{width:min(95%,1350px);margin:22px auto}.row,.seg{display:flex;gap:10px;align-items:center;flex-wrap:wrap}h1{font-size:24px;letter-spacing:-.6px;margin:0}button,select{cursor:pointer;font:inherit;color:inherit;border:1px solid #dce1e8;background:white;padding:8px 13px;border-radius:10px}button:hover{border-color:#f7931a}button:focus-visible{outline:2px solid #b34e00}.push{margin-left:auto}.seg{gap:2px;padding:4px;background:#e6eaf0;border-radius:12px}.seg button{padding:6px 13px;border:none;background:none;font-size:13px}.seg .on{background:white;box-shadow:0 1px 4px #14203815}.save{background:#f7931a;color:white;border-color:#f7931a;font-weight:bold}.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 14px}.choices button{display:flex;align-items:center;gap:15px;text-align:left;border-radius:16px;padding:14px}.choices svg{width:75px;flex:none}.choices .on{background:#fffbf6;border-color:#f7931a;box-shadow:0 0 0 1px #f7931a}.choices small{display:block;color:#667183;font-size:12px;margin-top:4px}.prefs{margin:0 3px 14px;color:#566173;font-size:13px;gap:15px}label{display:flex;align-items:center;gap:5px}input{accent-color:#f7931a}.prefs select{padding:5px 10px;font-size:13px}iframe{background:white;display:block;width:100%;max-width:100%;margin:auto;height:clamp(610px,76vh,900px);border:1px solid #dfe4eb;border-radius:18px}.note{font-size:12px;color:#657184}#message{margin:12px 2px}
+@media(max-width:990px){.choices{grid-template-columns:1fr 1fr}.choices button{padding:10px}.choices svg{width:58px}.prefs{gap:8px}.prefs .push{margin-left:0}}
+@media(max-width:680px){main{margin:12px auto}.choices svg,.row>.note{display:none}.choices{gap:8px;margin:10px 0}.choices small{font-size:11px}.choices b{font-size:13px}h1{width:100%;font-size:21px}.seg.push{margin:0}.row{gap:6px}.prefs label{gap:2px}.prefs{font-size:12px}.prefs .push{width:100%}button{font-size:13px;padding:7px 10px}}
+</style>
+<main><div class=row><h1>导航与页面头部</h1><span class=note>设计系统　/　布局预览</span><div class="seg push"><button id=desktop class=on>桌面</button><button id=phone>手机</button></div><button id=reset>恢复默认</button><button class=save id=save>导出配置 ↓</button></div>
+<div class=choices id=choices></div><div class="row prefs"><label><input type=checkbox id=crumb checked>面包屑</label><label><input type=checkbox id=subtitle checked>页面说明</label><label><input type=checkbox id=updated checked>更新时间</label><label><input type=checkbox id=sticky checked>固定导航</label><label class=push>预览页面 <select id=page></select></label></div>
+<iframe title="比特币研究导航预览" id=screen></iframe><p id=message class=note role=status>点击 Logo 返回首页。试试展开「市场指标」、切换页面，再比较不同方案。下方数据和刷新均为模拟。</p></main>
+<template id=app><style>
+
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 4px;
+  --section: 16px;
+  --radius: 24px;
+  --metric: 28px;
+  --body: 14px;
+}
+@media (max-width: 640px) {
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 8px;
+  --section: 20px;
+  --radius: 14px;
+  --metric: 24px;
+  --body: 14px;
+}
+}
+
+:root { --metric: 28px; --body: 14px; }
+.btc-title { font: 600 26px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 42px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 19px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 28px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+:root { --metric: 24px; --body: 14px; }
+.btc-title { font: 600 22px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 34px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 17px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 24px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+}
+
+/* C 白底柔影 */
+:root {
+  --btc-background: #ffffff;
+  --btc-surface: #ffffff;
+  --btc-border-color: #dce1e8;
+  --btc-price-line: #f7931a;
+  --btc-ma200: #3268dc;
+  --btc-realized-price: #8553ca;
+  --btc-positive: #07815d;
+  --btc-negative: #c34645;
+  --btc-border-width: 0px;
+  --btc-shadow: 0 8px 28px 0px #192b461f;
+}
+.btc-page {background:var(--btc-background)}
+.btc-card {box-sizing:border-box; background:var(--btc-surface); padding:var(--pad); border-radius:var(--radius); border:var(--btc-border-width) solid var(--btc-border-color); box-shadow:var(--btc-shadow)}
+.btc-up {color:var(--btc-positive)}
+.btc-down {color:var(--btc-negative)}
+.ui{font:var(--fs)/1.45 Arial,"PingFang SC",sans-serif;color:#191e27}
+.ui *{box-sizing:border-box}
+.ui :is(button,select,input){font:inherit;color:inherit;accent-color:var(--accent)}
+.ui :is(button,select,input[type=checkbox],input[type=range]){cursor:pointer}
+.ui :is(button,.entry,select){border-radius:var(--round);height:var(--height);border:1px solid #dce1e8;background:white;padding:0 14px;transition:background .15s,box-shadow .15s,border-color .15s}
+.ui button{font-weight:600;white-space:nowrap}
+.ui .action,.ui .group .active{background:var(--accent);border-color:var(--accent);color:var(--fore)}
+.ui button:hover:not(:disabled),.ui .hover{background:var(--soft);border-color:var(--accent);color:var(--deep)}
+.ui .action:hover:not(:disabled),.ui .action.hover{background:var(--deep);color:var(--hover-text);border-color:var(--deep)}
+.ui button:active:not(:disabled),.ui .pressed{filter:brightness(.83);transform:translateY(1px)}
+.ui :is(button,input,select):focus-visible,.ui .focus,.ui .entry:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:2px}
+.ui button:disabled{cursor:not-allowed;opacity:.36}
+.ui .entry,.ui select{display:flex;width:100%;align-items:center;gap:6px;background:var(--field);border:var(--stroke);border-bottom:1px solid var(--edge);border-radius:var(--input-round);padding:0 12px;margin-top:7px;min-width:0}
+.ui .entry input{width:100%;min-width:0;border:none;background:none;outline:0!important;padding:0;font-variant-numeric:tabular-nums}
+.ui .entry:has(input:invalid){border:1px solid var(--btc-negative)}
+.ui .group{display:flex;gap:4px;flex-wrap:wrap}
+.ui .group button{border:1px solid transparent;color:#586579;padding:0 12px}
+.ui .group .active{background:var(--selected);color:var(--selected-text);border-radius:var(--tab-round);box-shadow:var(--underline)}
+.ui input[type=checkbox]{width:17px;height:17px;margin:0}
+.ui input[type=range]{width:100%;margin:10px 0}
+.ui input.switch{appearance:none;width:38px;height:22px;border-radius:22px;background:#cbd2dc;padding:3px;transition:background .15s}
+.ui .switch:before{content:"";display:block;background:white;width:16px;height:16px;border-radius:50%;box-shadow:0 1px 4px #15243930;transition:transform .15s}
+.ui .switch:checked{background:var(--accent)}
+.ui .switch:checked:before{transform:translateX(16px)}
+.ui .icon{width:var(--height);padding:0;font-size:19px}
+.ui .tip{position:relative;display:inline-flex}
+.ui .tip button{width:19px;height:19px;border-radius:50%;padding:0;font-size:12px;color:#667183}
+.ui .tip span{display:none;position:absolute;background:#192433;color:white;box-shadow:0 4px 18px #14213a18;top:26px;left:-110px;width:210px;z-index:3;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.6}
+.ui .tip:hover span,.ui .tip:focus-within span{display:block}
+
+.ui{--accent:#f7931a;--deep:#df7908;--soft:#fff4e5;--fore:white;--hover-text:white;--height:40px;--round:10px;--fs:14px;--stroke:1px solid #dce1e8;--edge:#dce1e8;--field:white;--input-round:10px;--selected:#f7931a;--selected-text:white;--tab-round:10px;--underline:none}
+.ui button{color:#374151}
+.ui .group button{color:#374151;height:36px;font-weight:500;border-color:#e2e6ec}
+.ui button:is(:hover,.hover):not(:disabled){background:#fff4e5;color:#c45d00;border-color:#ffd2a2}
+.ui :is(button.action,.group button.active),.ui :is(button.action,.group button.active):is(:hover,.hover):not(:disabled){background:#f7931a;color:white;border-color:#f7931a;font-weight:600}
+.ui button:is(:active,.pressed):not(:disabled),.ui button.action:is(:active,.pressed):not(:disabled),.ui .group button.active:active:not(:disabled){background:#df7908;color:white;border-color:#df7908;filter:none}
+.ui button.action:disabled:not(.busy),.ui button:disabled:not(.busy){color:#9ca3af;background:#f3f4f6;opacity:1;border-color:#f3f4f6}
+.ui button.busy:disabled{opacity:1;cursor:wait}
+.busy:before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border:2px solid white;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ui button:focus-visible,.ui button.focus{outline:3px solid #ffcf9c;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.busy:before{animation:none}}
+
+*{box-sizing:border-box}body{margin:0;color:#191e27;background:white}h1,h2,p{margin:0}button{cursor:pointer}button svg{flex:none}#app{min-height:100vh}.row,.brand,.nav,.links,.actions,.heading,.stamp,.title,.crumbs,.items{display:flex;align-items:center;gap:10px}.row,.heading,.title,.actions,.items{flex-wrap:wrap}.push{margin-left:auto}.shell{width:min(92%,1100px);margin:auto}.nav{background:#fffffff5;backdrop-filter:blur(20px);z-index:20;position:relative;justify-content:space-between}.fixed .nav{position:sticky;top:0}.ui button{font-weight:500}.ui .bare{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;color:#3e485b;padding:0 10px;height:38px;white-space:nowrap}.ui .bare:hover{background:#fff5e7;color:#9c5000}.ui .brand{padding:0 4px;color:#191e27;font-weight:700;font-size:16px}.brand svg{width:35px;height:32px}.ui .link{position:relative;font-size:14px}.ui .link.here{color:#17191d;font-weight:600}.links{gap:8px}.link svg{width:16px;height:16px}.market{position:relative}.submenu{position:absolute;top:100%;left:0;background:white;width:262px;border:1px solid #eef0f4;box-shadow:0 10px 32px #192b4621;border-radius:18px;padding:8px;max-height:68vh;overflow:auto;z-index:25}.ui .submenu button{display:block;text-align:left;width:100%;height:auto;padding:9px 13px;font-size:14px}.submenu small{display:block;font-size:12px;margin-top:3px;color:#667183}.ui .submenu .here{color:#974c00;background:#fff3df}.chev{width:14px;height:14px}.link[aria-expanded=true] .chev{transform:rotate(180deg)}
+.A .nav,.B .nav{width:min(92%,1100px);margin:18px auto 0;padding:6px 22px;top:0}.fixed:is(.A,.B) .nav{top:14px}.A .nav{border:1px solid #eee;border-radius:36px;box-shadow:0 5px 28px #16161610}.A .link.here:after,.C .link.here:after{content:'';position:absolute;bottom:1px;height:3px;background:#f7931a;border-radius:10px;left:calc(50% - 11px);width:22px}.B .nav{box-shadow:var(--btc-shadow);border-radius:var(--radius);padding:12px 18px}.ui .B .link.here,.ui .D .link.here{background:#f7931a;color:#fff}.C .nav{padding:0 max(4%,calc(50% - 550px));border-bottom:1px solid #e5e9ef}.C .links .link{height:62px;border-radius:0}.C .link.here:after{width:100%;left:0;bottom:0}.C .link:hover{background:none}.C .title{width:100%}.C .heading{border-bottom:1px solid #eceff4;padding-bottom:18px}
+.head{padding:25px var(--margin) 21px}.crumbs{gap:8px;font-size:12px;color:#727d8f;margin-bottom:10px}.ui .crumbs button{height:auto;padding:0;font-size:12px;color:#626e82}.heading{justify-content:space-between;gap:12px}.title{gap:9px}.heading p{margin-top:4px}.stamp{gap:6px;font-size:12px;color:#667183}.stamp i,.status:before{content:'';width:6px;height:6px;border-radius:50%;background:#07815d;display:inline-block}.ui .refresh{display:inline-flex;align-items:center;gap:6px;height:36px;font-size:13px;padding:0 13px}.refresh svg{width:15px;height:15px}.refresh:disabled svg{animation:turn .7s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}.B .heading .actions{align-self:flex-end}.B .head{padding-top:30px}.B .stamp{order:2}.C .heading>div:first-child{display:contents}.C .heading p{margin:0}.C .actions{margin-left:auto}.C .refresh{color:#374151;background:white;border:1px solid #dce1e8}.D{display:grid;grid-template-columns:216px minmax(0,1fr)}.D.fold{grid-template-columns:66px minmax(0,1fr)}.D .nav{height:100vh;overflow:auto;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:18px;padding:16px 12px;border-right:1px solid #e7ebef}.D .shell{width:94%}.D .links{flex-direction:column;align-items:stretch;gap:5px}.D .link,.D .brand{justify-content:flex-start;width:100%;gap:12px}.D .link .chev{margin-left:auto}.D .submenu{position:static;box-shadow:none;border:none;width:100%;padding:5px 0 0 20px;max-height:none}.D .submenu small{display:none}.D .submenu button{font-size:13px}.D .collapse{margin-top:auto}.fold .word,.fold .chev,.fold .submenu{display:none}.fold .brand,.fold .link{padding:0;justify-content:center}.fold .collapse svg{transform:rotate(180deg)}
+.ui .mobile,.ui .collapse{display:none}.D .collapse{display:flex}.chart{margin:0 var(--margin) 28px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin:0 var(--margin) var(--section)}.status{display:flex;gap:5px;font-size:12px;align-items:center;color:#08704f}.status.warn{color:#a65300}.warn:before{background:#e58b19}.spark{width:36%;height:44px}.card .row{justify-content:space-between;gap:5px}.card .row+.row{margin-top:11px}.ui .info{height:18px;width:18px;padding:0;border-radius:50%;font-size:11px;color:#667183}.plot{display:block;width:100%;height:225px;margin:12px 0 5px}.axis{display:flex;justify-content:space-between}.legend{justify-content:center}.ui .legend button{font-size:13px;gap:6px}.legend i{width:17px;height:3px;border-radius:5px}.off{text-decoration:line-through;opacity:.5}.tableWrap{overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:right}td,th{padding:15px 12px}th{color:#667183;font-size:13px}tr:nth-child(even){background:#f6f8fb}td:first-child,th:first-child{text-align:left}.score{display:inline-block;background:#f7931a;height:6px;border-radius:4px;margin-right:8px}.subchart{width:100%;height:70px}.caption{margin:0 var(--margin) 16px}.ui #help{position:fixed;z-index:40;background:white;border:1px solid #e4e8ef;border-radius:12px;box-shadow:var(--btc-shadow);padding:12px;width:230px;font-size:13px}.ui [hidden]{display:none!important}
+@media(max-width:920px){.cards{grid-template-columns:1fr 1fr}.cards article:last-child{grid-column:1/-1}.D{grid-template-columns:185px minmax(0,1fr)}.D .card .btc-metric{font-size:23px}.links{gap:2px}}
+@media(max-width:760px){.ui .mobile{display:inline-flex}.ui .collapse,.ui .D .collapse{display:none}.ui #app{display:block}.ui #app .nav{height:auto;width:100%;padding:8px 12px;flex-direction:row;justify-content:space-between;align-items:center;overflow:visible;border:0;border-bottom:1px solid #eceef2;border-radius:0;margin:0;top:0}.ui #app:is(.A,.B) .nav{width:94%;margin:10px auto 0;top:8px;border-radius:20px}.ui #app .brand{width:auto}.ui .word{display:inline}.ui #app .links{display:none;position:absolute;top:100%;left:0;right:0;background:white;padding:10px;border-radius:15px;box-shadow:var(--btc-shadow);overflow:auto;max-height:74vh;flex-direction:column;align-items:stretch}.ui #app.open .links{display:flex}.ui #app.D.open .links{width:82%;border-radius:0 18px 18px 0;height:82vh;max-height:82vh}.ui #app .link{justify-content:flex-start;width:100%;height:40px;border-radius:10px}.ui #app .link.here{background:#f7931a;color:white}.link.here:after{display:none}.ui #app .submenu{position:static;width:auto;padding:3px 5px 3px 18px;box-shadow:none;max-height:none;border:none}.ui .submenu small{display:none}.ui .shell{width:96%}.cards{grid-template-columns:1fr}.head{padding-block:18px}.ui .actions{margin-left:0;gap:8px}.ui .stamp{order:0}.ui .legend{gap:1px}.ui .legend button{padding:0 5px;font-size:12px}.plot{height:165px}.ui .D .card .btc-metric{font-size:24px}.ui .C .title{gap:4px}.ui .B .stamp{order:0}.ui .refresh{padding-inline:9px}.ui .heading p{font-size:13px}.ui .card .spark{width:32%}}
+</style>
+<body class=ui><div id=app><nav class=nav aria-label="主要导航"><button class="brand bare" aria-label="返回首页" id=brand><svg xmlns="http://www.w3.org/2000/svg" viewBox="340 181 600 520" width="1800" height="1560">
+  <defs>
+    <linearGradient id="gold" x1="35%" y1="10%" x2="66%" y2="90%">
+      <stop stop-color="#d5a667"/>
+      <stop offset=".29" stop-color="#eac894"/>
+      <stop offset=".44" stop-color="#ffe4b2"/>
+      <stop offset=".53" stop-color="#edca94"/>
+      <stop offset=".78" stop-color="#ffe2b1"/>
+      <stop offset="1" stop-color="#ffdda3"/>
+    </linearGradient>
+    <radialGradient id="light" cx="8%" cy="96%" r="75%">
+      <stop stop-color="#ffd58e"/>
+      <stop offset="1" stop-color="#ffdfa5" stop-opacity="0"/>
+    </radialGradient>
+    <path id="mark" d="M936 183 Q939 235 936.5 298 C796 294 585 374 483 488 C451 525 454 560 485 590 C524 629 586 653 649 643 C731 630 798 558 800 461.5 C750 459 678 474 625 502 C627 544 688 555 701.5 506 C716 545 685 597 626 599 C574 602 535 577 518.5 529 C579 456 771 383 924.5 390 C888 587 766 731 574 692 C492 677 416 671 346 692 C307 497 575 196 936 183Z"/>
+  </defs>
+  <use href="#mark" fill="url(#gold)"/>
+  <use href="#mark" fill="url(#light)"/>
+</svg>
+
+<span class=word>比特币研究</span></button><button class="mobile bare" id=menu aria-expanded=false>☰　菜单</button><div id=links class=links></div><button class="collapse bare" id=fold></button></nav><div class=shell><div class=head><div class=crumbs id=crumbs></div><div class=heading><div><div class=title><h1 class=btc-title id=name></h1><span class=btc-caption>模拟数据</span></div><p id=desc class=btc-body></p></div><div class=actions><span class=stamp id=stamp><i></i><span id=time>更新于 15:30 · 示例</span></span><button class="action refresh" id=refresh></button></div></div></div><div id=content></div></div></div><div id=help hidden role=tooltip></div>
+</template>
+<script>
+const $=id=>document.getElementById(id),f=$('screen'),d=f.contentDocument,q=id=>d.getElementById(id)
+d.open();d.write('<!doctype html><html lang=zh-CN>'+$('app').innerHTML+'</html>');d.close();d.body.className='ui'
+const names=['市场总览','历史熊市周期对比','底部是否在形成','市场是否在复苏','链上与估值','市场结构','流动性','技术面','投资策略','机构研究','研究框架'],descs=['对比当前价格、200 日均线和实现价格，观察市场所处阶段。','从每轮高点开始，对比价格跌幅与持续时间。','结合亏损供应占比、SOPR 和 MVRV，观察底部信号。','跟踪链上活跃度与筹码变化，观察市场复苏进度。','BTC 现在贵不贵？','市场杠杆和买卖力量如何？','市场上的资金充不充裕？','当前价格趋势如何？','在相同资金与持有期下，比较各策略的收益与最大回撤。','按研究主题查看机构观点和关注指标。','从市场估值、底部形成到复苏信号，逐步梳理投资逻辑。']
+const titles=['现有导航优化','悬浮圆角导航','极简通栏导航','可折叠侧栏'],notes=['胶囊外框 · 短下划线','白底柔影 · 橙色选中','底部分割线 · 紧凑标题','常驻目录 · 图标收起'],letters='ABCD'
+let mode=0,page=2,fold=false,phone=false,pinned=false,expanded=false,pending,visible=[1,1,1]
+const small=()=>f.contentWindow.innerWidth<=760
+const paths=['M3 11L12 3L21 11V21H3ZM9 21V14H15V21','M3 20V5M3 20H21M6 14L11 9L15 12L21 4','M3 6H21V20H3ZM3 6L17 2V6M15 11H21V15H15Z','M5 3H16L20 7V21H5ZM9 11H16M9 15H16','M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z','M15 6L9 12L15 18','M6 9L12 15L18 9','M21 10A9 9 0 1 0 19 18M21 4V10H15']
+function icon(n){return '<svg width=18 height=18 aria-hidden=true class="'+(n===6?'chev':'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'}
+names.forEach((s,i)=>$('page').add(new Option(s,i)))
+titles.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 80 48"><rect x="1" y="1" width="78" height="46" rx="7" fill="#fff" stroke="#dce2ec"/>'+(i===3?'<path fill="#eef1f6" d="M4 4H22V44H4Z"/><rect x="6" y="13" width="14" height="6" rx="2" fill="#f7931a"/>':'<rect x="'+[6,6,2][i]+'" y="5" rx="'+[5,3,0][i]+'" width="'+[68,68,76][i]+'" height="10" fill="#eef1f6"/><circle cx="13" cy="10" r="3" fill="#dfb36f"/><rect x="31" y="'+(i===1?6:13)+'" rx="2" width="15" height="'+(i===1?8:2)+'" fill="#f7931a"/>')+'<path stroke="#344259" stroke-width="3" d="M'+(i===3?28:9)+' 23h23"/><path stroke="#dfe4ec" stroke-width="3" d="M'+(i===3?28:9)+' 31H69M'+(i===3?28:9)+' 38H60"/></svg><span><b>'+letters[i]+' · '+s+'</b><small>'+notes[i]+'</small></span>';b.onclick=()=>{mode=i;fold=false;render()};$('choices').append(b)})
+function market(on){expanded=on;q('sub').hidden=!on;q('market').setAttribute('aria-expanded',on);if(!on)pinned=false}
+function mobile(on){q('app').classList.toggle('open',on);q('menu').setAttribute('aria-expanded',on);q('menu').textContent=on?'×　关闭':'☰　菜单'}
+function go(n){page=n;render();f.contentWindow.scrollTo(0,0)}
+function nav(){let isCat=page>0&&page<8
+q('app').className=letters[mode]+(fold&&!small()?' fold':'')+($('sticky').checked?' fixed':'')
+q('brand').querySelector('span').hidden=mode===0&&!small()
+q('links').innerHTML=[0,-1,8,9,10].map((n,i)=>{let s=n===-1?'市场指标':n===0?'首页':names[n],active=n===-1?isCat:page===n
+let link='<button title="'+s+'" aria-label="'+s+'" class="link bare '+(active?'here':'')+'" '+(n===-1?'id=market aria-controls=sub':'data-page='+n+(active?' aria-current=page':''))+'>'+(mode===3?icon(i):'')+'<span class=word>'+s+'</span>'+(n===-1?icon(6):'')+'</button>'
+return n===-1?'<div class=market id=wrap>'+link+'<div id=sub class=submenu hidden>'+names.slice(1,8).map((v,j)=>'<button class="bare '+(page===j+1?'here':'')+'" data-page="'+(j+1)+'" '+(page===j+1?'aria-current=page':'')+'>'+v+(j>2?'<small>'+descs[j+1]+'</small>':'')+'</button>').join('')+'</div></div>':link}).join('')
+q('fold').innerHTML=icon(5)+'<span class=word>收起侧栏</span>';q('fold').title=fold?'展开侧栏':'收起侧栏';q('fold').setAttribute('aria-label',q('fold').title)
+q('market').onclick=()=>{if(mode===3&&fold&&!small()){fold=false;nav();market(true);return}if(mode===3||small()){market(!expanded);return}pinned=!pinned;market(pinned)}
+q('wrap').onpointerenter=e=>{if(!small()&&mode!==3&&e.pointerType==='mouse')market(true)}
+q('wrap').onpointerleave=()=>{if(mode!==3&&!small()&&!pinned&&!q('sub').contains(d.activeElement))market(false)}
+q('wrap').onfocusout=()=>setTimeout(()=>{if(mode!==3&&!small()&&!q('wrap').contains(d.activeElement))market(false)},0)
+mobile(false);pinned=false;market(mode===3&&isCat&&!fold&&!small())
+q('crumbs').innerHTML='<button class=bare data-page=0>首页</button> / '+(isCat?'<button class=bare id=parent>市场指标</button> / ':'')+names[page]
+if(isCat)q('parent').onclick=()=>{if(fold){fold=false;nav()}if(small())mobile(true);market(true);pinned=true;q('market').focus()}
+q('name').textContent=names[page];q('desc').textContent=descs[page];q('crumbs').hidden=!$('crumb').checked||!page;q('desc').hidden=!$('subtitle').checked;q('stamp').hidden=!$('updated').checked
+}
+const colors=['#F7931A','#3268DC','#8553CA']
+function curve(k,mini=false){let pts=Array.from({length:240},(_,j)=>{let x=j/239,y=mini?100+43*Math.sin(6*x+k*2)+18*Math.sin(16*x)+17*Math.cos(j*1.9)+10*Math.sin(56*x):[121+49*Math.sin(x*6.4)-75*x+13*Math.sin(x*32)+7*Math.cos(j*2)+4*Math.sin(j*13),113+24*Math.sin(x*6.4-1)-53*x,148-39*x+7*Math.sin(x*6)][k];return x*800+','+y});return '<polyline points="'+pts.join(' ')+'" stroke="'+colors[k]+'" stroke-width="2" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"/>'}
+function content(){let metrics=[
+[['比特币价格','$62,480','趋势调整'],['200 日均线','$67,320','高于现价'],['实现价格','$53,610','低于现价']],
+[['距高点','268 天','本轮'],['当前跌幅','−38.4%','观察中'],['对比周期','3 轮','历史']],
+[['亏损供应占比','52.4%','已满足','≥ 50%'],['SOPR · 7 日均值','0.972','已满足','< 0.98'],['MVRV','0.93','未满足','≤ 0.80']],
+[['活跃地址','86.2 万','已满足'],['RHODL 动量','1.08','已满足'],['价格趋势','−7.19%','未满足']],
+[['MVRV','1.17','观察中'],['实现价格','$53,610','低于现价'],['亏损供应占比','41.2%','观察中']],
+[['资金费率','0.01%','观察中'],['合约持仓占比','2.7%','观察中'],['多头爆仓强度','0.8%','观察中']],
+[['稳定币供应','2,150 亿','增加'],['交易所净流入','$4.2 亿','增加'],['成交额','$326 亿','观察中']],
+[['梅耶倍数','0.93','观察中'],['200 日均线','$67,320','高于现价'],['200 周均线','$49,280','低于现价']],
+[['可用资金','$100,000','美元'],['现有持仓','0.50 BTC','已计入'],['持有期','3 年','模拟']],
+[['研究主题','6 个','汇总'],['关注指标','18 项','汇总'],['研究样本','12 份','模拟']],
+[['市场估值','01','价格位置'],['底部形成','02','信号观察'],['市场复苏','03','趋势确认']]
+][page]
+let title=['价格与估值','本轮回撤概览','底部形成信号','复苏信号','链上估值','衍生品市场','资金流动','技术指标','资产配置','研究概览','研究路径'][page]
+q('content').innerHTML='<div class="row caption"><h2 class=btc-heading>'+title+'</h2><span class="push btc-caption">'+([2,3].includes(page)?'已满足 2 / 3 项':'示例快照')+'</span></div><div class=cards>'+metrics.map(([n,v,s,t],i)=>'<article class="btc-card card"><div class=row><span class=btc-label>'+n+' <button class=info aria-label="查看'+n+'说明" data-help="'+n+' · '+(t?'满足条件为 '+t:'此为版式示例，未连接实时数据')+'">i</button></span><span class="status '+(s==='已满足'||s==='低于现价'?'':'warn')+'">'+s+'</span></div><div class=row><span class=btc-metric>'+v+'</span><svg class=spark viewBox="0 0 800 200" preserveAspectRatio=none>'+curve(i,true)+'</svg></div><div class="row btc-caption"><span>'+(t?'条件 '+t:'模拟走势')+'</span><span>近 30 天</span></div></article>').join('')+'</div>'
+if(page>=8||page===1){let rows=page===8?[['策略','综合评分','年化收益','最大回撤'],['底仓＋复苏加仓','94','32.48%','−26.30%'],['等待底部信号','91','29.16%','−18.72%'],['定投＋低估加仓','88','35.24%','−32.68%'],['趋势确认买入','85','24.75%','−21.46%'],['每月定投','82','23.51%','−38.26%']]:page===1?[['周期','距高点','回撤'],['本轮','268 天','−38.4%'],['样本一','268 天','−59.8%'],['样本二','268 天','−61.3%']]:[['主题','关注指标','研究问题'],['市场估值','实现价格','当前处于什么位置？'],['趋势判断','200 日均线','趋势是否走强？'],['底部形成','SOPR','卖压是否释放？'],['市场复苏','活跃地址','参与度是否恢复？']]
+q('content').innerHTML+='<section class="btc-card chart tableWrap"><h2 class=btc-heading>'+(page===8?'策略排名':page===1?'历史同期对比':'研究主题')+'</h2><table>'+rows.map((row,i)=>'<tr>'+row.map((v,j)=>i?'<td>'+(page===8&&j===1?'<i class=score style="width:'+v*.6+'px"></i> ': '')+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table></section>';return}
+q('content').innerHTML+='<section class="btc-card chart"><div class=row><h2 class=btc-heading>价格与估值</h2><span class="push btc-caption">线性坐标 · 示意图</span></div><svg class=plot viewBox="0 0 800 200" preserveAspectRatio=none>'+['#e3f4eb','#fff3d5','#fce5e4','#e3eefc','#e3f4eb'].map((c,i)=>'<rect x="'+[0,84,186,403,441][i]+'" y="0" width="'+[84,102,217,38,359][i]+'" height="200" fill="'+c+'"/>').join('')+[40,80,120,160].map(y=>'<path stroke="#cbd3de" stroke-dasharray="4 4" d="M0 '+y+'H800"/>').join('')+colors.map((_,i)=>'<g id=line'+i+'>'+curve(i)+'</g>').join('')+'</svg><div class="axis btc-axis"><span>2022</span><span>2023</span><span>2024</span><span>2025</span></div><div class="row legend">'+['BTC 价格','200 日均线','实现价格'].map((s,i)=>'<button class=bare data-line="'+i+'"><i style="background:'+colors[i]+'"></i>'+s+'</button>').join('')+'</div><div class=btc-label>MVRV</div><svg class=subchart viewBox="0 0 800 200" preserveAspectRatio=none>'+curve(0)+'</svg></section>'
+d.querySelectorAll('[data-line]').forEach((b,i)=>{let sync=()=>{q('line'+i).style.display=visible[i]?'':'none';b.classList.toggle('off',!visible[i]);b.setAttribute('aria-pressed',visible[i])};b.onclick=()=>{if(visible[i]&&visible.filter(Boolean).length===1)return;visible[i]=!visible[i];sync()};sync()})
+}
+function render(){$('page').value=page;[...$('choices').children].forEach((b,i)=>{b.className=mode===i?'on':'';b.setAttribute('aria-pressed',mode===i)});q('help').hidden=true;nav();content()}
+q('brand').onclick=()=>go(0);q('menu').onclick=()=>mobile(!q('app').classList.contains('open'));q('fold').onclick=()=>{fold=!fold;nav()}
+d.addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)go(+b.dataset.page);else if(!e.target.closest('nav,#parent')){mobile(false);if(mode!==3||small())market(false)}})
+function esc(e){if(e.key==='Escape'){q('help').hidden=true;if(expanded){market(false);q('market').focus()}else if(small()){mobile(false);q('menu').focus()}}}
+d.addEventListener('keydown',esc);document.addEventListener('keydown',esc)
+function tip(e){let b=e.target.closest('[data-help]');if(!b)return;let t=q('help'),r=b.getBoundingClientRect();t.hidden=false;t.textContent=b.dataset.help;t.style.top=r.bottom+6+'px';t.style.left=Math.min(f.clientWidth-242,Math.max(10,r.left-70))+'px'}
+d.addEventListener('pointerover',tip);d.addEventListener('focusin',tip);for(let ev of ['focusout','pointerout','scroll'])d.addEventListener(ev,()=>q('help').hidden=true)
+q('refresh').innerHTML=icon(7)+'刷新';q('refresh').onclick=()=>{let b=q('refresh');b.disabled=true;b.innerHTML=icon(7)+'刷新中';clearTimeout(pending);pending=setTimeout(()=>{q('time').textContent='演示刷新于 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});b.disabled=false;b.innerHTML=icon(7)+'已刷新';setTimeout(()=>{if(!b.disabled)b.innerHTML=icon(7)+'刷新'},1600)},800)}
+const fields=['crumb','subtitle','updated','sticky'];for(let id of fields)$(id).onchange=nav
+$('page').onchange=e=>go(+e.target.value)
+function size(m){phone=m;f.style.width=m?'392px':'100%';$('phone').className=m?'on':'';$('desktop').className=m?'':'on';nav()}
+$('phone').onclick=()=>size(true);$('desktop').onclick=()=>size(false);f.contentWindow.addEventListener('resize',nav)
+$('reset').onclick=()=>{mode=0;page=2;fold=false;visible=[1,1,1];fields.forEach(k=>$(k).checked=true);size(false);render();f.contentWindow.scrollTo(0,0)}
+$('save').onclick=()=>{let a=document.createElement('a');a.download='btc-navigation-'+letters[mode]+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({variant:letters[mode],navigation:titles[mode],header:notes[mode],brand:'#F7931A',theme:'C',sidebarCollapsed:mode===3&&fold,preview:names[page],...Object.fromEntries(fields.map(k=>[k,$(k).checked]))},null,2)],{type:'application/json'}));a.click();$('message').textContent='已请求导出 '+a.download+'，含当前导航与页面头部设置。';setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+render()
+</script></html>

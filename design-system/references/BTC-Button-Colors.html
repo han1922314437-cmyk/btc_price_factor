@@ -1,0 +1,121 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>比特币研究 · 按钮状态</title><style>
+
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 4px;
+  --section: 16px;
+  --radius: 24px;
+  --metric: 28px;
+  --body: 14px;
+}
+@media (max-width: 640px) {
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 8px;
+  --section: 20px;
+  --radius: 14px;
+  --metric: 24px;
+  --body: 14px;
+}
+}
+
+:root { --metric: 28px; --body: 14px; }
+.btc-title { font: 600 26px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 42px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 19px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 28px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+:root { --metric: 24px; --body: 14px; }
+.btc-title { font: 600 22px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 34px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 17px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 24px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+}
+
+/* C 白底柔影 */
+:root {
+  --btc-background: #ffffff;
+  --btc-surface: #ffffff;
+  --btc-border-color: #dce1e8;
+  --btc-price-line: #f7931a;
+  --btc-ma200: #3268dc;
+  --btc-realized-price: #8553ca;
+  --btc-positive: #07815d;
+  --btc-negative: #c34645;
+  --btc-border-width: 0px;
+  --btc-shadow: 0 8px 28px 0px #192b461f;
+}
+.btc-page {background:var(--btc-background)}
+.btc-card {box-sizing:border-box; background:var(--btc-surface); padding:var(--pad); border-radius:var(--radius); border:var(--btc-border-width) solid var(--btc-border-color); box-shadow:var(--btc-shadow)}
+.btc-up {color:var(--btc-positive)}
+.btc-down {color:var(--btc-negative)}/* END */
+*{box-sizing:border-box}body{margin:0;background:#f5f6f9;color:#191e27;font:14px/1.5 Arial,"PingFang SC",sans-serif}header{background:white;border-bottom:1px solid #e6e9ef}main,.bar{width:min(94%,1280px);margin:auto}.bar,.row,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{padding:15px 0}.coin{font:bold 22px/32px Arial;width:32px;text-align:center;transform:rotate(12deg);background:#f7931a;border-radius:50%;color:white}.push{margin-left:auto}button{font:inherit;color:inherit;background:white;cursor:pointer;border:1px solid #dde1e8;border-radius:10px;padding:8px 14px}.dark{background:#191e27;color:white}h1,h2,p{margin:0}p,small{font-size:13px;color:#657184}.intro{margin:26px 0 20px}.tabs{padding:4px;border-radius:12px;background:#e9ecf2;gap:2px}.tabs button{background:none;border:0;color:#626b7b;font-size:13px;padding:6px 13px}.tabs .on{background:white;color:#191e27;box-shadow:0 1px 4px #12213716;font-weight:600}.live{padding:20px 24px;margin-bottom:24px}.live .row{gap:14px}.foot{border-top:1px solid #edf0f5;padding-top:14px;margin-top:17px}.pill{background:#edf2fa;color:#304567;border-radius:20px;padding:4px 11px;font-weight:600;font-size:12px}.matrix{background:white;border:1px solid #e4e8ef;border-radius:20px;margin:14px 0 24px;overflow:hidden}.line{display:grid;grid-template-columns:1.4fr repeat(6,1fr);gap:8px;align-items:center;text-align:center;padding:18px 14px;border-top:1px solid #edf0f4}.head{background:#fafbfc;color:#626d80;font-size:13px;padding:12px 14px;border:none}.line:first-child>div:first-child{text-align:left;padding-left:10px}.pick{text-align:left;background:transparent;border:0;display:flex;align-items:center;gap:10px;padding:5px 6px}.pick b{font-size:15px}.pick small{display:block;margin-top:3px;font-size:12px}.radio{border:1px solid #c6cedb;width:17px;height:17px;border-radius:50%;flex:none}.selected{background:#ffffff;box-shadow:inset 3px 0 #405577}.selected .radio{border:5px solid #405577}.line:not(.head){cursor:pointer}.line:not(.head):hover{background:#ffffff}.cell{display:grid;justify-items:center;gap:9px}.cell small{display:none}.cell button{pointer-events:none}.desc{margin:12px 0 30px}#message{color:#53627c}.live .btn{min-width:112px}.divider{width:1px;height:26px;background:#e6e9ee}#result{min-width:115px}#back{display:none}
+@media(max-width:1020px){.head{display:none}.line{grid-template-columns:repeat(6,1fr);padding:15px 10px;gap:14px 6px}.pick{grid-column:1/-1}.cell small{display:block}.pick small{display:inline;margin-left:10px}.line .btn{padding-inline:10px}.live .push{margin-left:0}}
+@media(max-width:720px){.line{grid-template-columns:repeat(3,1fr)}.bar small,.divider{display:none}.bar{gap:6px}.bar button{padding:8px;font-size:12px}.bar b{font-size:13px}.intro .push,.row .push{margin-left:0}.intro{margin:17px 0}.live{padding:16px}.live .row{gap:10px}.line .btn{padding-inline:9px;font-size:13px}.pick small{font-size:11px}.live .btn{min-width:98px}#back{display:block;position:fixed;bottom:12px;right:12px;box-shadow:0 2px 12px #202c4520}.btc-title{font-size:22px}}
+.matrix .cell .btn{padding-inline:10px}@media(max-width:380px){.matrix .cell .btn{padding-inline:5px;font-size:12px}.line{padding-inline:5px}}</style><style id=styles></style>
+<header><div class=bar><span class=coin>₿</span><b>比特币研究</b><small> /　设计系统　 /　按钮</small><button class=push id=reset>恢复默认</button><button class=dark id=save>导出 CSS ↓</button></div></header>
+<main><div class="row intro"><div><h1 class=btc-title>按钮配色对比</h1><p>选中一行，在上方试用主按钮和次按钮。</p></div><div class="tabs push" id=sizes></div></div>
+<section class="btc-card live" id=live><div class=row><span class=pill id=current></span><span class=btc-heading>策略配置</span><span class=btc-caption>100,000 USD　·　持有 3 年</span><div class="row push"><span id=result role=status class=btc-caption></span><button class="btn secondary" id=cancel>重置</button><button class="btn primary" id=apply>应用配置</button></div></div><div class="row foot"><span class=btc-caption>预览状态</span><div class=tabs id=modes></div><span id=message class=push>悬停、按住或用 Tab 键聚焦</span></div></section>
+<div class=row><h2 class=btc-heading>八组配色</h2><div class=tabs id=type></div><small class=push>选中后可导出当前方案的两类按钮</small></div><div class=matrix id=matrix></div><p class=desc>加载为 1.2 秒的交互演示，不执行回测。导出包含白底柔影主题与按钮样式，主按钮使用 .btn.primary，次按钮使用 .btn.secondary。</p><button id=back>↑ 试用</button></main>
+<script>
+const $=id=>document.getElementById(id),states=['默认','悬停','按下','聚焦','加载中','禁用'],classes=['','hover','pressed','focus','busy','disabled']
+const list=[
+['午夜蓝','深蓝底 · 白字','#203354','#ffffff','#2c456f','#14233e','#30578d','#edf3fb',11],
+['雾蓝','浅蓝底 · 靛蓝字','#e5edff','#23458a','#d5e3ff','#c4d7ff','#4264a1','#f0f5ff',11],
+['石墨灰','炭灰底 · 白字','#282b32','#ffffff','#393d47','#171a20','#484f60','#f1f3f6',11],
+['暖瓷','浅桃底 · 砖红字','#ffede5','#963c22','#ffe1d4','#ffd1be','#ad5335','#fff5ef',11],
+['海松','深青底 · 白字','#175955','#ffffff','#206d68','#0d4441','#24746d','#edf7f5',11],
+['鸢尾','灰紫底 · 白字','#565893','#ffffff','#6467a4','#424479','#545790','#f2f1fa',11],
+['云灰','浅灰底 · 深蓝字','#edf0f5','#263752','#e1e6ed','#d1dae5','#56657c','#f4f6fa',11],
+['赤陶','红橙底 · 白字','#b74325','#ffffff','#a3391d','#882f19','#a53c21','#fff1ec',11]]
+let index=0,kind=0,size=40,mode=0,timer
+function rules(i,p){let [n,d,b,f,h,a,k,s,r]=list[i],x=p+' .btn',y=x+'.secondary',stroke='transparent',shadow='none'
+return `
+${x}{height:${size}px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 ${size===32?12:16}px;border-radius:${r}px;font:600 ${size===32?13:14}px/1.2 Arial,"PingFang SC",sans-serif;white-space:nowrap;cursor:pointer;border:1px solid ${stroke};background:${b};color:${f};box-shadow:${shadow};transition:background .14s,transform .14s,box-shadow .14s}
+${y}{background:${false?'#f0f2f6':'white'};border-color:${false?'transparent':'#d6dce5'};color:#394557;box-shadow:none}
+${x}:is(:hover,.hover):not(:disabled){background:${h};${false?'transform:translateY(-2px);box-shadow:0 6px 14px #355dcc38':''}}
+${y}:is(:hover,.hover):not(:disabled){background:${s};color:${k};border-color:${k}}
+${x}:is(:active,.pressed):not(:disabled){background:${a};transform:translateY(1px);box-shadow:none}
+${y}:is(:active,.pressed):not(:disabled){background:${s};color:${k};border-color:${k}}
+${x}:is(:focus-visible,.focus){outline:3px solid ${k}45;outline-offset:2px;box-shadow:0 0 0 1px ${k}}
+${x}:disabled:not(.busy){background:#edf0f4;color:#667183;border-color:transparent;box-shadow:none;cursor:not-allowed}
+${y}:disabled:not(.busy){background:transparent;border-color:#e0e5ec}
+${x}.busy{cursor:wait}
+${x}.busy:before{content:"";height:12px;width:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spinBtn .8s linear infinite}
+`}
+const anim='@keyframes spinBtn{to{transform:rotate(360deg)}} @media(prefers-reduced-motion:reduce){.btn.busy:before{animation:none}.btn{transition:none}}'
+function tabs(id,items,v,fn){$(id).replaceChildren(...items.map((s,i)=>{let b=document.createElement('button');b.textContent=s;b.className=v===i?'on':'';b.setAttribute('aria-pressed',v===i);b.onclick=()=>fn(i);return b}))}
+function text(j,m){return m===4?(j?'重置中':'应用中'):j?'重置':'应用配置'}
+function preview(){clearTimeout(timer);$('current').textContent='ABCDEFGH'[index]+' · '+list[index][0];$('live').className='btc-card live v'+index
+tabs('modes',['自由试用',...states.slice(1)],mode,i=>{mode=i;preview()})
+;['apply','cancel'].forEach((id,j)=>{let b=$(id);b.className='btn '+(j?'secondary ':'primary ')+classes[mode];b.textContent=text(j,mode);b.disabled=mode>=4})
+$('result').textContent='';$('message').textContent=mode?'已固定为「'+states[mode]+'」':'悬停、按住或用 Tab 键聚焦'}
+function mark(){[...document.querySelectorAll('.pick')].forEach((b,i)=>{b.parentElement.classList.toggle('selected',i===index);b.setAttribute('aria-pressed',i===index)})}
+function render(){$('styles').textContent=list.map((_,i)=>rules(i,'.v'+i)).join('')+anim
+tabs('sizes',['小 32','中 36','大 40','加大 44'],(size-32)/4,i=>{size=32+4*i;render()})
+tabs('type',['主按钮','次按钮'],kind,i=>{kind=i;render()})
+$('matrix').innerHTML='<div class="line head"><div>风格</div>'+states.map(v=>'<div>'+v+'</div>').join('')+'</div>'
+list.forEach(([n,d],i)=>{let row=document.createElement('div');row.className='line v'+i
+row.innerHTML='<button class=pick><span class=radio></span><span><b>'+'ABCDEFGH'[i]+' · '+n+'</b><small>'+d+'</small></span></button>'+states.map((s,m)=>'<div class=cell><small>'+s+'</small><button inert class="btn '+(kind?'secondary ':'primary ')+classes[m]+'" '+(m>=4?'disabled':'')+'>'+text(kind,m)+'</button></div>').join('')
+row.onclick=()=>{index=i;mark();preview()};$('matrix').append(row)});mark();preview()}
+$('apply').onclick=()=>{mode=4;preview();$('cancel').className='btn secondary';$('cancel').textContent='重置';$('cancel').disabled=false;timer=setTimeout(()=>{mode=0;preview();$('result').textContent='✓ 已应用（演示）'},1200)}
+$('cancel').onclick=()=>{mode=0;preview();$('result').textContent='已重置演示'}
+$('back').onclick=()=>scrollTo({top:0,behavior:'smooth'})
+$('reset').onclick=()=>{mode=index=kind=0;size=40;render()}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.querySelector('style').textContent.split('/* END */')[0].trim()+'\n'+rules(index,'').trim()+'\n'+anim],{type:'text/css'}));a.download='btc-palette-'+'ABCDEFGH'[index]+'.css';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+render()
+</script></html>

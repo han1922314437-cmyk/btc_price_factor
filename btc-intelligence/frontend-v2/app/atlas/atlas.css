@@ -11,7 +11,7 @@
     flex-direction: column;
     padding: 0;
     max-width: 100%;
-    margin: auto;
+    margin: 0 var(--margin);
   }
   header,
   footer,
@@ -27,8 +27,8 @@
   }
   header {
     justify-content: flex-end;
-    padding: 1vh 0 1.4vh;
-    gap: 16px;
+    padding: var(--gap) 0 var(--section);
+    gap: var(--gap);
   }
   h1,
   h2,
@@ -165,7 +165,7 @@
     min-height: 9vh;
     font-size: 13px;
     color: #868a91;
-    gap: 18px;
+    gap: var(--gap);
   }
   .keys {
     gap: 24px;

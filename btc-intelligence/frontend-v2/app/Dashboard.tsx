@@ -69,14 +69,14 @@ export default function Dashboard({
   const Chart = detail ? DetailChart : HomeChart;
   if (error)
     return (
-      <main>
+      <main className="dashboard-content">
         {live && <Live market={live} />} 暂时无法读取日线。
         <button onClick={() => location.reload()}>重新加载</button>
       </main>
     );
   if (!data)
     return (
-      <main>
+      <main className="dashboard-content">
         {live && <Live market={live} />}
         {detail ? "正在读取日线数据…" : <ChartSkeleton />}
       </main>
@@ -107,7 +107,7 @@ export default function Dashboard({
   const change = prev && point ? (point[1] / prev[1] - 1) * 100 : null;
   const sorted = [...mayer].sort((a, b) => a[1] - b[1]);
   return (
-    <main>
+    <main className="dashboard-content">
       <Refresh version={data.version} />
       <div className="row">
         <div>
@@ -179,7 +179,7 @@ export default function Dashboard({
         <>
           {point && <HistoryRanks id="mayer_multiple" unit="ratio" rows={mayer} date={point[0]} value={point[1]} />}
           <h2>历史区间</h2>
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-3 gap-[var(--gap)]">
             {sorted.length > 0 &&
               [sorted[0], sorted[sorted.length - 1], last!].map(([d, v], i) => (
                 <article key={i}>

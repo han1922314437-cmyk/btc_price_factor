@@ -1,0 +1,166 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>卡片与提示 · 比特币研究</title><style id=theme>
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 4px;
+  --section: 16px;
+  --radius: 24px;
+  --metric: 28px;
+  --body: 14px;
+}
+@media (max-width: 640px) {
+:root {
+  --gap: 12px;
+  --pad: 16px;
+  --margin: 8px;
+  --section: 20px;
+  --radius: 14px;
+  --metric: 24px;
+  --body: 14px;
+}
+}
+
+:root { --metric: 28px; --body: 14px; }
+.btc-title { font: 600 26px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 42px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 19px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 28px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+:root { --metric: 24px; --body: 14px; }
+.btc-title { font: 600 22px/1.35 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-price { font: 700 34px/1.2 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -1px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-heading { font: 600 17px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-label { font: 500 14px/1.5 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #465264; font-variant-numeric: tabular-nums; }
+.btc-metric { font: 600 24px/1.3 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -0.5px; color: #191e27; font-variant-numeric: tabular-nums; }
+.btc-body { font: 400 14px/1.7 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #394557; font-variant-numeric: tabular-nums; }
+.btc-caption { font: 400 12px/1.55 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+.btc-up { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #07815d; font-variant-numeric: tabular-nums; }
+.btc-down { font: 600 14px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #c34645; font-variant-numeric: tabular-nums; }
+.btc-axis { font: 400 12px/1.4 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0px; color: #667183; font-variant-numeric: tabular-nums; }
+}
+
+/* C 白底柔影 */
+:root {
+  --btc-background: #ffffff;
+  --btc-surface: #ffffff;
+  --btc-border-color: #dce1e8;
+  --btc-price-line: #f7931a;
+  --btc-ma200: #3268dc;
+  --btc-realized-price: #8553ca;
+  --btc-positive: #07815d;
+  --btc-negative: #c34645;
+  --btc-border-width: 0px;
+  --btc-shadow: 0 8px 28px 0px #192b461f;
+}
+.btc-page {background:var(--btc-background)}
+.btc-card {box-sizing:border-box; background:var(--btc-surface); padding:var(--pad); border-radius:var(--radius); border:var(--btc-border-width) solid var(--btc-border-color); box-shadow:var(--btc-shadow)}
+.btc-up {color:var(--btc-positive)}
+.btc-down {color:var(--btc-negative)}
+.ui{font:var(--fs)/1.45 Arial,"PingFang SC",sans-serif;color:#191e27}
+.ui *{box-sizing:border-box}
+.ui :is(button,select,input){font:inherit;color:inherit;accent-color:var(--accent)}
+.ui :is(button,select,input[type=checkbox],input[type=range]){cursor:pointer}
+.ui :is(button,.entry,select){border-radius:var(--round);height:var(--height);border:1px solid #dce1e8;background:white;padding:0 14px;transition:background .15s,box-shadow .15s,border-color .15s}
+.ui button{font-weight:600;white-space:nowrap}
+.ui .action,.ui .group .active{background:var(--accent);border-color:var(--accent);color:var(--fore)}
+.ui button:hover:not(:disabled),.ui .hover{background:var(--soft);border-color:var(--accent);color:var(--deep)}
+.ui .action:hover:not(:disabled),.ui .action.hover{background:var(--deep);color:var(--hover-text);border-color:var(--deep)}
+.ui button:active:not(:disabled),.ui .pressed{filter:brightness(.83);transform:translateY(1px)}
+.ui :is(button,input,select):focus-visible,.ui .focus,.ui .entry:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:2px}
+.ui button:disabled{cursor:not-allowed;opacity:.36}
+.ui .entry,.ui select{display:flex;width:100%;align-items:center;gap:6px;background:var(--field);border:var(--stroke);border-bottom:1px solid var(--edge);border-radius:var(--input-round);padding:0 12px;margin-top:7px;min-width:0}
+.ui .entry input{width:100%;min-width:0;border:none;background:none;outline:0!important;padding:0;font-variant-numeric:tabular-nums}
+.ui .entry:has(input:invalid){border:1px solid var(--btc-negative)}
+.ui .group{display:flex;gap:4px;flex-wrap:wrap}
+.ui .group button{border:1px solid transparent;color:#586579;padding:0 12px}
+.ui .group .active{background:var(--selected);color:var(--selected-text);border-radius:var(--tab-round);box-shadow:var(--underline)}
+.ui input[type=checkbox]{width:17px;height:17px;margin:0}
+.ui input[type=range]{width:100%;margin:10px 0}
+.ui input.switch{appearance:none;width:38px;height:22px;border-radius:22px;background:#cbd2dc;padding:3px;transition:background .15s}
+.ui .switch:before{content:"";display:block;background:white;width:16px;height:16px;border-radius:50%;box-shadow:0 1px 4px #15243930;transition:transform .15s}
+.ui .switch:checked{background:var(--accent)}
+.ui .switch:checked:before{transform:translateX(16px)}
+.ui .icon{width:var(--height);padding:0;font-size:19px}
+.ui .tip{position:relative;display:inline-flex}
+.ui .tip button{width:19px;height:19px;border-radius:50%;padding:0;font-size:12px;color:#667183}
+.ui .tip span{display:none;position:absolute;background:#192433;color:white;box-shadow:0 4px 18px #14213a18;top:26px;left:-110px;width:210px;z-index:3;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.6}
+.ui .tip:hover span,.ui .tip:focus-within span{display:block}
+
+.ui{--accent:#f7931a;--deep:#df7908;--soft:#fff4e5;--fore:white;--hover-text:white;--height:40px;--round:10px;--fs:14px;--stroke:1px solid #dce1e8;--edge:#dce1e8;--field:white;--input-round:10px;--selected:#f7931a;--selected-text:white;--tab-round:10px;--underline:none}
+.ui button{color:#374151}
+.ui .group button{color:#374151;height:36px;font-weight:500;border-color:#e2e6ec}
+.ui button:is(:hover,.hover):not(:disabled){background:#fff4e5;color:#c45d00;border-color:#ffd2a2}
+.ui :is(button.action,.group button.active),.ui :is(button.action,.group button.active):is(:hover,.hover):not(:disabled){background:#f7931a;color:white;border-color:#f7931a;font-weight:600}
+.ui button:is(:active,.pressed):not(:disabled),.ui button.action:is(:active,.pressed):not(:disabled),.ui .group button.active:active:not(:disabled){background:#df7908;color:white;border-color:#df7908;filter:none}
+.ui button.action:disabled:not(.busy),.ui button:disabled:not(.busy){color:#9ca3af;background:#f3f4f6;opacity:1;border-color:#f3f4f6}
+.ui button.busy:disabled{opacity:1;cursor:wait}
+.busy:before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border:2px solid white;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ui button:focus-visible,.ui button.focus{outline:3px solid #ffcf9c;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.busy:before{animation:none}}
+</style><style>
+*{box-sizing:border-box}body{margin:0}main,header{width:min(94%,1170px);margin:auto}.row,header,.controls,.group{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{padding:16px 0;border-bottom:1px solid #e6e9ee}.logo{font:bold 23px/34px Arial;text-align:center;transform:rotate(12deg);width:34px;border-radius:50%;background:#f7931a;color:white}.push{margin-left:auto}h1,h2,p{margin:0}.intro{margin:24px var(--margin) 18px}.sample{font-size:12px;background:#fff2dc;color:#985200;padding:4px 10px;border-radius:30px}.options{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin:0 var(--margin)}.ui .options button{height:auto;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:16px}.options svg{width:68px;flex:none}.options small{display:block;margin-top:4px}.ui .options .picked{background:#fffbf6;border-color:#f7931a;box-shadow:0 0 0 1px #f7931a;color:#191e27}.controls{margin:18px var(--margin) 22px;gap:14px 28px;padding-bottom:20px;border-bottom:1px solid #e8ebef}.controls .row{gap:9px}.ui .group button{font-size:13px;height:34px;padding:0 11px}.ui .group{gap:5px}.heading{margin:0 var(--margin) var(--section)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin:0 var(--margin)}.btc-card{min-width:0;position:relative}.cardTitle{display:flex;align-items:center;gap:6px}.ui .info{border:1px solid #c9d0dc;border-radius:50%;height:17px;width:17px;padding:0;color:#606c7e;font:600 11px/15px Georgia;flex:none}.ui .info[aria-expanded=true]{background:#fff1dd;color:#a24a00;border-color:#f7931a}.dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--line)}.badge{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;border-radius:30px;font:500 12px/1.5 Arial,"PingFang SC",sans-serif;padding:4px 10px;color:var(--fg);background:var(--bg)}.good{--fg:#08704f;--bg:#e3f7ee}.warn{--fg:#995000;--bg:#fff0d7}.neutral{--fg:#566173;--bg:#eef1f6}.bad{--fg:#ac3d40;--bg:#ffebeb}.blue{--fg:#325ec1;--bg:#eaf1ff}.b1 .badge{border:1px solid color-mix(in srgb,var(--fg) 36%,white);background:white;padding:3px 9px}.b2 .badge{padding:3px 0;background:none}.b2 .badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.b3 .badge{background:var(--fg);color:white;border-radius:7px}.value{margin:12px 0 5px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.meta{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.spark{display:block;width:100%;height:65px;margin:9px 0 0}.split{display:grid;grid-template-columns:1fr 39%;align-items:center;gap:4px;margin:8px 0}.split .spark{height:52px}.rail{height:6px;border-radius:10px;background:#edf0f4;position:relative;margin:18px 0 9px}.rail i{display:block;height:100%;background:var(--line);border-radius:10px}.rail b{width:11px;height:11px;position:absolute;top:50%;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;background:var(--line);box-shadow:0 0 0 1px var(--line)}.compact .value{margin:9px 0}.caption{margin:15px var(--margin) 26px}.divider{border-top:1px solid #eef1f5;margin:14px 0 12px}.ui .switcher{padding:0 10px;font-size:13px;width:auto;height:34px;margin:0}.statusline{margin:0 var(--margin) 14px;gap:6px}.segment{width:28px;height:5px;background:#e6eaf0;border-radius:10px}.lights{display:flex;gap:4px}.activeSeg{background:#07815d}.end{padding:21px 0 40px;margin:0 var(--margin)}#bubble{position:fixed;z-index:20;width:min(290px,calc(100vw - 24px));padding:14px 16px;border-radius:13px;background:#202839;color:white;font-size:13px;line-height:1.65;box-shadow:0 8px 28px #192b4629;border:1px solid transparent}#bubble.light{background:white;color:#242c39;border-color:#dfe5ec}#bubble strong{display:block;font-size:14px;margin-bottom:5px}.inline{border-radius:12px;background:#f5f7fa;padding:12px;color:#424e60;margin-top:13px;font-size:13px;line-height:1.6}.inline strong{display:block;margin-bottom:3px}.ui .little{font-size:13px;height:34px}.signalhead{margin-top:24px}#notice{color:#785020}.info:focus-visible{outline:3px solid #ffce8b} [hidden]{display:none!important}
+@media(max-width:1000px){.options{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{gap:12px}.controls .push{margin-left:0}}
+@media(max-width:690px){.grid{grid-template-columns:1fr}.options svg,header .btc-caption{display:none}.ui .options button{padding:10px;font-size:13px}.options small{font-size:11px}.options{gap:8px}.ui header button{padding:0 9px;height:34px;font-size:12px}header{gap:6px}.ui .group button{padding:0 9px}.controls .row{gap:6px}.controls b{font-size:13px}.intro{margin-top:16px}.controls .row{width:100%}.ui .info{width:23px;height:23px}.heading .push{margin-left:0}.spark{height:55px}.controls{margin-block:14px;padding-bottom:14px}.ui .little{padding:0 9px}}
+</style>
+<body class=ui><header><span class=logo>₿</span><b style="font-size:16px">比特币研究</b><span class=btc-caption> /　设计系统　 /　卡片组件</span><button id=reset class=push>恢复默认</button><button id=save class=action>导出配置 ↓</button></header>
+<main><div class="row intro"><h1 class=btc-title>卡片、标签与提示</h1><span class=sample>模拟数据</span><span class="btc-caption push">卡片布局、状态标签和提示方式可自由组合</span></div>
+<div class=options id=options></div>
+<div class=controls><div class=row><b>状态标签</b><div class=group id=badges></div></div><div class=row><b>指标解释</b><div class=group id=tips></div></div><button class="push little" id=try>预览提示</button></div>
+<div class="row heading"><h2 class=btc-heading>市场估值</h2><span class=btc-caption>悬停或点击 ⓘ 查看指标口径</span><div class="group push" id=periods></div></div>
+<div class=grid id=market></div>
+<div class="row heading signalhead"><h2 class=btc-heading>底部是否在形成</h2><span id=summary></span><div class=lights id=lights></div><label class="row push btc-caption">模拟情景<select class=switcher id=scene><option>0 项满足</option><option>1 项满足</option><option selected>2 项满足</option><option>3 项满足</option></select></label></div>
+<div class=grid id=signals></div>
+<p class="btc-caption caption" id=note></p>
+<div class="row statusline"><b>标签预览</b><span class="badge good">趋势强势</span><span class="badge warn">趋势调整</span><span class="badge bad">趋势弱势</span><span class="badge blue">潜在修复</span><span class="badge neutral">未满足</span></div>
+<div class="row end"><p class=btc-caption>单击提示图标可固定解释，再次点击或按 Esc 关闭。所有数据与分位均为排版示例。</p><small id=notice class=push role=status></small></div></main>
+<div hidden id=bubble role=tooltip></div>
+<script>
+const $=s=>document.getElementById(s),layouts=['极简数值','底部趋势图','左右分栏','历史分位条'],labels=['浅色胶囊','细线描边','圆点文字','实色标签'],tips=['深色浮层','白色浮层','卡内展开'],periods=['7 天','30 天','90 天'],letters='ABCD'
+const defs=[
+['比特币价格','示例中的 BTC 美元价格。右侧涨跌幅为相对前一日收盘价的变化。趋势调整表示价格低于 200 日均线，但仍高于实现价格。'],
+['200 日均线','最近 200 个日收盘价的算术平均值。价格偏离率 =（当前价格 ÷ 200 日均线 − 1）× 100%。'],
+['实现价格','实现市值除以流通供应量，用于估计市场整体的链上成本。价格偏离率以实现价格为基准。'],
+['亏损供应占比','最后一次链上移动时价格高于当前价格的 BTC 数量占流通供应量的比例。示例条件为大于或等于 50%。'],
+['SOPR · 7 日均值','SOPR 衡量已花费输出在转出时与创建时的价值之比。这里取连续 7 日的均值，严格小于 0.98 时满足条件。'],
+['MVRV','市场市值与实现市值之比。按同一供应口径也等于价格除以实现价格。此处使用独立历史情景，条件为小于或等于 0.80。']]
+let layout,badge,tip,period,scene,anchor=null,pin=false,timer
+function button(el,items,n,fn){$(el).replaceChildren(...items.map((s,i)=>{let b=document.createElement('button');b.textContent=s;b.className=i===n?'active':'';b.setAttribute('aria-pressed',n===i);b.onclick=()=>fn(i);return b}))}
+let shapes=['<rect x="6" y="32" width="47" height="3" rx="1" fill="#dae0e9"/>','<path d="M6 38L15 33L20 35L28 29L37 32L45 27L52 29L62 22" fill="none" stroke="#f7931a" stroke-width="2"/>','<path d="M35 28l7 -7 6 2 5 -7 7 3" fill="none" stroke="#f7931a" stroke-width="2"/>','<rect x="6" y="32" width="55" height="4" rx="2" fill="#e9edf3"/><rect x="6" y="32" width="28" height="4" rx="2" fill="#f7931a"/>']
+layouts.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 68 44"><rect x="1" y="1" width="66" height="42" rx="8" fill="white" stroke="#dfe5eb"/><rect x="6" y="8" width="19" height="3" rx="1" fill="#9ea9ba"/><rect x="6" y="17" width="25" height="6" rx="2" fill="#303b4c"/><rect x="44" y="7" width="17" height="6" rx="3" fill="#ffdaa8"/>'+shapes[i]+'</svg><span>'+letters[i]+' · '+s+'<small class=btc-caption>'+['突出核心数字','完整展示走势','节省纵向空间','定位历史高低'][i]+'</small></span>';b.onclick=()=>{layout=i;render()};$('options').append(b)})
+function tag(s,t){return '<span class="badge '+t+'">'+s+'</span>'}
+function spark(i){let p=[],len=[7,30,90][period],seed=9283+i*339,x=0
+for(let j=0;j<90;j++){seed=seed*16807%2147483647;x=x*.89+seed/2147483647-.5;p.push(x+Math.sin(j/11+i)*.6+(i===1?j/70:0))}
+p=p.slice(-len);let min=Math.min(...p),span=Math.max(...p)-min,pts=p.map((v,j)=>(j*300/(len-1)).toFixed(2)+','+(55-47*(v-min)/span).toFixed(2)).join(' ')
+return '<svg aria-label="模拟'+periods[period]+'走势" class=spark viewBox="0 0 300 64" preserveAspectRatio=none><path d="M0 33H300" stroke="#e5e9ef" stroke-dasharray="4 4"/><polyline fill="none" points="'+pts+'" stroke="var(--line)" stroke-linejoin="round" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+function card(i,v,info,shade,detail,sub,pct,color,change=''){let title='<div class=cardTitle><i class=dot></i><span class=btc-label>'+defs[i][0]+'</span><button class=info aria-label="解释'+defs[i][0]+'" aria-expanded=false data-id="'+i+'">i</button><span class=push>'+tag(info,shade)+'</span></div>'
+let val='<div class=value><span class=btc-metric>'+v+'</span>'+change+'</div>',meta='<div class="meta btc-caption"><span>'+detail+'</span><span>'+sub+'</span></div>'
+let body=[val+meta,val+meta+spark(i),'<div class=split><div>'+val+'</div>'+spark(i)+'</div>'+meta,val+meta+'<div class=rail><i style="width:'+pct+'%"></i><b style="left:'+pct+'%"></b></div><div class="meta btc-caption"><span>历史分位</span><strong>'+pct+'%</strong></div>'][layout]
+return '<article class="btc-card '+(!layout?'compact':'')+'" style="--line:'+color+'">'+title+body+'<div hidden class=inline></div></article>'}
+function render(){closeTip();$('notice').textContent='';document.body.className='ui b'+badge
+;[...$('options').children].forEach((b,i)=>{b.classList.toggle('picked',layout===i);b.setAttribute('aria-pressed',layout===i)})
+button('badges',labels,badge,i=>{badge=i;render()});button('tips',tips,tip,i=>{tip=i;render();show(document.querySelector('.info'),true)})
+$('periods').hidden=layout===0||layout===3
+button('periods',periods,period,i=>{period=i;render()})
+$('market').innerHTML=card(0,'$62,480','趋势调整','warn','24 小时','历史分位 68.2%'.replace('历史分位 68.2%',layout===3?'较前日收盘':'历史分位 68.2%'),68.2,'#f7931a','<span class=btc-up>+2.36%</span>')+card(1,'$67,320','低于均线','bad','价格偏离','<span class=btc-down>−7.19%</span>',79.1,'#3268dc')+card(2,'$53,610','高于成本','good','价格偏离','<span class=btc-up>+16.55%</span>',84.3,'#8553ca')
+$('scene').selectedIndex=scene;$('summary').innerHTML=tag('已满足 '+scene+' / 3',scene===3?'good':scene?'warn':'neutral');$('lights').innerHTML=[0,1,2].map(i=>'<span class="segment '+(i<scene?'activeSeg':'')+'"></span>').join('')
+$('signals').innerHTML=[0,1,2].map(i=>{let on=i<scene;return card(3+i,(on?['52.4%','0.972','0.76']:['46.2%','1.012','0.93'])[i],on?'已满足':'未满足',on?'good':'neutral','触发条件',['≥ 50%','< 0.98','≤ 0.80'][i],(on?[94.2,4.8,1.9]:[81.5,59.4,8.7])[i],['#df7951','#3268dc','#8553ca'][i])}).join('')
+$('note').textContent='底部信号使用独立模拟情景，切换后不影响上方估值卡。'+(layout===3?'分位条表示指标在示例历史分布中的位置。':layout===0?'':'折线仅示意所选天数内的走势。')
+document.querySelectorAll('.info').forEach(b=>{b.onpointerenter=e=>{if(!pin&&e.pointerType==='mouse')show(b,false)};b.onpointerleave=()=>{if(!pin)defer()};b.onfocus=()=>{if(!pin)show(b,false)};b.onblur=()=>{if(!pin)defer()};b.onclick=()=>{if(anchor===b&&pin)closeTip();else show(b,true)}})}
+function defer(){clearTimeout(timer);timer=setTimeout(closeTip,180)}
+function closeTip(){clearTimeout(timer);if(anchor){anchor.setAttribute('aria-expanded',false);anchor.removeAttribute('aria-describedby');anchor.closest('article').querySelector('.inline').hidden=true}anchor=null;pin=false;$('bubble').hidden=true}
+function place(){if(!anchor||tip===2)return;let r=anchor.getBoundingClientRect(),b=$('bubble'),w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.min(innerWidth-w-12,Math.max(12,r.left-w/2+9))+'px';b.style.top=(r.top>h+16?r.top-h-10:r.bottom+10)+'px'}
+function show(el,fixed){closeTip();anchor=el;pin=fixed;let [title,text]=defs[el.dataset.id],b=tip===2?el.closest('article').querySelector('.inline'):$('bubble');if(tip!==2)b.className=tip?'light':'';else b.id='inner'+el.dataset.id;b.innerHTML='<strong>'+title+'</strong>'+text;b.hidden=false;el.setAttribute('aria-expanded',true);el.setAttribute('aria-describedby',b.id);place()}
+$('bubble').onpointerenter=()=>clearTimeout(timer);$('bubble').onpointerleave=()=>{if(!pin)defer()}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.info,.inline,#bubble'))closeTip()});document.onkeydown=e=>{if(e.key==='Escape')closeTip()};window.onresize=place;window.onscroll=place
+$('scene').onchange=e=>{scene=e.target.selectedIndex;render()};$('try').onclick=()=>show(document.querySelector('.info'),true)
+function reset(){layout=1;badge=0;tip=0;period=1;scene=2;render()}
+$('reset').onclick=reset;$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({layout:letters[layout],card:layouts[layout],badge:labels[badge],tooltip:tips[tip],miniChartDays:layout===1||layout===2?[7,30,90][period]:null,theme:'C',brand:'#F7931A',gap:12,padding:16,radius:{desktop:24,mobile:14}},null,2)],{type:'application/json'}));a.download='btc-cards-'+letters[layout]+'.json';a.click();$('notice').textContent='已请求导出 '+a.download;setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+reset()
+</script></body></html>
