@@ -332,12 +332,29 @@ def evaluate(rows, cfg=CFG, *, pullback=False):
 
 
 def publish(rows, first):
+    import bitview
     filled = backfill(rows, date.fromisoformat(str(first)))
+    # Retain previously verified Checkonchain momentum if the primary feed still lags.
+    if OUTPUT.exists():
+        previous = json.loads(OUTPUT.read_bytes())
+        for day in previous.get("filled", {}).get("7", []):
+            i = (date.fromisoformat(day)-date.fromisoformat(str(first))).days
+            if 0 <= i < len(rows) and rows[i][7] is None:
+                old_i = (date.fromisoformat(day)-date.fromisoformat(previous["start"])).days
+                rows[i][7] = previous["data"][old_i][7]
+                filled.setdefault("7", []).append(day)
+    fallback = bitview.load()
+    used = {}
+    for i, row in enumerate(rows):
+        day = str(date.fromisoformat(str(first))+i*DAY)
+        for k in bitview.fill_recovery(row, day, fallback, CFG["signals"][7]["lag"]):
+            used.setdefault(str(k), []).append(day)
+            filled.setdefault(str(k), []).append(day)
     events = evaluate(rows)
     secondary = [r[:12] for r in rows]
     secondary_events = evaluate(secondary, pullback=True)
     pullback = dict(events=secondary_events, states=[r[15] for r in secondary])
-    result = dict(pullback=pullback, start=str(first), data=rows, filled=filled, events=events, config=CFG,
+    result = dict(pullback=pullback, start=str(first), data=rows, filled=filled, bitview=used, events=events, config=CFG,
                   updated=datetime.now(timezone.utc).isoformat(timespec='seconds'))
     atomic(OUTPUT, json.dumps(result, separators=(',', ':'), allow_nan=False,
                               ensure_ascii=False).encode())

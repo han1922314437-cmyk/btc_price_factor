@@ -1,5 +1,5 @@
 import type { Point, Reading } from "./data";
-type RecordValue = Reading & { reason?: string };
+type RecordValue = Reading & { reason?: string; bitview150?: Point[] };
 export type Source = {
   latest: { factors: Record<string, RecordValue>; btc_price: RecordValue };
   seriesFor: (id: string) => Promise<{ points: Point[] } | null>;

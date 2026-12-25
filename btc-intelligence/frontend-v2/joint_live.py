@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+import bitview
 import bottom_history
 import recovery
 from coinmetrics_price import URL
@@ -74,7 +75,7 @@ def extend(prices, bars, today):
     return prices
 
 
-def combine(prices, snapshot, sources, today):
+def combine(prices, snapshot, sources, today, fallback=None):
     until = date.fromisoformat(snapshot["end"])
     start = until-740*DAY
     cm = sources["cm"]
@@ -85,7 +86,7 @@ def combine(prices, snapshot, sources, today):
     px = dict((r[0],r[1]) for r in prices)
     loss = {d:100*v/float(cm[d]["SplyCur"]) for d,v in sources["supply-loss"].items()
             if cm.get(d,{}).get("SplyCur") and 0<float(cm[d]["SplyCur"])>=v}
-    bottom = bottom_history.calculate(cm,loss,sources["sopr"])
+    bottom = bottom_history.calculate(cm,loss,sources["sopr"],fallback)
     def metric(field):
         return [recovery.num(cm.get(d,{}).get(field)) for d in days]
     rp = [recovery.divide(x,y) for x,y in zip(metric("PriceUSD"),metric("CapMVRVCur"))]
@@ -102,6 +103,8 @@ def combine(prices, snapshot, sources, today):
         _,_,_,m,f = bottom["data"][i]
         if not m or m<=0 or not math.isfinite(m):
             break
+        if fallback:
+            bitview.fill_recovery(row, d, fallback, recovery.CFG["signals"][7]["lag"])
         _,state = recovery.classify(row)
         codes.append((2 if m<.7 else 1 if m<1 else 0)+(4 if f==7 else 8 if f<0 else 0)
                      +(16 if state else 32 if state is None else 0))
@@ -147,7 +150,7 @@ def refresh():
     extend(prices,sources["bars"],today)
     if prices[-1][0]<str(today-DAY):
         warnings.append("日线或成交量不完整")
-    updated=combine(prices,snapshot,sources,today)
+    updated=combine(prices,snapshot,sources,today,bitview.load())
     if updated["end"]<str(today-DAY):
         warnings.append("共同信号尚未覆盖昨日")
     return dict(prices=prices,snapshot=updated,warnings=warnings)

@@ -173,6 +173,17 @@ export function Observation({ id, name, unit, detail }: Item & {detail?: boolean
           </div>
         )}
       </div>
+      {detail && r?.bitview150?.length ? (
+        <details>
+          <summary>
+            Bitview 补充参考 · {r.bitview150[0][0]}　{printValue(r.bitview150[0][1], unit)}
+          </summary>
+          <p>以下日期缺少原始读数。Bitview 按 150 天划分长短期持有者，主图按 155 天划分。补充数据单独展示，不参与历史分位计算。</p>
+          {r.bitview150.map(([date, value]) => (
+            <div key={date}>{date}　{printValue(value, unit)}</div>
+          ))}
+        </details>
+      ) : null}
       {rows.length > 1 ? (
         <Chart
           rows={rows}

@@ -69,7 +69,9 @@ def late(key):
             if r.get("value") is not None}
 
 
-def calculate(cm, loss, sopr):
+def calculate(cm, loss, sopr, fallback=None):
+    import bitview
+    used = {"sopr7": [], "loss": []}
     start = date.fromisoformat(min(cm))
     days = (date.fromisoformat(max(cm)) - start).days + 1
     data, events = [], []
@@ -83,6 +85,14 @@ def calculate(cm, loss, sopr):
         window = [sopr.get(str(day - j * DAY)) for j in range(7)]
         avg = mean(window) if None not in window else None
         share = loss.get(key)
+        if fallback and (share is None or avg is None):
+            alt_loss, alt_avg = bitview.bottom_values(fallback, key)
+            if share is None and alt_loss is not None:
+                share = alt_loss
+                used["loss"].append(key)
+            if avg is None and alt_avg is not None:
+                avg = alt_avg
+                used["sopr7"].append(key)
         flags = -1
         if None not in (share, avg, m, price):
             flags = int(share >= 50) + 2 * (avg < .98) + 4 * (m < .8)
@@ -94,7 +104,7 @@ def calculate(cm, loss, sopr):
                 events.append(i)
                 triggered = True
         data.append([price, share, avg, m, flags])
-    return dict(start=str(start), data=data, events=events)
+    return dict(start=str(start), data=data, events=events, bitview=used)
 
 
 def supplement_loss(cm, loss):
@@ -181,7 +191,8 @@ def refresh():
                 series[t] = v
     supplement_sopr(sopr)
     estimated = supplement_loss(cm, loss)
-    result = calculate(cm, loss, sopr)
+    import bitview
+    result = calculate(cm, loss, sopr, bitview.load())
     for day in estimated:
         i = (date.fromisoformat(day) - date.fromisoformat(result["start"])).days
         result["data"][i].append("estimate")
